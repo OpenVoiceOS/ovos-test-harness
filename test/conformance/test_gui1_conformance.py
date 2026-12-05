@@ -37,19 +37,20 @@ Coverage map (MUST clause -> status against the installed stack):
 - §2.3  producer functions headless (no display required) ........ green
 - §3.1  producer names only closed-vocabulary templates .......... xfail (SYSTEM_TextFrame…)
 - §3.2  template name begins with reserved ``SYSTEM_`` prefix ..... xfail (mixed-case frame names)
-- §3.2/§4.2 service MUST NOT dispatch a non-``SYSTEM_`` page ...... xfail (dispatches any)
+- §3.2/§4.2 service MUST NOT dispatch a non-``SYSTEM_`` page ...... xfail (legacy page hook activates it)
 - §3.3  producer omits absent optional keys, never JSON null ...... xfail (emits __idle: null + None keys)
 - §3.5  producer never places a bare filesystem path on the wire .. xfail (no _to_wire_image; green where installed)
 - §4.1  every GUI Message carries ``__from`` ...................... green
-- §4.1  service strips reserved ``__``-prefixed keys .............. green (RESERVED_KEYS)
+- §4.1  service ignores a Message with no context ``skill_id`` .... green
+- §4.1  service never reads the namespace from ``data`` ........... xfail (``__from`` fallback)
 - §4.2  ``gui.page.show`` first page is a ``SYSTEM_*`` template ... xfail (frame names)
 - §4.2  ``gui.value.set`` carries the flat content map + __from ... green
 - §4.2  ``gui.clear.namespace`` carries ``__from`` ............... green
-- §4.3  service maintains a per-``session_id`` namespace stack .... xfail (single global stack)
-- §5.1  GUI Message routed solely by ``session_id`` .............. xfail (service ignores session)
+- §4.3  service maintains a per-``session_id`` namespace stack .... green
+- §5.1  GUI Message routed solely by ``session_id`` .............. green
 - §7.2  interaction response carries the originating session_id .. not bus-observable (adapter-emitted)
 - §8.1  producer-MUST roll-up (vocabulary/__from/routing) ........ mixed (see classes)
-- §8.3  service-MUST roll-up (SYSTEM_ gate / strip / per-session) . mixed (see classes)
+- §8.3  service-MUST roll-up (SYSTEM_ gate / per-session) ......... mixed (see classes)
 """
 import sys
 import time
@@ -386,47 +387,39 @@ _requires_gui_service = pytest.mark.skipif(
            "the stack under test",
 )
 
-# A single shared GUI service for the whole module: NamespaceManager binds the
-# backend GUI websocket on construction, so one instance is reused across every
-# service test (a second instance would collide on the port). Built lazily on
-# first use so the producer-side suites run even when ovos-gui is absent.
+# One GUI service for the whole module, built lazily on first use so the
+# producer-side suites run even when ovos-gui is absent.
 _NM = None
 
 
 def _gui_service():
     """The shared module-level NamespaceManager, built once on a FakeBus.
 
-    NamespaceManager binds the backend GUI websocket on construction. The port
-    is bound to 0 so the OS assigns a free one: the fixed configured port
-    collides with anything else already listening on this host (another test
-    run, a stray service), and the collision surfaces as an unrelated
-    ``OSError: [Errno 98]`` that stops these cells running at all.
+    The service runs no client transport (§8.3), so construction binds no
+    port and needs no adapter.
     """
     global _NM
     if _NM is None:
-        from unittest import mock
-        from ovos_gui import bus as _gui_bus
-        cfg = dict(_gui_bus.get_gui_websocket_config())
-        cfg["base_port"] = 0
-        with mock.patch.object(_gui_bus, "get_gui_websocket_config",
-                               return_value=cfg):
-            from ovos_gui.namespace import NamespaceManager
-            _NM = NamespaceManager(FakeBus())
+        from ovos_gui.namespace import NamespaceManager
+        _NM = NamespaceManager(FakeBus())
     return _NM
 
 
 def _reset_gui_service():
-    """Clear the shared service's namespace state.
+    """Clear the shared service's per-session state.
 
-    NamespaceManager binds the backend GUI websocket on construction, so the
-    module reuses one instance and its namespace maps are shared mutable
-    state: without this reset one test's page stays loaded and the next test's
-    assertion about ``loaded_namespaces`` reads the previous test's result.
+    The module reuses one instance, so its sessions are shared mutable state:
+    without this reset one test's page stays loaded and the next test reads
+    the previous test's result. Each activated namespace also holds a removal
+    timer (30 s by default, §4.3); a timer left running keeps the process
+    alive after the last test.
     """
     if _NM is None:
         return
-    _NM.loaded_namespaces.clear()
-    del _NM.active_namespaces[:]
+    for session in _NM.sessions.values():
+        for timer in session.remove_namespace_timers.values():
+            timer.cancel()
+    _NM.sessions.clear()
 
 
 def tearDownModule():
@@ -456,11 +449,13 @@ def _run_service(emits):
     return nm, recs
 
 
-def _show(page, frm="sk", session_id=None, idle=True):
-    ctx = {"session": {"session_id": session_id}} if session_id else {}
-    return Message(GUI_PAGE_SHOW,
-                   {"__from": frm, "page_names": [page], "index": 0,
-                    "__idle": idle}, ctx)
+def _show(page, skill_id="sk", session_id=None):
+    """A ``gui.page.show`` whose context names the producing namespace (§4.1)
+    and, when given, the session (§5.1)."""
+    ctx = {"skill_id": skill_id} if skill_id else {}
+    if session_id:
+        ctx["session"] = {"session_id": session_id}
+    return Message(GUI_PAGE_SHOW, {"page_names": [page], "index": 0}, ctx)
 
 
 @_requires_gui_service
@@ -472,39 +467,59 @@ class TestSec32ServiceTemplateGate(TestCase):
     @pytest.mark.xfail(strict=True,
                        reason="GUI-1 §3.2/§4.2/§8.3 MUST dispatch only "
                               "SYSTEM_* page names as templates; "
-                              "NamespaceManager.handle_show_page validates only "
-                              "that page_names is a list with __from and loads "
-                              "any page name (e.g. 'RandomPage') as a namespace")
+                              "NamespaceManager.handle_show_page routes a "
+                              "non-SYSTEM_ first page (e.g. 'RandomPage') to "
+                              "its legacy page hook, and that path still "
+                              "loads the namespace and puts it on the "
+                              "session's active stack")
     def test_non_system_page_not_loaded_as_template(self):
         """§3.2/§4.2 MUST: a non-``SYSTEM_`` first page name is not dispatched
         as a template — the service must not load it as an active namespace."""
-        nm, _ = _run_service([_show("RandomPage", frm="legacy.skill")])
-        self.assertNotIn("legacy.skill", list(nm.loaded_namespaces.keys()),
+        nm, _ = _run_service([_show("RandomPage", skill_id="legacy.skill")])
+        session = nm.get_session("default")
+        self.assertNotIn("legacy.skill", session.loaded_namespaces,
                          "service loaded a non-SYSTEM_ page as a namespace")
 
     def test_system_page_is_loaded(self):
         """§4.3: a ``gui.page.show`` with a valid ``SYSTEM_*`` template
         activates the producing namespace."""
-        nm, _ = _run_service([_show("SYSTEM_text", frm="weather.sk")])
-        self.assertIn("weather.sk", list(nm.loaded_namespaces.keys()))
+        nm, _ = _run_service([_show("SYSTEM_text", skill_id="weather.sk")])
+        session = nm.get_session("default")
+        self.assertEqual(["weather.sk"],
+                         [ns.skill_id for ns in session.active_namespaces])
 
 
 @_requires_gui_service
-class TestSec41ServiceStripsReservedKeys(TestCase):
-    """§4.1: the GUI service MUST strip ``__from`` / ``__idle`` (and any other
-    reserved ``__``-prefixed key) before delivering session data to an adapter —
-    an adapter receives content keys only."""
+class TestSec41ServiceProducingNamespace(TestCase):
+    """§4.1: the producing namespace of a GUI Message is the ``skill_id`` of
+    its context. The GUI service reads it from the context, never from
+    ``data``, and MUST ignore a GUI Message whose context names none."""
 
-    def test_reserved_keys_declared(self):
-        """§4.1 MUST: the service recognises the reserved ``__``-prefixed keys
-        so it can strip them from adapter-facing session data.
+    def test_message_without_skill_id_loads_no_namespace(self):
+        """§4.1 MUST: a ``gui.page.show`` whose context names no ``skill_id``
+        is ignored — no session loads a namespace for it."""
+        nm, recs = _run_service([_show("SYSTEM_text", skill_id=None)])
+        loaded = {sid: sorted(s.loaded_namespaces)
+                  for sid, s in nm.sessions.items() if s.loaded_namespaces}
+        self.assertEqual({}, loaded)
+        self.assertNotIn("gui.namespace.displayed",
+                         [m.msg_type for m in recs])
 
-        The post-strip adapter payload travels over the backend's QML
-        transport, not the core bus (# not bus-observable). What *is* checkable
-        is that the service declares the reserved set it strips."""
-        from ovos_gui import namespace as ns
-        self.assertIn("__from", ns.RESERVED_KEYS)
-        self.assertIn("__idle", ns.RESERVED_KEYS)
+    @pytest.mark.xfail(strict=True,
+                       reason="GUI-1 §4.1 MUST read the producing namespace "
+                              "from the context and never from data; "
+                              "ovos_gui.gui1.producing_namespace falls back to "
+                              "data['__from'] when the context names no "
+                              "skill_id, so the Message is not ignored")
+    def test_namespace_is_never_read_from_data(self):
+        """§4.1 MUST: a namespace named only in ``data`` does not stand in for
+        the context ``skill_id`` — the Message is still ignored."""
+        show = _show("SYSTEM_text", skill_id=None)
+        show.data["__from"] = "data.only.sk"
+        nm, _ = _run_service([show])
+        loaded = {sid: sorted(s.loaded_namespaces)
+                  for sid, s in nm.sessions.items() if s.loaded_namespaces}
+        self.assertEqual({}, loaded)
 
 
 @_requires_gui_service
@@ -513,31 +528,27 @@ class TestSec43Sec5PerSessionRouting(TestCase):
     independent namespace stack, and a GUI Message is routed solely by its
     ``session_id`` (an absent/empty session defaulting to ``"default"``)."""
 
-    @pytest.mark.xfail(strict=True,
-                       reason="GUI-1 §4.3/§5.1/§8.3 MUST maintain an "
-                              "independent namespace stack per session_id; "
-                              "NamespaceManager keeps a single flat "
-                              "loaded_namespaces/active_namespaces and never "
-                              "reads context.session — two sessions collide on "
-                              "one global stack")
     def test_independent_stack_per_session(self):
         """§4.3/§5.1 MUST: activating a namespace in session A must not place it
-        on session B's stack. With per-session stacks, a page shown only in
-        session ``A`` is absent from session ``B``'s active stack."""
+        on session B's stack. A page shown only in session ``A`` is absent
+        from session ``B``, and the reverse."""
         nm, _ = _run_service([
-            _show("SYSTEM_text", frm="skA", session_id="A"),
-            _show("SYSTEM_text", frm="skB", session_id="B"),
+            _show("SYSTEM_text", skill_id="skA", session_id="A"),
+            _show("SYSTEM_text", skill_id="skB", session_id="B"),
         ])
-        # The service exposes no per-session view, so probe the design: a
-        # conforming service keys its stacks by session_id.
-        per_session = (
-            isinstance(getattr(nm, "loaded_namespaces", None), dict)
-            and all(isinstance(v, dict) for v in nm.loaded_namespaces.values())
-        )
-        self.assertTrue(
-            per_session,
-            "service maintains a single global namespace stack, not one per "
-            "session_id")
+        stacks = {sid: [ns.skill_id for ns in s.active_namespaces]
+                  for sid, s in nm.sessions.items()}
+        self.assertEqual({"A": ["skA"], "B": ["skB"]}, stacks)
+        self.assertEqual(["skA"], sorted(nm.sessions["A"].loaded_namespaces))
+        self.assertEqual(["skB"], sorted(nm.sessions["B"].loaded_namespaces))
+
+    def test_absent_session_routes_to_default(self):
+        """§5.1 MUST: a GUI Message with no session is routed to the reserved
+        ``"default"`` session."""
+        nm, _ = _run_service([_show("SYSTEM_text", skill_id="skD")])
+        stacks = {sid: [ns.skill_id for ns in s.active_namespaces]
+                  for sid, s in nm.sessions.items()}
+        self.assertEqual({"default": ["skD"]}, stacks)
 
 
 @_requires_gui_service
@@ -559,10 +570,12 @@ class TestSec83ServiceConformance(TestCase):
         from the active stack (observable on the core bus as
         ``gui.namespace.removed``)."""
         nm, recs = _run_service([
-            _show("SYSTEM_text", frm="sk.clearme"),
-            Message(GUI_CLEAR, {"__from": "sk.clearme"}),
+            _show("SYSTEM_text", skill_id="sk.clearme"),
+            Message(GUI_CLEAR, {}, {"skill_id": "sk.clearme"}),
         ])
-        self.assertIn("gui.namespace.removed", [m.msg_type for m in recs])
+        removed = [m.data for m in recs if m.msg_type == "gui.namespace.removed"]
+        self.assertEqual([{"skill_id": "sk.clearme"}], removed)
+        self.assertEqual([], nm.get_session("default").active_namespaces)
 
 
 # =============================================================================
