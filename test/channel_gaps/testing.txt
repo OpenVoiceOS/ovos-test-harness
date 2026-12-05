@@ -176,6 +176,12 @@ test/conformance/test_transform1_conformance.py::TestSec34Intent::test_skill_id_
 test/conformance/test_transform1_conformance.py::TestSec4Ordering::test_ascending_priority_order
 test/conformance/test_transform1_conformance.py::TestSec7ErrorHandling::test_shape_violation_treated_like_a_raise
 test/conformance/test_transform1_conformance.py::TestSec8Cancellation::test_cancel_by_stamped_by_orchestrator
+# ovos-gui before the GUI-1 service: one flat namespace stack for every
+# session, and no adapter contract, so no template hook is called.
+test/conformance/test_gui1_conformance.py::TestSec32ServiceTemplateGate::test_non_system_page_not_dispatched_as_template
+test/conformance/test_gui1_conformance.py::TestSec43Sec5PerSessionRouting::test_absent_session_routes_to_default
+test/conformance/test_gui1_conformance.py::TestSec43Sec5PerSessionRouting::test_empty_session_id_routes_to_default
+test/conformance/test_gui1_conformance.py::TestSec43Sec5PerSessionRouting::test_independent_stack_per_session
 
 [xpass]
 # testing's pinned persona plugin already declines an unsupported persona_id;

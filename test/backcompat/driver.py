@@ -423,6 +423,23 @@ def core_dealiases_entity_names() -> bool:
     return hasattr(opm, "_dealias_entity_name")
 
 
+def core_consumes_spec_entity_frame() -> bool:
+    """Whether the core-side padatious pipeline plugin subscribes to the
+    spec ``ovos.entity.register`` frame --
+    ``PadatiousPipeline.handle_register_entity_spec``.
+
+    That handler is the second consumer of one dual-emit entity
+    registration. A plugin without it (ovos-padatious 1.4.3, the stable
+    and testing channel pin) hears the legacy frame only.
+    """
+    try:
+        from ovos_padatious.opm import PadatiousPipeline
+    except ImportError:
+        # same collection guard as core_dealiases_entity_names
+        return False
+    return hasattr(PadatiousPipeline, "handle_register_entity_spec")
+
+
 def emitter_side_has_reemit_hook() -> bool:
     """Whether THIS (driver/core-side) ``MessageBusClient`` carries #271's
     emitter-side twin symbol.
@@ -649,6 +666,13 @@ def register_padatious_intents(intent_service, bus: MessageBusClient,
     compile step that follows — not a private method, and not a poll this
     driver invented.
 
+    ``bus.emit`` only puts the replay on the websocket: the plugin's handler
+    runs later, on this client's receive thread. ``wait_until_trained``
+    returns at once when no container is dirty, so it is called only after
+    the containers hold every replayed name, in the spelling this core
+    stores. ``registered_intents`` is not the signal: the handler appends
+    to it before it gives the intent to the container.
+
     ``wait_until_trained`` itself is a later addition (the vintage this
     combo's "old-core" boundary pin resolves, ``ovos-padatious==2.0.0a1``,
     trains fully synchronously inside ``register_intent``'s own handler and
@@ -665,7 +689,14 @@ def register_padatious_intents(intent_service, bus: MessageBusClient,
     for message in registrations.messages:
         bus.emit(message)
     if hasattr(padatious, "wait_until_trained"):
-        padatious.wait_until_trained(timeout)
+        names = {dispatch_topic_for(m.data["name"])
+                 for m in registrations.messages}
+        deadline = time.monotonic() + timeout
+        while (not names <= {n for c in padatious.containers.values()
+                             for n in c.intent_names}
+               and time.monotonic() < deadline):
+            time.sleep(0.01)
+        padatious.wait_until_trained(max(deadline - time.monotonic(), 0))
 
 
 def dispatch_utterance(bus: MessageBusClient, topic: str, session_id: str,

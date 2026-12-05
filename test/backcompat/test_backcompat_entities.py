@@ -46,6 +46,7 @@ from .driver import (ENTITY_BLACKLIST_SAMPLES, ENTITY_FILE, ENTITY_SAMPLES,
                      assert_fixture_resolves_its_own_workshop_constraints,
                      entity_blacklist_emission_supported,
                      entity_dual_emit_supported, make_padatious_pipeline,
+                     core_consumes_spec_entity_frame,
                      core_dealiases_entity_names)
 from .cells import axis_values, resolve_cell
 from .test_mixed_version_matrix import COMBO, COMBOS, SKILL_PYTHON
@@ -81,6 +82,11 @@ _HAS_DUAL_EMIT = (entity_dual_emit_supported(SKILL_PYTHON)
 #: are plain passes, and an unconditional marker turns each of them
 #: into an XPASS(strict) failure instead.
 _CORE_DEALIASES_ENTITIES = core_dealiases_entity_names()
+
+#: Cell (c) trains twice only when the core-side plugin hears both frames
+#: of one dual-emit registration. ovos-padatious 1.4.3 (the stable and
+#: testing channel pin) has no handler for the spec frame.
+_CORE_CONSUMES_SPEC_ENTITY_FRAME = core_consumes_spec_entity_frame()
 
 _SLOT_BIND_XFAIL_REASON = boundary_xfail(
     boundary="padatious registration-time canonicalization does not "
@@ -329,7 +335,8 @@ def test_entity_cell_c_control_boot_registration_is_exactly_one_wire_frame(stack
         f"{len(regs.messages)} legacy frames, expected exactly one")
 
 
-@pytest.mark.xfail(_HAS_DUAL_EMIT and not _CORE_DEALIASES_ENTITIES,
+@pytest.mark.xfail(_HAS_DUAL_EMIT and _CORE_CONSUMES_SPEC_ENTITY_FRAME
+                   and not _CORE_DEALIASES_ENTITIES,
                    strict=True, reason=_EXACTLY_ONCE_XFAIL_REASON)
 @pytest.mark.axes("S", "C", "M")
 def test_entity_cell_c_registration_trains_the_plugin_exactly_once(stack):
@@ -374,6 +381,12 @@ def test_entity_cell_c_registration_trains_the_plugin_exactly_once(stack):
     both sides of the gate: on a dual-emit vintage this is the documented
     bug (xfail, strict); on a pre-dual-emit vintage it is the CORRECT V0
     behavior and runs as a genuine positive control instead.
+
+    The same holds on the core side
+    (``driver.core_consumes_spec_entity_frame``): a plugin with no
+    ``handle_register_entity_spec`` (ovos-padatious 1.4.3, both channel
+    core pins) hears only the legacy frame of a dual-emit skill, so it
+    trains once and the cell is a plain pass there.
     """
     _server, _bus, skill, _regs, pipeline = stack
     names = [e.get("name") for e in pipeline.registered_entities]

@@ -220,9 +220,11 @@ bus-observable and are excluded with `# not bus-observable` notes.
 | `TestSec41ReservedKeys` | §4.1 | Every GUI Message carries `__from` naming the producing namespace. | green |
 | `TestSec42Messages` | §4.2 | `gui.value.set` carries the flat content map + `__from`. `gui.page.show` carries `page_names`/`index` with a `SYSTEM_*` first entry. `gui.clear.namespace` carries `__from`. | green |
 | `TestSec81ProducerConformance.test_all_template_names_in_closed_vocabulary` | §8.1 | Producer-MUST roll-up: `gui.page.show` present. All template names in the closed vocabulary. | green / xfail (vocabulary) |
-| `TestSec32ServiceTemplateGate.test_non_system_page_not_loaded_as_template` | §3.2, §4.2, §8.3 | The service dispatches only `SYSTEM_*` page names. A non-`SYSTEM_` page is not loaded as a namespace. | xfail (loads any page) / green (SYSTEM_ loads) |
-| `TestSec41ServiceStripsReservedKeys` | §4.1 | The service declares the reserved `__from`/`__idle` keys it strips. | green |
-| `TestSec43Sec5PerSessionRouting.test_independent_stack_per_session` | §4.3, §5.1, §8.3 | The service maintains an independent namespace stack per `session_id`. | xfail (single global stack) |
+| `TestSec32ServiceTemplateGate.test_non_system_page_not_dispatched_as_template` / `.test_system_page_is_loaded` | §3.2, §4.2, §8.3 | A recording adapter receives the `SYSTEM_*` page on its template hook and does not receive the non-`SYSTEM_` page there. A `SYSTEM_*` page activates its namespace. | green |
+| `TestSec41ServiceProducingNamespace.test_message_without_skill_id_loads_no_namespace` | §4.1 | A `gui.page.show` whose context names no `skill_id` loads no namespace. | green |
+| `TestSec41ServiceProducingNamespace.test_namespace_is_never_read_from_data` | §4.1 | A namespace named only in `data['__from']` does not replace the context `skill_id`. | xfail (`__from` fallback, permitted for one stable release cycle) |
+| `TestSec43Sec5PerSessionRouting.test_independent_stack_per_session` | §4.3, §5.1, §8.3 | The service maintains an independent namespace stack per `session_id`. | green |
+| `TestSec43Sec5PerSessionRouting.test_absent_session_routes_to_default` / `.test_empty_session_id_routes_to_default` | §5.1 | A GUI Message with no session, or with an empty `session_id`, goes to the `"default"` session. | green |
 | `TestSec83ServiceConformance` | §8.3, §6.1, §4.3 | The service starts with zero adapters (headless). Emits `gui.namespace.removed` on clear. | green |
 | `TestSec72InteractionResponse` | §7.2 | Interaction response carries the originating `session_id`. | skip (adapter-emitted, not bus-observable) |
 
@@ -231,6 +233,11 @@ discovery, construction, fan-out, degradation, exception isolation, state
 query, connection-status, and idle-display ownership, plus §7.1 media
 transport, all of which live inside an adapter or on the backend's QML
 client transport.
+
+The `stable` and `testing` channels pin an ovos-gui that keeps one flat
+namespace stack and has no adapter contract. On those channels the template
+gate cell and the three `TestSec43Sec5PerSessionRouting` cells fail on their
+assertions; `test/channel_gaps/stable.txt` and `testing.txt` list them.
 
 ---
 

@@ -238,8 +238,8 @@ in, they run and go green.
 
 The GUI-1 suite asserts the spec wire shape against the installed
 `GUIInterface` producer and the `ovos_gui.namespace.NamespaceManager`
-service. The current implementation predates the closed-vocabulary and
-per-session-routing model of GUI-1.
+service. The producer predates the closed-vocabulary model of GUI-1. The
+service follows the per-session routing model on the alpha channel only.
 
 ### §3.1 / §8.1: closed template vocabulary
 
@@ -302,29 +302,57 @@ per-session-routing model of GUI-1.
   weaker "http or data:" it carried before: a local asset has no http
   reading, so that form passed any path beginning with those four letters.
 
-### §3.2 / §4.2 / §8.3: service dispatches only `SYSTEM_*` templates
+### §4.1: producing namespace read from the context only
+
+- **Spec mandates:** the GUI service reads the producing namespace from the
+  `skill_id` of the Message context, never from `data`, and ignores a GUI
+  Message whose context names no `skill_id`.
+
+- **Current impl:** `ovos_gui.gui1.producing_namespace` falls back to
+  `data['__from']` when the context names no `skill_id`. The architecture
+  appendix `divergences.md`, "Producing namespace (GUI-1)", permits that
+  fallback for one stable release cycle. The gap closes when ovos-gui
+  removes the fallback after that cycle.
+
+- **Test:** `TestSec41ServiceProducingNamespace.test_namespace_is_never_read_from_data`
+
+### §3.2 / §4.2 / §8.3: service dispatches only `SYSTEM_*` templates (closed on alpha, open on stable and testing)
 
 - **Spec mandates:** the GUI service recognises a template by the
-  `SYSTEM_` prefix and MUST NOT dispatch a `gui.page.show` whose first page
-  is not `SYSTEM_*`.
+  `SYSTEM_` prefix and MUST NOT dispatch to adapters as a template a
+  `gui.page.show` whose first page is not `SYSTEM_*`. It MAY reject that
+  page or route it to a deployment-specific legacy path.
 
-- **Current impl:** `NamespaceManager.handle_show_page` validates only that
-  `page_names` is a list with `__from`, and loads any page name as a
-  namespace.
+- **What closed it:** ovos-gui 1.6.0a1 hands a `SYSTEM_*` page to the
+  adapter hook `dispatch_template` and a non-`SYSTEM_` page to
+  `on_legacy_page`.
 
-- **Test:** `TestSec32ServiceTemplateGate.test_non_system_page_not_loaded_as_template`
+- **Still open on the stable and testing channels.** Their ovos-gui has no
+  adapter contract: `NamespaceManager.handle_show_page` loads any page name
+  and sends it to the QML client. The cell fails there on its assertion and
+  is listed in `test/channel_gaps/`.
 
-### §4.3 / §5.1 / §8.3: independent namespace stack per `session_id`
+- **Test:** `TestSec32ServiceTemplateGate.test_non_system_page_not_dispatched_as_template`
+
+### §4.3 / §5.1 / §8.3: independent namespace stack per `session_id` (closed on alpha, open on stable and testing)
 
 - **Spec mandates:** the GUI service maintains an independent namespace
   stack per `session_id` and routes a GUI Message solely by its
-  `session_id`.
+  `session_id`. An absent or empty `session_id` is `"default"`.
 
-- **Current impl:** `NamespaceManager` keeps a single flat
+- **What closed it:** ovos-gui 1.6.0a1 keeps one `GUISession` per
+  `session_id` in `NamespaceManager.sessions`. Each one holds its own
+  `loaded_namespaces` and `active_namespaces`.
+
+- **Still open on the stable and testing channels.** Their
+  `NamespaceManager` keeps a single flat
   `loaded_namespaces`/`active_namespaces` and never reads
-  `context.session`. Two sessions collide on one global stack.
+  `context.session`, so two sessions share one stack. The cells fail there
+  on their assertions and are listed in `test/channel_gaps/`.
 
-- **Test:** `TestSec43Sec5PerSessionRouting.test_independent_stack_per_session`
+- **Tests:** `TestSec43Sec5PerSessionRouting.test_independent_stack_per_session`,
+  `.test_absent_session_routes_to_default`,
+  `.test_empty_session_id_routes_to_default`
 
 ## OVOS-BRIDGE-1
 
