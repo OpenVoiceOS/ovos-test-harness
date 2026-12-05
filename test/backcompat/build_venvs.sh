@@ -16,6 +16,7 @@
 #   venv_skill_old venv_skill_new venv_core_old venv_core_new venv_audio
 #   venv_core_new_matchers_old venv_core_old_matchers_new
 #   venv_core_skew_padatious_old_adapt_new venv_wire_twin_old
+#   venv_skill_twin_old
 #   venv_skill_stable venv_skill_testing venv_core_stable venv_core_testing
 #
 # An unrecognized name is a hard error (not a silent no-op), since a typo'd
@@ -183,6 +184,52 @@
 #              filters them down to scenario 1, and adding a -k filter would
 #              cost more than the handful of seconds it would save.
 #
+#   venv_skill_twin_old  ovos-workshop==7.0.9a1, ovos-bus-client==1.5.0,
+#                        ovos-utils==0.9.0a1, ahocorasick-ner==0.3.2a3
+#              The pre-spec-tools SKILL container, for
+#              test/backcompat/test_fallback_poll_two_vintages.py. It is a
+#              second venv rather than a reuse of venv_wire_twin_old because
+#              the two gated files need different things: that file spawns a
+#              bare LISTENER and ovos-bus-client alone is enough, while this
+#              one spawns a real FallbackSkill and needs ovos-workshop too.
+#              Pointing the fallback cells at venv_wire_twin_old makes them
+#              run and die at fixture setup with "fallback skill died before
+#              registering: ModuleNotFoundError: No module named
+#              ovos_workshop" (measured).
+#
+#              Neither existing venv serves both halves. venv_skill_old
+#              carries workshop but pins ovos-spec-tools==1.10.0a1, and the
+#              premise of these cells is a subscriber carrying NO spec-tools
+#              at all.
+#
+#              The archaeology, measured live on 2026-09-26: ovos-workshop
+#              7.0.9a1 declares no ovos-spec-tools dependency, while 8.3.0a1
+#              requires >=0.9.0a1 and 9.8.9a2 requires >=1.11.0a1, so 7.0.9a1
+#              is the newest workshop that can sit in a pre-spec-tools
+#              container at all. With ovos-bus-client==1.5.0 (the frozen
+#              client venv_wire_twin_old pins) and ovos-utils==0.9.0a1 (the
+#              newest ovos-utils with no ovos-spec-tools dependency, the pin
+#              T-5775 established) the set resolves and installs no
+#              ovos-spec-tools: importing ovos_spec_tools raises after the
+#              install, which is the property these cells assert.
+#
+#              ahocorasick-ner is pinned here although workshop 7.0.9a1 does
+#              NOT declare it: ovos_workshop.skills.__init__ imports
+#              common_play, which imports ahocorasick_ner, so every import of
+#              ovos_workshop.skills.fallback raises ModuleNotFoundError
+#              without it. That is an undeclared dependency of the release,
+#              not a choice this venv makes, and it brings no
+#              ovos-spec-tools with it.
+#
+#              Verified past the resolution: the fixture's skill class
+#              constructs on this stack. FallbackSkill.__init__ takes
+#              (bus, skill_id, **kwargs) in workshop 7, so
+#              fallback_process.py's keyword call including resources_dir is
+#              accepted, and the construction logs "registering fallback
+#              handler -> ovos.skills.fallback.<skill_id>", the LEGACY
+#              spelling, which is the vintage behaviour these cells exist to
+#              observe.
+#
 #   venv_wire_twin_old  ovos-bus-client==1.5.0
 #              Backs test/backcompat/wire_twin_listener.py, and the
 #              ovos-bus-client#286 wire-twin gap: the last PyPI release that
@@ -215,6 +262,20 @@
 #              BACKCOMPAT_SPEC_TOOLS_OLD_PYTHON and drop the marker. Unlike
 #              venv_wire_twin_old this is a CURRENT bus-client with an OLD
 #              spec-tools -- the map, not the client, is what must be behind.
+#
+#   All FOUR core venvs -- core_old, core_new, AND the channel pair
+#   (core_stable/core_testing, below) -- also install
+#   ovos-common-query-pipeline-plugin -- test/backcompat/
+#   test_backcompat_common_query.py drives the real
+#   ovos_commonqa.opm.CommonQAService from the driver/core process, not a
+#   stand-in, so it needs to actually be importable there. Adversarial
+#   review caught an earlier draft that only added it to core_old/core_new,
+#   which broke collection for all four channel cells (they import
+#   test_backcompat_common_query.py too -- one skill/core venv, one
+#   pytest process, every file in test/backcompat/ collected together).
+#   Adding it to the channel venvs resolves cleanly under each channel's
+#   own live constraints file (checked live: does not perturb any existing
+#   V0 pin in either constraints file).
 #
 #   venv_audio ovos-bus-client only (current)
 #              Backs test/backcompat/audio_process.py (design §2.6). The
@@ -253,7 +314,8 @@ PY="${BACKCOMPAT_PYTHON:-python3.11}"
 
 ALL_BOUNDARY_VENVS=(venv_skill_old venv_skill_new venv_core_old venv_core_new venv_audio
                     venv_core_new_matchers_old venv_core_old_matchers_new
-                    venv_core_skew_padatious_old_adapt_new venv_wire_twin_old)
+                    venv_core_skew_padatious_old_adapt_new venv_wire_twin_old
+                    venv_skill_twin_old)
 ALL_CHANNEL_VENVS=(venv_skill_stable venv_skill_testing venv_core_stable venv_core_testing)
 ALL_VENVS=("${ALL_BOUNDARY_VENVS[@]}" "${ALL_CHANNEL_VENVS[@]}")
 
@@ -367,13 +429,13 @@ mkvenv_channel() {
 # untouched -- a vintage is a frozen deployment shape, not a moving floor.
 wants venv_skill_old && mkvenv venv_skill_old "ovos-workshop==9.3.1a2" "ovos-bus-client==2.7.1a1" "ovos-spec-tools==1.10.0a1" "ovos-config==2.3.11a2" "ovos-plugin-manager==2.11.6a1" "ovos-utils==0.14.0a1" "setuptools<81"
 wants venv_skill_new && mkvenv venv_skill_new "ovos-workshop @ git+https://github.com/OpenVoiceOS/ovos-workshop@dev" "setuptools<81"
-wants venv_core_old  && mkvenv venv_core_old  "ovos-core==2.5.5a2" "ovos-padatious==2.0.0a1" "ovos-workshop==9.2.3a1" "ovos-bus-client==2.7.0a1" "ovos-spec-tools==1.10.0a1" "ovos-config==2.3.11a2" "ovos-plugin-manager==2.11.6a1" "ovos-utils==0.14.0a1" ovos-messagebus pytest pytest-timeout "setuptools<81"
-wants venv_core_new  && mkvenv venv_core_new  "$CORE_SPEC" "ovos-padatious>=2.0.1a2" ovos-messagebus pytest pytest-timeout "setuptools<81"
+wants venv_core_old  && mkvenv venv_core_old  "ovos-core==2.5.5a2" "ovos-padatious==2.0.0a1" "ovos-workshop==9.2.3a1" "ovos-bus-client==2.7.0a1" "ovos-spec-tools==1.10.0a1" "ovos-config==2.3.11a2" "ovos-plugin-manager==2.11.6a1" "ovos-utils==0.14.0a1" ovos-messagebus pytest pytest-timeout ovos-common-query-pipeline-plugin "setuptools<81"
+wants venv_core_new  && mkvenv venv_core_new  "$CORE_SPEC" "ovos-padatious>=2.0.1a2" ovos-messagebus pytest pytest-timeout ovos-common-query-pipeline-plugin "setuptools<81"
 # T2.5 -- the M (matcher) axis. See the pins block in this file's header for
 # why each of these four is a reachable deployment and not a contrivance.
 wants venv_core_new_matchers_old && mkvenv venv_core_new_matchers_old \
   "$CORE_SPEC" "ovos-padatious==2.0.0a1" \
-  ovos-messagebus pytest pytest-timeout "setuptools<81"
+  ovos-messagebus pytest pytest-timeout ovos-common-query-pipeline-plugin "setuptools<81"
 # venv_core_old_matchers_new: ovos-spec-tools rides the M axis here. M=new
 # means current matcher plugins, and ovos-padatious 2.2.0a1 (2026-09-17,
 # ovos-padatious-pipeline-plugin#158) imports REGISTERED_TYPES from
@@ -393,22 +455,39 @@ wants venv_core_old_matchers_new && mkvenv venv_core_old_matchers_new \
   "ovos-core==2.5.5a2" "ovos-padatious>=2.0.1a2" "ovos-adapt-parser>=1.4.0a1" "ovos-spec-tools>=1.11.0a1" \
   "ovos-workshop==9.2.3a1" "ovos-bus-client==2.7.0a1" \
   "ovos-config==2.3.11a2" "ovos-plugin-manager==2.11.6a1" "ovos-utils==0.14.0a1" \
-  ovos-messagebus pytest pytest-timeout "setuptools<81"
+  ovos-messagebus pytest pytest-timeout ovos-common-query-pipeline-plugin "setuptools<81"
 wants venv_core_skew_padatious_old_adapt_new && mkvenv venv_core_skew_padatious_old_adapt_new \
   "$CORE_SPEC" "ovos-padatious==2.0.0a1" "ovos-adapt-parser>=1.4.0a1" \
-  ovos-messagebus pytest pytest-timeout "setuptools<81"
+  ovos-messagebus pytest pytest-timeout ovos-common-query-pipeline-plugin "setuptools<81"
 
 wants venv_audio      && mkvenv venv_audio    ovos-bus-client "setuptools<81"
 
 # venv_wire_twin_old: a genuinely pre-spec-tools client (no NamespaceTranslator
 # at all), the frozen-satellite shape ovos-bus-client#286's send-side wire
 # twin exists to reach. See the pins block above for the version archaeology.
-wants venv_wire_twin_old && mkvenv venv_wire_twin_old "ovos-bus-client==1.5.0" "setuptools<81"
+#
+# ovos-utils is pinned as well, and it has to be: pinning ovos-bus-client alone
+# left ovos-utils to float, and every release from 0.10.0a1 onward requires
+# ovos-spec-tools (0.15.3a3 asks for >=1.10.7a2). Resolving this venv today
+# therefore installed ovos-spec-tools 1.13.1a3 WITH NamespaceTranslator, so the
+# one venv the suite keeps as pre-spec-tools was not pre-spec-tools at all.
+# 0.9.0a1 is the newest ovos-utils that declares no ovos-spec-tools dependency.
+# Nothing caught the drift because both files that assert this venv's vintage
+# were gated on an environment name the matrix never exported, so they skipped
+# in every job (T-5775).
+wants venv_wire_twin_old && mkvenv venv_wire_twin_old "ovos-bus-client==1.5.0" "ovos-utils==0.9.0a1" "setuptools<81"
+
+# venv_skill_twin_old: the same frozen client with a skill framework on top,
+# for the cells that spawn a real FallbackSkill rather than a bare listener.
+# ahocorasick-ner is explicit because workshop 7.0.9a1 imports it without
+# declaring it. See the pins block above for the version archaeology.
+wants venv_skill_twin_old && mkvenv venv_skill_twin_old "ovos-workshop==7.0.9a1" \
+  "ovos-bus-client==1.5.0" "ovos-utils==0.9.0a1" "ahocorasick-ner==0.3.2a3" "setuptools<81"
 
 wants venv_skill_stable  && mkvenv_channel venv_skill_stable  "$STABLE_CONSTRAINTS_URL"  ovos-workshop "setuptools<81"
 wants venv_skill_testing && mkvenv_channel venv_skill_testing "$TESTING_CONSTRAINTS_URL" ovos-workshop "setuptools<81"
-wants venv_core_stable   && mkvenv_channel venv_core_stable   "$STABLE_CONSTRAINTS_URL"  ovos-core ovos-padatious ovos-messagebus pytest pytest-timeout "setuptools<81"
-wants venv_core_testing  && mkvenv_channel venv_core_testing  "$TESTING_CONSTRAINTS_URL" ovos-core ovos-padatious ovos-messagebus pytest pytest-timeout "setuptools<81"
+wants venv_core_stable   && mkvenv_channel venv_core_stable   "$STABLE_CONSTRAINTS_URL"  ovos-core ovos-padatious ovos-messagebus pytest pytest-timeout ovos-common-query-pipeline-plugin "setuptools<81"
+wants venv_core_testing  && mkvenv_channel venv_core_testing  "$TESTING_CONSTRAINTS_URL" ovos-core ovos-padatious ovos-messagebus pytest pytest-timeout ovos-common-query-pipeline-plugin "setuptools<81"
 
 echo
 echo "resolved versions:"
