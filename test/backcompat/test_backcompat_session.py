@@ -226,26 +226,19 @@ def test_a_context_set_via_set_context_is_reachable_by_the_intent_service(stack)
         # named session, so a registry read answered None there while it
         # passed by accident on the pre-§2.2 old-core client, which still
         # folded every observed frame into its registry.
-        from ovos_bus_client.session import Session
-        session = Session.from_message(add_ctx.messages[0])
-        assert session.session_id == session_id, (
+        # The serialized session, not a ``Session`` object: the driver runs
+        # the CORE venv's ovos-bus-client, and on the stable and testing
+        # channel cores (1.3.7, 1.5.0) that class has no ``intent_context``
+        # attribute and drops the key. The frame is what the skill sent.
+        session = add_ctx.messages[0].context.get("session") or {}
+        assert session.get("session_id") == session_id, (
             f"{COMBO}: add_context frame carries session "
-            f"{session.session_id!r}, expected {session_id!r}")
-        # NOT ``session.context`` -- that property returns a
-        # ``_IntentContextView`` object (deprecated adapt-facing frame-stack
-        # projection, ``ovos_bus_client/session.py``), which is not
-        # iterable the way a plain list/dict is; iterating it raised
-        # TypeError, a fixture bug caught live by adversarial review: it
-        # made this xfail fail for the WRONG reason (a broken read, not the
-        # #527/#857 gap), which can never turn into a genuine XPASS once
-        # the pair lands. The canonical map both PRs write/read is
-        # ``session.intent_context`` (``{key: {value, expires_at, ...}}``)
-        # -- read directly, not through the deprecated view.
-        ctx_keys = list((session.intent_context or {}).keys())
-        assert any(k and k.endswith("food") for k in ctx_keys), (
+            f"{session.get('session_id')!r}, expected {session_id!r}")
+        intent_context = session.get("intent_context") or {}
+        assert any(k and k.endswith("food") for k in intent_context), (
             f"{COMBO}: set_context wrote add_context "
-            f"{add_ctx.messages[0].data!r} but Session.intent_context "
-            f"({session.intent_context!r}) never mirrored it -- the "
-            f"#527/#857 gap")
+            f"{add_ctx.messages[0].data!r} but the frame's "
+            f"session.intent_context ({intent_context!r}) never mirrored "
+            f"it -- the #527/#857 gap")
     finally:
         add_ctx.close()
