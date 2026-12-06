@@ -14,7 +14,7 @@ TOOL = ROOT / "tools" / "must_clauses.py"
 
 # Update these when test/meta/architecture.sha moves or a rule changes.
 EXPECTED_BY_SPEC = {
-    "OVOS-AUDIO-1": 23,
+    "OVOS-AUDIO-1": 25,
     "OVOS-AUDIO-IN-1": 22,
     "OVOS-BRIDGE-1": 25,
     "OVOS-COMMON-QUERY-1": 62,
@@ -26,15 +26,15 @@ EXPECTED_BY_SPEC = {
     "OVOS-INTENT-2": 18,
     "OVOS-INTENT-3": 28,
     "OVOS-INTENT-4": 54,
-    "OVOS-MSG-1": 44,
+    "OVOS-MSG-1": 40,
     "OVOS-OCP-1": 43,
     "OVOS-PERSONA-1": 28,
-    "OVOS-PIPELINE-1": 94,
+    "OVOS-PIPELINE-1": 95,
     "OVOS-SCHEDULER-1": 50,
-    "OVOS-SESSION-1": 63,
+    "OVOS-SESSION-1": 59,
     "OVOS-SESSION-2": 25,
     "OVOS-STOP-1": 58,
-    "OVOS-TRANSFORM-1": 71,
+    "OVOS-TRANSFORM-1": 70,
 }
 EXPECTED_FLAGGED_BY_SPEC = {
     "OVOS-AUDIO-1": 0,
@@ -545,3 +545,146 @@ def test_real_corpus_recall_has_no_gap():
     assert done.returncode == 0, done.stderr
     gaps = _recall_gaps(corpus_dir(), json.loads(done.stdout))
     assert gaps == []
+
+
+# --- rework 2: intros, list rows and fence/comment edge cases --------------
+
+def test_a_paragraph_intro_wins_over_the_heading(tmp_path):
+    body = ("### A producer MUST:\n\n"
+            "- set one;\n"
+            "- set two.\n\n"
+            "A producer **MUST NOT**:\n\n"
+            "- emit null.\n\n"
+            "A producer **SHOULD**:\n\n"
+            "- send it.\n"
+            "- send it too, it MUST hold.\n")
+    out = _tool(tmp_path, body)
+    assert [(c["keyword"], c["text"]) for c in _normal(out)] == [
+        ("MUST", "A producer MUST: set one;"),
+        ("MUST", "A producer MUST: set two."),
+        ("MUST NOT", "A producer MUST NOT: emit null."),
+        ("MUST", "A producer SHOULD: send it too, it MUST hold."),
+    ]
+    assert out["advisory_by_spec"] == {"OVOS-A-1": 1}
+
+
+def test_a_heading_applies_again_after_the_intro_list_ends(tmp_path):
+    body = ("### A producer MUST:\n\n"
+            "A producer **SHOULD**:\n\n"
+            "- send it.\n\n"
+            "Plain paragraph.\n\n"
+            "- set one.\n")
+    out = _tool(tmp_path, body)
+    assert _texts(out) == ["A producer MUST: set one."]
+    assert out["advisory_by_spec"] == {"OVOS-A-1": 1}
+
+
+def test_a_bold_colon_intro_is_an_intro(tmp_path):
+    body = ("**Before the match round, the orchestrator MUST:**\n\n"
+            "- remove the entry;\n"
+            "- keep the entry.\n")
+    out = _tool(tmp_path, body)
+    assert _texts(out) == [
+        "Before the match round, the orchestrator MUST: remove the entry;",
+        "Before the match round, the orchestrator MUST: keep the entry.",
+    ]
+
+
+def test_the_last_paragraph_of_a_list_item_introduces_its_nested_list(tmp_path):
+    body = ("- Lead text for the item.\n\n"
+            "  Consumers MUST resolve recency as follows:\n\n"
+            "  1. first item here;\n"
+            "  2. second item here.\n")
+    out = _tool(tmp_path, body)
+    assert _texts(out) == [
+        "Consumers MUST resolve recency as follows: first item here;",
+        "Consumers MUST resolve recency as follows: second item here.",
+    ]
+
+
+def test_an_escaped_asterisk_starts_a_sentence(tmp_path):
+    out = _tool(tmp_path,
+                "Exactly one of `uri` MUST be present. \\* `mime` is REQUIRED.\n")
+    assert [(c["keyword"], c["text"]) for c in _normal(out)] == [
+        ("MUST", "Exactly one of `uri` MUST be present."),
+        ("REQUIRED", "\\* `mime` is REQUIRED."),
+    ]
+
+
+def test_a_numbered_heading_keeps_its_number_out_of_the_prefix(tmp_path):
+    out = _tool(tmp_path, "### 8.1 A conforming producer MUST:\n\n- set it.\n")
+    assert [(c["section"], c["text"]) for c in _normal(out)] == [
+        ("8.1", "A conforming producer MUST: set it.")]
+
+
+def test_an_item_row_keeps_its_own_first_keyword(tmp_path):
+    body = ("A plugin MUST return:\n\n"
+            "- lang: the value MUST NOT be derived. It also MUST match.\n"
+            "- plain item.\n")
+    out = _tool(tmp_path, body)
+    assert [(c["keyword"], c["text"]) for c in _normal(out)] == [
+        ("MUST NOT", "A plugin MUST return: lang: the value MUST NOT be derived. "
+                     "It also MUST match."),
+        ("MUST", "A plugin MUST return: plain item."),
+    ]
+
+
+def test_a_block_quote_with_a_note_label_is_flagged_not_counted(tmp_path):
+    body = ("> **Note:** The quoted note MUST NOT count.\n"
+            "> More note MUST count.\n\n"
+            "The bus MUST send.\n")
+    out = _tool(tmp_path, body)
+    assert _texts(out) == ["The bus MUST send."]
+    assert [c["text"] for c in out["clauses"] if c["non_normative"]] == [
+        "**Note:** The quoted note MUST NOT count.",
+        "More note MUST count.",
+    ]
+    assert out["flagged_by_spec"] == {"OVOS-A-1": 2}
+
+
+def test_a_multi_line_html_comment_hides_its_sentences(tmp_path):
+    body = ("<!-- start\nThe hidden MUST NOT count.\n"
+            "more MUST count.\nend -->\n\nThe bus MUST send.\n")
+    assert _texts(_tool(tmp_path, body)) == ["The bus MUST send."]
+
+
+def test_text_after_a_comment_close_on_the_same_line_is_kept(tmp_path):
+    assert _texts(_tool(tmp_path, "<!-- note --> The bus MUST send.\n")) == [
+        "The bus MUST send."]
+
+
+def test_a_tilde_fence_hides_its_lines(tmp_path):
+    body = "~~~\nThe fence MUST NOT count.\n~~~\n\nThe bus MUST send.\n"
+    assert _texts(_tool(tmp_path, body)) == ["The bus MUST send."]
+
+
+def test_a_longer_fence_keeps_a_shorter_fence_line_inside(tmp_path):
+    body = ("````\n```\nThe inner MUST NOT count.\n```\n````\n\n"
+            "The bus MUST send.\n")
+    assert _texts(_tool(tmp_path, body)) == ["The bus MUST send."]
+
+
+def test_an_advisory_sentence_is_counted_once(tmp_path):
+    out = _tool(tmp_path, "The bus SHOULD and MAY wait. The bus MAY stop.\n")
+    assert out["count"] == 0
+    assert out["advisory_by_spec"] == {"OVOS-A-1": 2}
+
+
+def test_an_escaped_pipe_is_part_of_the_cell(tmp_path):
+    body = "| `a` | no | Escaped \\| pipe MUST hold. |\n"
+    assert _texts(_tool(tmp_path, body)) == [
+        "`a`: Escaped | pipe MUST hold."]
+
+
+def test_output_is_ordered_by_file_name_then_line(tmp_path):
+    corpus = tmp_path / "corpus"
+    corpus.mkdir()
+    (corpus / "README.md").write_text(
+        "| OVOS-Z-1 | [Doc](a-1.md) | 1 | Draft |\n"
+        "| OVOS-A-1 | [Doc](z-1.md) | 1 | Draft |\n")
+    (corpus / "a-1.md").write_text("Alpha MUST hold.\n")
+    (corpus / "z-1.md").write_text("Zeta MUST hold.\n")
+    done = _run(corpus)
+    assert done.returncode == 0, done.stderr
+    assert [c["spec"] for c in json.loads(done.stdout)["clauses"]] == [
+        "OVOS-Z-1", "OVOS-A-1"]

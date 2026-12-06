@@ -641,6 +641,14 @@ python tools/must_clauses.py --pretty       # table for people
 python tools/must_clauses.py --spec OVOS-STOP-1
 ```
 
+Each row has a `hash` field. It is the first eight hex characters of the SHA-256
+digest of the row text after lower-case folding and whitespace collapse. Two rows
+can share a hash, so a row is keyed by spec, section and hash together.
+
+A sentence that starts with a lower-case letter is not split from the sentence
+before it. An item row holds every sentence of its item, so an item with two
+keywords gives one row.
+
 The tool maps no clause to a test. A clause with no test is a gap that the
 xfail count does not show. The xfail count counts known gaps that have a test.
 It does not count a clause that has no test at all.

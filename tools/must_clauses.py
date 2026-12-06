@@ -187,11 +187,14 @@ def _blocks(lines):
             cur = {"kind": "item", "no": number, "end": number,
                    "indent": len(item.group(1)),
                    "skip": qskip or bool(LABEL.match(body)),
+                   "para_start": 0,
                    "pieces": [(number, body)] if body else []}
             continue
         indent = len(text) - len(text.lstrip())
         if cur is not None and cur["kind"] == "item":
             if qskip == cur["skip"] and not (blank_before and indent <= cur["indent"]):
+                if blank_before:
+                    cur["para_start"] = len(cur["pieces"])
                 cur["pieces"].append((number, stripped))
                 cur["end"] = number
                 continue
@@ -243,7 +246,7 @@ def _cuts(text):
 
 
 def _starts_sentence(char):
-    return char.isupper() or char in "`*\"“(["
+    return char.isupper() or char in "`*\\\"“(["
 
 
 def _line_at(starts, offset):
@@ -270,6 +273,33 @@ def _sentences(pieces):
 
 def _hash(text):
     return hashlib.sha256(" ".join(text.lower().split()).encode()).hexdigest()[:8]
+
+
+def _ends_with_colon(sentence):
+    return bool(re.search(r":[*_]*$", sentence))
+
+
+def _is_intro(sentence):
+    """A sentence that introduces a list: it ends with a colon and holds a keyword."""
+    return (_ends_with_colon(sentence) and not BOILERPLATE.search(sentence)
+            and bool(MUST_CLASS.search(sentence) or ADVISORY.search(sentence)))
+
+
+def _intro_of(found, indent=None):
+    line, end, sentence = found
+    keyword = MUST_CLASS.search(sentence)
+    return {"line": line, "end": end, "sentence": sentence,
+            "keyword": keyword.group(1) if keyword else None, "indent": indent}
+
+
+def _plain(text):
+    """The words of a heading or intro without its emphasis marks."""
+    return re.sub(r"\*+([^*\n]+?)\*+", r"\1", text)
+
+
+def _intro_text(sentence):
+    """The intro without its colon and without bold marks around it."""
+    return re.sub(r"^[*_\s]+|[:*_\s]+$", "", _plain(sentence))
 
 
 class _Scanner:
@@ -311,6 +341,9 @@ class _Scanner:
         if self.pending is not None:
             intro = self.pending
             self.pending = None
+            if intro["keyword"] is None:
+                self.advisory += 1
+                return
             self.add(intro["line"], intro["end"],
                      EMPHASIS.sub(r"\1", intro["sentence"]),
                      intro["keyword"], False)
@@ -335,7 +368,13 @@ class _Scanner:
                 return
             prefix = self.heading_text
         else:
-            keyword = own.group(1) if own else top["intro_keyword"]
+            if own:
+                keyword = own.group(1)
+            elif top["intro_keyword"]:
+                keyword = top["intro_keyword"]
+            else:
+                self.advisory += 1
+                return
             prefix = top["intro"]
         self.add(top["line"], top["end"], f"{prefix}: {body}", keyword,
                  top["skip"])
@@ -351,44 +390,36 @@ class _Scanner:
         must = MUST_CLASS.search(title)
         self.heading_must = must.group(1) if must else None
         self.heading_advisory = bool(ADVISORY.search(title)) and not must
-        self.heading_text = EMPHASIS.sub(r"\1", title).rstrip(":").strip()
+        text = numbered.group(2) if numbered else title
+        self.heading_text = _plain(text).rstrip(":").strip()
 
     def item(self, block):
+        if self.list_mode == "colon" and self.intro.get("indent") is not None \
+                and block["indent"] <= self.intro["indent"]:
+            self.finish_top()
+            self.list_mode = None
+            self.intro = None
         if self.pending is not None and self.pending.get("indent") is not None \
                 and block["indent"] <= self.pending["indent"]:
             self.flush_pending()
         if self.list_mode is None:
-            if self.heading_must or self.heading_advisory:
-                self.list_mode = "check"
-            elif self.pending is not None:
+            if self.pending is not None:
                 self.list_mode = "colon"
                 self.intro = self.pending
                 self.pending = None
+            elif self.heading_must or self.heading_advisory:
+                self.list_mode = "check"
             else:
                 self.list_mode = "normal"
         if self.list_mode == "normal":
-            found = list(_sentences(block["pieces"]))
-            last = found[-1] if found else None
-            one_paragraph = block["end"] - block["no"] + 1 == len(block["pieces"])
-            if (one_paragraph and last and not block["skip"]
-                    and last[2].endswith(":") and MUST_CLASS.search(last[2])):
-                found.pop()
-                self.sentences_from(found, block["skip"])
-                self.pending = {"line": last[0], "end": last[1],
-                                "sentence": last[2],
-                                "keyword": MUST_CLASS.search(last[2]).group(1),
-                                "indent": block["indent"]}
-                self.list_mode = None
-                return
-            self.sentences_from(found, block["skip"])
+            self.item_unit(block)
             return
         if self.top is None or block["indent"] <= self.top["indent"]:
             self.finish_top()
             if self.list_mode == "colon":
                 intro = self.intro
-                intro_text = EMPHASIS.sub(r"\1", intro["sentence"]).rstrip(":").strip()
                 self.top = {"indent": block["indent"], "line": intro["line"],
-                            "intro": intro_text,
+                            "intro": _intro_text(intro["sentence"]),
                             "intro_keyword": intro["keyword"], "pieces": [],
                             "skip": block["skip"], "end": block["end"]}
             else:
@@ -398,16 +429,25 @@ class _Scanner:
         self.top["pieces"].extend(block["pieces"])
         self.top["end"] = block["end"]
 
+    def item_unit(self, block):
+        """A list item outside a checklist. Its last paragraph may introduce its children."""
+        start = block["para_start"]
+        head = list(_sentences(block["pieces"][:start]))
+        tail = list(_sentences(block["pieces"][start:]))
+        last = tail[-1] if tail else None
+        if last and not block["skip"] and _is_intro(last[2]):
+            self.sentences_from(head + tail[:-1], block["skip"])
+            self.pending = _intro_of(last, block["indent"])
+            self.list_mode = None
+            return
+        self.sentences_from(head + tail, block["skip"])
+
     def paragraph(self, block):
         found = list(_sentences(block["pieces"]))
         last = found[-1] if found else None
-        if (last and not block["skip"] and last[2].endswith(":")
-                and MUST_CLASS.search(last[2]) and not BOILERPLATE.search(last[2])):
-            found.pop()
-            self.sentences_from(found, block["skip"])
-            keyword = MUST_CLASS.search(last[2]).group(1)
-            self.pending = {"line": last[0], "end": last[1],
-                            "sentence": last[2], "keyword": keyword}
+        if last and not block["skip"] and _is_intro(last[2]):
+            self.sentences_from(found[:-1], block["skip"])
+            self.pending = _intro_of(last)
             return
         self.sentences_from(found, block["skip"])
 
