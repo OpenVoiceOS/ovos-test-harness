@@ -615,6 +615,25 @@ The fields are:
 - `stack`: the installed versions of the OVOS packages that the count depends
   on, null for a package that is absent.
 
+## Normative clauses
+
+`tools/must_clauses.py` lists the normative clauses of the pinned specification
+corpus. A clause is one sentence that holds MUST, MUST NOT, SHALL, SHALL NOT or
+REQUIRED. Each clause has an id, its spec, file and line, its section and its
+text. Sentences with SHOULD, MAY, RECOMMENDED or OPTIONAL are counted per spec
+and not listed. Notes, informative blocks, examples, code fences and HTML
+comments hold no clauses.
+
+```
+python tools/must_clauses.py                # one JSON object
+python tools/must_clauses.py --pretty       # table for people
+python tools/must_clauses.py --spec OVOS-STOP-1
+```
+
+A clause with no test is a gap that the xfail count does not show. The xfail
+count counts known gaps that have a test. It does not count a clause that has
+no test at all.
+
 ---
 
 ## See also
