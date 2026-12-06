@@ -156,9 +156,26 @@ def test_synthetic_suites(tmp_path):
     assert out["non_strict"] == 1
     assert out["runtime_xfail_calls"] == 1
     assert out["metric"] == "conformance_strict_xfails"
-    assert len(out["commit"]) == 40
-    assert out["dirty"] in (True, False)
+    assert out["commit"] is None or len(out["commit"]) == 40
+    assert out["dirty"] in (True, False, None)
     assert set(out["stack"]) >= {"ovos-core", "ovos-bus-client"}
+
+
+def test_by_spec_keys(tmp_path):
+    coverage = (
+        "| Architecture spec | Spec ID | Suite | Status |\n"
+        "|---|---|---|---|\n"
+        "| A | OVOS-A-1 | `test_shared_conformance.py` | implemented |\n"
+        "| A2 | OVOS-A-2 | `test_shared_conformance.py` | implemented |\n"
+        "\n## OVOS-B-1\n\nAlso proven by `test_b_plugins_conformance.py`.\n"
+        "\n## OVOS-C-1\n\nNothing here names a suite.\n")
+    done, out = _run(tmp_path, {"test_shared_conformance.py": MODULE_LEVEL,
+                                "test_b_plugins_conformance.py": PLAIN},
+                     coverage=coverage)
+    assert done.returncode == 0, done.stderr
+    # two matrix rows for one suite join their ids; a suite named only under
+    # a heading takes the id of that heading and of no later one
+    assert out["by_spec"] == {"OVOS-A-1+OVOS-A-2": 2, "OVOS-B-1": 2}
 
 
 def test_keyword_condition_beats_positional(tmp_path):
@@ -234,8 +251,11 @@ class _SecondWalk:
                     reason="a channel stack cannot collect the suites")
 def test_real_repo_count():
     walk = _SecondWalk()
-    pytest.main([str(ROOT / "test" / "conformance"), "--collect-only", "-q",
-                 "-p", "no:cacheprovider"], plugins=[walk])
+    collected = pytest.main([str(ROOT / "test" / "conformance"),
+                             "--collect-only", "-q", "-p", "no:cacheprovider"],
+                            plugins=[walk])
+    if collected != 0:
+        pytest.skip("the installed stack cannot collect the suites")
     done = subprocess.run([sys.executable, str(TOOL)], capture_output=True,
                           text=True, cwd=ROOT)
     assert done.returncode == 0, done.stderr

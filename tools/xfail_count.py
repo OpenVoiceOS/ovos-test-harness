@@ -118,7 +118,10 @@ def repo_state():
     def git(*args):
         return subprocess.run(["git", *args], cwd=ROOT, capture_output=True,
                               text=True)
-    top = git("rev-parse", "--show-toplevel")
+    try:
+        top = git("rev-parse", "--show-toplevel")
+    except OSError:  # no git binary
+        return None, None
     if top.returncode or pathlib.Path(top.stdout.strip()).resolve() != ROOT:
         return None, None
     commit = git("rev-parse", "HEAD").stdout.strip()
