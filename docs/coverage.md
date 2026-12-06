@@ -563,6 +563,38 @@ red cell green.
 
 ---
 
+## Strict xfail count
+
+The number of strict xfails in `test/conformance/` measures the distance to
+spec conformance. Each one is a clause that a spec requires and the pinned
+stack does not yet meet. The number falls to zero when the stack conforms.
+
+`tools/xfail_count.py` prints it as one JSON line. It collects the suites with
+pytest and runs no test, so parametrized cases and module-level marks count
+once per test item. It needs the stack from `requirements.txt` to be installed.
+
+```
+python tools/xfail_count.py            # one JSON line
+python tools/xfail_count.py --pretty   # table for people
+```
+
+The fields are:
+
+- `value`: the test items with a strict xfail mark that applies. A mark with a
+  false `condition` does not apply. A string condition is evaluated as pytest
+  does.
+- `by_spec`: `value` split by spec, using the suite-to-spec rows of this file.
+  A suite that two specs share is listed under both ids joined by `+`.
+- `non_strict`: the items whose applicable xfail mark is not strict. This
+  number must stay at zero.
+- `runtime_xfail_calls`: the `pytest.xfail()` call sites in the suites. They
+  are not visible at collection and are not part of `value`.
+
+The tool exits with a non-zero code when a suite file maps to no spec in this
+file, so a new suite must get a row here.
+
+---
+
 ## See also
 
 - [known-gaps.md](known-gaps.md) — the live `xfail` clauses, with the
