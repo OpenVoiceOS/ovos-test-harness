@@ -1,133 +1,144 @@
 #!/usr/bin/env python3
 """Count the strict xfails of the conformance suites.
 
-Prints one JSON line: the number of collected conformance test items that
-carry an applicable strict xfail mark, split by spec. No test runs; the items
-come from pytest's own collection. Exit code 1 when a suite file maps to no
-spec in docs/coverage.md.
+Prints one JSON line: the collected conformance test items that carry an
+applicable strict xfail mark, split by spec. No test runs; the items come from
+pytest's own collection and its own xfail evaluation. Exit code 1 when a suite
+file maps to no spec in docs/coverage.md.
 
     python tools/xfail_count.py [--pretty] [--suite-dir DIR] [--coverage FILE]
 """
 import argparse
 import ast
 import collections
+import importlib.metadata
 import json
 import os
 import pathlib
-import platform
 import re
 import subprocess
 import sys
 
 import pytest
+from _pytest.skipping import evaluate_xfail_marks
 
-TOOL_VERSION = "1.0.0"
+TOOL_VERSION = "2.0.0"
 REPO_SLUG = "OpenVoiceOS/ovos-test-harness"
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
+# Files in the suite directory that test the suites' helpers, not a spec.
+NON_SUITE_FILES = {"test__conformance_helpers.py"}
+
+STACK = ("ovos-core", "ovos-workshop", "ovos-utils", "ovos-bus-client",
+         "ovos-messagebus", "ovos-plugin-manager", "ovos-spec-tools")
+
 _SUITE = re.compile(r"`(test_\w+\.py)`")
 _SPEC = re.compile(r"OVOS-[A-Z0-9-]+")
+_RUNTIME_MARKING = {"add_marker", "applymarker"}
 
 
 def suite_specs(coverage):
     """`{suite file name: [spec id]}` read off docs/coverage.md.
 
-    The top-level matrix rows (`| name | OVOS-X | `suite` | status |`) come
-    first, as in test/meta; a suite the matrix omits takes the spec of the
+    A top-level matrix row (`| name | OVOS-X | `suite` | status |`) names the
+    spec of its suites. A suite the matrix omits takes the spec of every
     `## OVOS-X` section that names it.
     """
-    out = collections.defaultdict(list)
-    section_ids = {}
+    matrix = collections.defaultdict(set)
+    sections = collections.defaultdict(set)
     heading_ids = []
     for line in coverage.read_text().split("\n"):
         cells = [c.strip() for c in line.split("|")]
         if len(cells) >= 5 and cells[2].startswith("OVOS-"):
             for name in _SUITE.findall(cells[3]):
-                out[name].append(cells[2])
+                matrix[name].add(cells[2])
         if line.startswith("## "):
             heading_ids = _SPEC.findall(line)
         for name in _SUITE.findall(line):
-            section_ids.setdefault(name, heading_ids)
-    for name, ids in section_ids.items():
-        if name not in out and ids:
-            out[name] = list(ids)
-    return {name: sorted(set(ids)) for name, ids in out.items()}
-
-
-def _applies(mark, item):
-    """Whether one xfail mark is active, as pytest evaluates it.
-
-    No condition, or a bool, is taken as given. A string condition is
-    evaluated with `os`, `sys`, `platform`, `config` and the test module's
-    globals in scope, like pytest does. Any other object, a callable
-    included, is truthy, as in pytest.
-    """
-    conditions = mark.args
-    if not conditions and "condition" in mark.kwargs:
-        conditions = (mark.kwargs["condition"],)
-    if not conditions:
-        return True
-    namespace = {"os": os, "sys": sys, "platform": platform,
-                 "config": item.config}
-    namespace.update(item.module.__dict__)
-    for condition in conditions:
-        if isinstance(condition, str):
-            condition = eval(compile(condition, "<xfail condition>", "eval"),
-                             namespace)
-        if condition:
-            return True
-    return False
-
-
-def _is_strict(mark, item):
-    if "strict" in mark.kwargs:
-        return bool(mark.kwargs["strict"])
-    return bool(item.config.getini("xfail_strict"))
+            sections[name].update(heading_ids)
+    out = {name: ids for name, ids in sections.items() if ids}
+    out.update(matrix)
+    return {name: sorted(ids) for name, ids in out.items()}
 
 
 class Collector:
-    """Records, per collected item, its suite file and its applicable xfails."""
+    """Counts, per suite file, the items whose applicable xfail is strict."""
 
     def __init__(self):
         self.strict = collections.Counter()
-        self.non_strict = 0
-        self.total = 0
+        self.non_strict = []
 
     def pytest_collection_modifyitems(self, items):
         for item in items:
-            self.total += 1
-            marks = [m for m in item.iter_markers("xfail") if _applies(m, item)]
-            if not marks:
+            xfailed = evaluate_xfail_marks(item)
+            if xfailed is None:
                 continue
-            if any(_is_strict(m, item) for m in marks):
+            if xfailed.strict:
                 self.strict[pathlib.Path(str(item.path)).name] += 1
             else:
-                self.non_strict += 1
+                self.non_strict.append(item.nodeid)
 
 
 def runtime_xfail_calls(suite_dir):
-    """`pytest.xfail(...)` call sites; they cannot be seen at collection."""
+    """Call sites that xfail or mark a test while it runs.
+
+    These are `pytest.xfail(...)` (also through an import alias) and
+    `add_marker` / `applymarker`. Collection cannot see them, so they are
+    not part of `value`.
+    """
     count = 0
     for path in sorted(suite_dir.glob("*.py")):
-        for node in ast.walk(ast.parse(path.read_text())):
+        tree = ast.parse(path.read_text())
+        pytest_names = {"pytest"}
+        xfail_names = set()
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                pytest_names.update(a.asname or a.name for a in node.names
+                                    if a.name == "pytest")
+            elif isinstance(node, ast.ImportFrom) and node.module == "pytest":
+                xfail_names.update(a.asname or a.name for a in node.names
+                                   if a.name == "xfail")
+        for node in ast.walk(tree):
             if not isinstance(node, ast.Call):
                 continue
             func = node.func
-            if (isinstance(func, ast.Attribute) and func.attr == "xfail"
-                    and isinstance(func.value, ast.Name)
-                    and func.value.id == "pytest"):
-                count += 1
-            elif isinstance(func, ast.Name) and func.id == "xfail":
+            if isinstance(func, ast.Attribute):
+                if func.attr in _RUNTIME_MARKING:
+                    count += 1
+                elif (func.attr == "xfail" and isinstance(func.value, ast.Name)
+                        and func.value.id in pytest_names):
+                    count += 1
+            elif isinstance(func, ast.Name) and func.id in xfail_names:
                 count += 1
     return count
 
 
-def head_commit():
-    return subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, check=True,
-                          capture_output=True, text=True).stdout.strip()
+def repo_state():
+    """`(commit, dirty)` of the checkout, or `(None, None)` outside it."""
+    def git(*args):
+        return subprocess.run(["git", *args], cwd=ROOT, capture_output=True,
+                              text=True)
+    top = git("rev-parse", "--show-toplevel")
+    if top.returncode or pathlib.Path(top.stdout.strip()).resolve() != ROOT:
+        return None, None
+    commit = git("rev-parse", "HEAD").stdout.strip()
+    return commit, bool(git("status", "--porcelain").stdout.strip())
+
+
+def stack_versions():
+    out = {}
+    for name in STACK:
+        try:
+            out[name] = importlib.metadata.version(name)
+        except importlib.metadata.PackageNotFoundError:
+            out[name] = None
+    return out
 
 
 def count(suite_dir, coverage):
+    # The root conftest reads OVOS_CHANNEL at import and adds a strict xfail
+    # per known channel gap. Those are not suite marks.
+    os.environ.pop("OVOS_CHANNEL", None)
     collector = Collector()
     code = pytest.main([str(suite_dir), "--collect-only", "-q", "-p",
                         "no:cacheprovider"], plugins=[collector])
@@ -136,15 +147,21 @@ def count(suite_dir, coverage):
     mapping = suite_specs(coverage)
     by_spec = collections.Counter()
     for name, n in collector.strict.items():
-        by_spec["+".join(mapping[name]) if mapping.get(name) else "unmapped"] += n
+        by_spec["+".join(mapping[name]) if name in mapping else "unmapped"] += n
+    suites = {p.name for p in suite_dir.glob("test_*.py")} - NON_SUITE_FILES
+    commit, dirty = repo_state()
     return {
         "metric": "conformance_strict_xfails",
         "value": sum(collector.strict.values()),
         "repo": REPO_SLUG,
-        "commit": head_commit(),
+        "commit": commit,
+        "dirty": dirty,
         "tool_version": TOOL_VERSION,
+        "stack": stack_versions(),
         "by_spec": dict(sorted(by_spec.items())),
-        "non_strict": collector.non_strict,
+        "unmapped_files": sorted(suites - mapping.keys()),
+        "non_strict": len(collector.non_strict),
+        "non_strict_items": collector.non_strict,
         "runtime_xfail_calls": runtime_xfail_calls(suite_dir),
     }
 
@@ -165,16 +182,22 @@ def main():
     finally:
         sys.stdout = real_stdout
     if args.pretty:
+        commit = (result["commit"] or "no commit")[:12]
         print(f"{result['metric']}: {result['value']}  "
-              f"({result['repo']} @ {result['commit'][:12]}, "
+              f"({result['repo']} @ {commit}, dirty={result['dirty']}, "
               f"tool {result['tool_version']})")
         for spec, n in result["by_spec"].items():
             print(f"  {spec:<45} {n:>4}")
         print(f"non_strict: {result['non_strict']}  "
               f"runtime_xfail_calls: {result['runtime_xfail_calls']}")
+        for name, version in result["stack"].items():
+            print(f"  {name:<20} {version}")
+        if result["unmapped_files"]:
+            print("unmapped suites:", ", ".join(result["unmapped_files"]))
     else:
         print(json.dumps(result))
-    return 1 if "unmapped" in result["by_spec"] else 0
+    unmapped = "unmapped" in result["by_spec"] or result["unmapped_files"]
+    return 1 if unmapped else 0
 
 
 if __name__ == "__main__":

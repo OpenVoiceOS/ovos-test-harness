@@ -79,6 +79,8 @@ topics are emitted, so every clause is green.
 
 ## OVOS-STOP-1 — `test_stop1_conformance.py`
 
+`test_stop1_dual_emit_off_conformance.py` runs a subset of these clauses with the legacy bridge off.
+
 *Stop Pipeline Plugin Specification.* Asserts the §9 conformance clauses
 and the §8 bus surface against ovos-core's in-process stop pipeline.
 Deterministic on a `FakeBus`.
@@ -160,6 +162,8 @@ pipeline.
 | `TestSec21OwnerOrdering.test_converse_handlers_reflects_owner` | §2.1 | `session.converse_handlers` carries the active owner head-first. | green |
 
 ## OVOS-FALLBACK-1 — `test_fallback1_conformance.py`
+
+`test_solvers_conformance.py` asserts the contract against the shipped reference fallback skill, and against the reference question solver for OVOS-PERSONA-1.
 
 *Fallback Pipeline Plugin Specification.* Driven by the real
 `ovos-skill-fallback-unknown` priority-100 catch-all, pinned after the
@@ -467,6 +471,8 @@ are xfail — see [known-gaps.md](known-gaps.md).
 
 ## OVOS-OCP-1 — `test_ocp1_conformance.py`
 
+`test_ocp1_plugins_conformance.py` asserts the §4.1 and §4.2 discovery contract against the shipped OCP extractor.
+
 *OVOS Common Playback (the Virtual Media Player).* Asserts the OCP-1
 clauses end-to-end against the real `ovos_media.player.OCPMediaPlayer`,
 driven on a `FakeBus` through `ovoscope.OCPPlayerHarness` with a
@@ -483,6 +489,8 @@ driven on a `FakeBus` through `ovoscope.OCPPlayerHarness` with a
 | `TestSec5SessionScoping.test_now_playing_is_scoped_per_session` | §5 | The Virtual Media Player is per session; a pause for one session MUST NOT affect another. | **xfail** (single global player; see [known-gaps.md](known-gaps.md)) |
 
 ## OVOS-PERSONA-1 — `test_persona1_conformance.py`
+
+`test_solvers_conformance.py` asserts the contract against the shipped reference question solver, and against the reference fallback skill for OVOS-FALLBACK-1.
 
 *Persona Pipeline Plugin.* Asserts the §12 conformance clauses and the
 message-shape rules as ovoscope end-to-end assertions against ovos-core's
@@ -501,6 +509,8 @@ orchestrator driving the `ovos-persona-pipeline-plugin`, with a throwaway
 | `TestSec11DismissBroadcast` | §11 | A persona dismissed from a session broadcasts `ovos.persona.dismissed`. | green |
 
 ## OVOS-TRANSFORM-1 — `test_transform1_conformance.py`
+
+`test_transform1_plugins_conformance.py` asserts the §3 and §8.1 contract against the shipped transformer plugins.
 
 *Transformer Plugins (the transformer-chain pattern).* Asserts the
 TRANSFORM-1 clauses against the real ovos-core transformer services
@@ -565,13 +575,17 @@ red cell green.
 
 ## Strict xfail count
 
-The number of strict xfails in `test/conformance/` measures the distance to
-spec conformance. Each one is a clause that a spec requires and the pinned
-stack does not yet meet. The number falls to zero when the stack conforms.
+The number is the count of collected test items under `test/conformance/` that
+carry a strict xfail mark that applies on the installed stack. Each one is a
+known gap that has a test: a clause that a spec requires and the stack does not
+meet. A clause with no test is not counted. A test that calls `skipTest`
+because a clause is not observable on the bus is not counted.
 
 `tools/xfail_count.py` prints it as one JSON line. It collects the suites with
 pytest and runs no test, so parametrized cases and module-level marks count
 once per test item. It needs the stack from `requirements.txt` to be installed.
+It ignores `OVOS_CHANNEL`, so the channel gap marks that the root `conftest.py`
+adds are not counted.
 
 ```
 python tools/xfail_count.py            # one JSON line
@@ -580,18 +594,26 @@ python tools/xfail_count.py --pretty   # table for people
 
 The fields are:
 
-- `value`: the test items with a strict xfail mark that applies. A mark with a
-  false `condition` does not apply. A string condition is evaluated as pytest
-  does.
+- `value`: the test items whose applicable xfail mark is strict. Pytest decides
+  which mark applies, and whether it is strict, including the `condition`
+  argument and the `xfail_strict` and `strict` ini options.
 - `by_spec`: `value` split by spec, using the suite-to-spec rows of this file.
-  A suite that two specs share is listed under both ids joined by `+`.
-- `non_strict`: the items whose applicable xfail mark is not strict. This
-  number must stay at zero.
-- `runtime_xfail_calls`: the `pytest.xfail()` call sites in the suites. They
-  are not visible at collection and are not part of `value`.
-
-The tool exits with a non-zero code when a suite file maps to no spec in this
-file, so a new suite must get a row here.
+  A suite that more than one spec shares is listed under the ids joined by
+  `+`. The session suite is reported under `OVOS-SESSION-1+OVOS-SESSION-2`.
+- `unmapped_files`: the suite files that no row of this file maps to a spec.
+  The tool exits with a non-zero code when this list, or `unmapped` in
+  `by_spec`, is not empty, so a new suite needs a row here. The helper tests
+  in `test__conformance_helpers.py` are exempt.
+- `non_strict`, `non_strict_items`: the items whose applicable xfail mark is
+  not strict. `TestE2ETemplateGeneralizes::test_unseen_phrasing_still_matches`
+  in the INTENT-3 suite is one.
+- `runtime_xfail_calls`: the call sites of `pytest.xfail()`, `add_marker` and
+  `applymarker` in the suites. They are not visible at collection and are not
+  part of `value`.
+- `commit` and `dirty`: the checkout that the tool ran in. `commit` is null
+  outside the repository checkout.
+- `stack`: the installed versions of the OVOS packages that the count depends
+  on, null for a package that is absent.
 
 ---
 

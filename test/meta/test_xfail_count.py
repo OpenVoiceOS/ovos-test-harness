@@ -1,5 +1,6 @@
 """Meta-test: tools/xfail_count.py counts the strict xfails right."""
 import json
+import os
 import pathlib
 import subprocess
 import sys
@@ -10,7 +11,7 @@ from _pytest.skipping import evaluate_xfail_marks
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 TOOL = ROOT / "tools" / "xfail_count.py"
 
-SYNTHETIC = '''\
+PLAIN = '''\
 import pytest
 
 @pytest.mark.xfail(strict=True, reason="plain")
@@ -52,6 +53,75 @@ def test_two():
     assert False
 '''
 
+NO_XFAIL = '''\
+def test_green():
+    pass
+'''
+
+# pytest takes `condition=` over a positional condition
+KEYWORD_CONDITION = '''\
+import pytest
+
+@pytest.mark.xfail(True, condition=False, strict=True, reason="keyword wins")
+def test_keyword_false():
+    pass
+
+@pytest.mark.xfail(False, condition=True, strict=True, reason="keyword wins")
+def test_keyword_true():
+    pass
+'''
+
+# the mark nearest the test decides, and only if it applies
+CLASS_AND_METHOD = '''\
+import pytest
+
+@pytest.mark.xfail(strict=True, reason="class")
+class TestMarks:
+    @pytest.mark.xfail(strict=False, reason="method, lax")
+    def test_method_lax_wins(self):
+        pass
+
+    @pytest.mark.xfail(False, strict=False, reason="method, does not apply")
+    def test_class_mark_applies(self):
+        pass
+'''
+
+INI_DEFAULT = '''\
+import pytest
+
+@pytest.mark.xfail(strict=None, reason="strict None")
+def test_strict_none():
+    pass
+
+@pytest.mark.xfail(reason="no strict argument")
+def test_no_strict_argument():
+    pass
+'''
+
+RUNTIME_FORMS = '''\
+import pytest
+import pytest as pt
+from pytest import xfail as bail
+
+def _gap(msg):
+    pytest.xfail(msg)
+
+def test_wrapper():
+    _gap("wrapper")
+
+def test_alias():
+    bail("alias")
+
+def test_module_alias():
+    pt.xfail("module alias")
+
+def test_add_marker(request):
+    request.node.add_marker(pytest.mark.xfail(strict=True, reason="rt"))
+
+def test_applymarker(request):
+    request.applymarker(pytest.mark.xfail(strict=True, reason="rt"))
+'''
+
 COVERAGE = '''\
 | Architecture spec | Spec ID | Suite | Status |
 |---|---|---|---|
@@ -60,28 +130,25 @@ COVERAGE = '''\
 '''
 
 
-def _run(suite_dir, coverage):
-    return subprocess.run(
-        [sys.executable, str(TOOL), "--suite-dir", str(suite_dir),
-         "--coverage", str(coverage)],
-        capture_output=True, text=True)
-
-
-@pytest.fixture
-def synthetic(tmp_path):
+def _run(tmp_path, files, ini=None, coverage=COVERAGE):
     suites = tmp_path / "suites"
     suites.mkdir()
-    (suites / "test_a_conformance.py").write_text(SYNTHETIC)
-    (suites / "test_b_conformance.py").write_text(MODULE_LEVEL)
-    coverage = tmp_path / "coverage.md"
-    coverage.write_text(COVERAGE)
-    return suites, coverage
+    for name, text in files.items():
+        (suites / name).write_text(text)
+    if ini:
+        (suites / "pytest.ini").write_text(ini)
+    cov = tmp_path / "coverage.md"
+    cov.write_text(coverage)
+    done = subprocess.run(
+        [sys.executable, str(TOOL), "--suite-dir", str(suites),
+         "--coverage", str(cov)], capture_output=True, text=True)
+    return done, json.loads(done.stdout)
 
 
-def test_synthetic_suites(synthetic):
-    done = _run(*synthetic)
+def test_synthetic_suites(tmp_path):
+    done, out = _run(tmp_path, {"test_a_conformance.py": PLAIN,
+                                "test_b_conformance.py": MODULE_LEVEL})
     assert done.returncode == 0, done.stderr
-    out = json.loads(done.stdout)
     # plain + parametrized + two module-level; the false conditions are not
     # counted and the lax mark is reported apart
     assert out["value"] == 4
@@ -90,37 +157,96 @@ def test_synthetic_suites(synthetic):
     assert out["runtime_xfail_calls"] == 1
     assert out["metric"] == "conformance_strict_xfails"
     assert len(out["commit"]) == 40
+    assert out["dirty"] in (True, False)
+    assert set(out["stack"]) >= {"ovos-core", "ovos-bus-client"}
 
 
-def test_unmapped_suite_fails(synthetic):
-    suites, coverage = synthetic
-    (suites / "test_c_conformance.py").write_text(MODULE_LEVEL)
-    done = _run(suites, coverage)
+def test_keyword_condition_beats_positional(tmp_path):
+    done, out = _run(tmp_path, {"test_a_conformance.py": KEYWORD_CONDITION})
+    assert out["value"] == 1
+
+
+def test_nearest_applicable_mark_decides_strictness(tmp_path):
+    done, out = _run(tmp_path, {"test_a_conformance.py": CLASS_AND_METHOD})
+    assert (out["value"], out["non_strict"]) == (1, 1)
+
+
+def test_strict_none_follows_ini_xfail_strict(tmp_path):
+    done, out = _run(tmp_path, {"test_a_conformance.py": INI_DEFAULT},
+                     ini="[pytest]\nxfail_strict = true\n")
+    assert (out["value"], out["non_strict"]) == (2, 0)
+
+
+def test_strict_none_without_ini_is_non_strict(tmp_path):
+    done, out = _run(tmp_path, {"test_a_conformance.py": INI_DEFAULT})
+    assert (out["value"], out["non_strict"]) == (0, 2)
+
+
+@pytest.mark.skipif(pytest.version_tuple < (9,),
+                    reason="the `strict` ini option exists from pytest 9")
+def test_strict_ini_makes_xfail_strict(tmp_path):
+    done, out = _run(tmp_path, {"test_a_conformance.py": INI_DEFAULT},
+                     ini="[pytest]\nstrict = true\n")
+    assert (out["value"], out["non_strict"]) == (2, 0)
+
+
+def test_runtime_forms(tmp_path):
+    done, out = _run(tmp_path, {"test_a_conformance.py": RUNTIME_FORMS})
+    assert out["runtime_xfail_calls"] == 5
+
+
+def test_suite_without_xfail_needs_a_mapping(tmp_path):
+    done, out = _run(tmp_path, {"test_a_conformance.py": PLAIN,
+                                "test_c_conformance.py": NO_XFAIL})
     assert done.returncode == 1
-    assert json.loads(done.stdout)["by_spec"]["unmapped"] == 2
+    assert out["unmapped_files"] == ["test_c_conformance.py"]
 
 
-class _Reference:
-    """Counts strict applicable xfails with pytest's own evaluator."""
+def test_helper_tests_need_no_mapping(tmp_path):
+    done, out = _run(tmp_path, {"test_a_conformance.py": PLAIN,
+                                "test__conformance_helpers.py": NO_XFAIL})
+    assert done.returncode == 0, done.stderr
+    assert out["unmapped_files"] == []
+
+
+def test_unmapped_xfails_are_counted_under_unmapped(tmp_path):
+    done, out = _run(tmp_path, {"test_c_conformance.py": MODULE_LEVEL})
+    assert done.returncode == 1
+    assert out["by_spec"] == {"unmapped": 2}
+
+
+class _SecondWalk:
+    """Counts strict applicable xfails over the collected items."""
 
     def __init__(self):
         self.value = 0
 
-    def pytest_collection_modifyitems(self, items):
-        for item in items:
+    def pytest_collection_modifyitems(self, session, items):
+        for item in session.items:
+            if not list(item.iter_markers("xfail")):
+                continue
             xfailed = evaluate_xfail_marks(item)
             if xfailed is not None and xfailed.strict:
                 self.value += 1
 
 
+@pytest.mark.skipif("OVOS_CHANNEL" in os.environ,
+                    reason="a channel stack cannot collect the suites")
 def test_real_repo_count():
-    reference = _Reference()
+    walk = _SecondWalk()
     pytest.main([str(ROOT / "test" / "conformance"), "--collect-only", "-q",
-                 "-p", "no:cacheprovider"], plugins=[reference])
+                 "-p", "no:cacheprovider"], plugins=[walk])
     done = subprocess.run([sys.executable, str(TOOL)], capture_output=True,
                           text=True, cwd=ROOT)
     assert done.returncode == 0, done.stderr
     out = json.loads(done.stdout)
-    assert out["value"] == reference.value
+    assert out["value"] == walk.value
     assert sum(out["by_spec"].values()) == out["value"]
     assert "unmapped" not in out["by_spec"]
+    assert out["unmapped_files"] == []
+    assert out["runtime_xfail_calls"] == 0
+    # channel gap marks of the root conftest do not count
+    channel = subprocess.run(
+        [sys.executable, str(TOOL)], capture_output=True, text=True, cwd=ROOT,
+        env={**os.environ, "OVOS_CHANNEL": "stable"})
+    assert json.loads(channel.stdout)["value"] == out["value"]
