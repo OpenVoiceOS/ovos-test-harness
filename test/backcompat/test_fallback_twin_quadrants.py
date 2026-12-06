@@ -150,6 +150,12 @@ def test_map_still_pairs_these_four():
     whose map has any of the four — a rename still fails loudly, which is the
     whole purpose of the cell.
     """
+    if _spec_tools_version() == "absent":
+        pytest.skip(
+            "ovos-spec-tools is not installed in this cohort (the V0 channel "
+            "cells' core venv carries none), so there is no MIGRATION_MAP to "
+            "pair. The check runs in every cell whose core venv installs it. "
+            "An installed package that fails to import still fails here.")
     from ovos_spec_tools.messages import MIGRATION_MAP
     present = [legacy for legacy in FALLBACK_TWINS if legacy in MIGRATION_MAP]
     if not present:
