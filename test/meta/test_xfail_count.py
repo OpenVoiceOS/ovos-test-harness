@@ -167,6 +167,7 @@ def test_by_spec_keys(tmp_path):
         "|---|---|---|---|\n"
         "| A | OVOS-A-1 | `test_shared_conformance.py` | implemented |\n"
         "| A2 | OVOS-A-2 | `test_shared_conformance.py` | implemented |\n"
+        "\n## OVOS-Z-1\n\nNothing here names a suite.\n"
         "\n## OVOS-B-1\n\nAlso proven by `test_b_plugins_conformance.py`.\n"
         "\n## OVOS-C-1\n\nNothing here names a suite.\n")
     done, out = _run(tmp_path, {"test_shared_conformance.py": MODULE_LEVEL,
