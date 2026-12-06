@@ -653,6 +653,50 @@ The tool maps no clause to a test. A clause with no test is a gap that the
 xfail count does not show. The xfail count counts known gaps that have a test.
 It does not count a clause that has no test at all.
 
+## Clause ledger
+
+`test/meta/clause_ledger.tsv` maps each normative clause to its status and to
+the tests that prove it. It has one header line and one line for each clause
+that `tools/must_clauses.py` lists. The columns are:
+
+- `spec`, `section`, `hash`: the key of the row. A row is keyed by these three.
+- `id`: the clause id. The tool refreshes it, because it changes when a spec
+  changes.
+- `status`: one of the values below.
+- `tests`: the test node ids that prove the clause, separated by one space. A
+  test id contains no space.
+- `note`: one line of free text. A status that needs a reason has a note.
+
+The statuses are:
+
+- `todo`: the clause is not yet reviewed.
+- `tested`: at least one test in `tests` proves the clause.
+- `gap`: no test proves the clause, and the clause can be tested.
+- `not-observable`: the clause cannot be seen on the bus or from outside the
+  component.
+- `not-a-clause`: the row names a keyword and states no obligation.
+
+```
+python tools/clause_ledger.py sync                # one line per clause
+python tools/clause_ledger.py check               # exit 0 when the ledger is consistent
+python tools/clause_ledger.py check --collect     # also checks each test id by collection
+```
+
+`sync` keeps the status, tests and note of each clause whose key is unchanged.
+It writes each removed row to stderr. Two clauses can share one key. The later
+clause gets `#2`, `#3` after its hash.
+
+`check` prints one JSON line. The line holds the row total, the count per
+status and the count per spec. With `--collect`, the command collects the
+conformance suites without running them.
+
+A pull request that changes `test/meta/architecture.sha` runs `sync` and
+reviews each removed line. A removed line can hold a mapping that the changed
+spec no longer supports.
+
+The share of `tested` rows in the total is the conformance coverage of the
+specifications.
+
 ---
 
 ## See also
