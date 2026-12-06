@@ -656,46 +656,65 @@ It does not count a clause that has no test at all.
 ## Clause ledger
 
 `test/meta/clause_ledger.tsv` maps each normative clause to its status and to
-the tests that prove it. It has one header line and one line for each clause
-that `tools/must_clauses.py` lists. The columns are:
+the tests that test it. It has one header line and one line for each clause
+that `tools/must_clauses.py` lists. Clauses that the tool flags as
+non-normative are not in the ledger. The columns are:
 
 - `spec`, `section`, `hash`: the key of the row. A row is keyed by these three.
 - `id`: the clause id. The tool refreshes it, because it changes when a spec
   changes.
 - `status`: one of the values below.
-- `tests`: the test node ids that prove the clause, separated by one space. A
-  test id contains no space.
+- `tests`: the test ids that test the clause, separated by one space. A test
+  id has no space.
 - `note`: one line of free text. A status that needs a reason has a note.
+
+A row can stop after `tests`, or after `status`. The missing fields read as
+empty. `sync` writes rows without trailing empty fields.
+
+A test id is relative to the repo root. It sits under `test/conformance/`. It
+names one exact collected test: not a class and not a file. A parametrized
+test keeps its `[...]` suffix.
 
 The statuses are:
 
 - `todo`: the clause is not yet reviewed.
-- `tested`: at least one test in `tests` proves the clause.
-- `gap`: no test proves the clause, and the clause can be tested.
+- `tested`: at least one test in `tests` tests the clause.
+- `gap`: no test tests the clause, and the clause can be tested.
 - `not-observable`: the clause cannot be seen on the bus or from outside the
   component.
 - `not-a-clause`: the row names a keyword and states no obligation.
 
 ```
-python tools/clause_ledger.py sync                # one line per clause
-python tools/clause_ledger.py check               # exit 0 when the ledger is consistent
-python tools/clause_ledger.py check --collect     # also checks each test id by collection
+python tools/clause_ledger.py sync                  # one line per clause
+python tools/clause_ledger.py check                 # format and key checks
+python tools/clause_ledger.py check --collect       # also checks each test id by collection
 ```
 
 `sync` keeps the status, tests and note of each clause whose key is unchanged.
-It writes each removed row to stderr. Two clauses can share one key. The later
-clause gets `#2`, `#3` after its hash.
+It writes each removed row to stderr as the whole line, so that a person can
+paste it back.
+
+Two or more clauses can share one key. The later clause gets `#2`, `#3` after
+its hash. When the number of clauses with one base key (spec, section and
+hash without `#n`) changes, `sync` keeps no mapping for that group. Each row
+of the group is `todo`, and each old row of the group is printed as removed.
 
 `check` prints one JSON line. The line holds the row total, the count per
-status and the count per spec. With `--collect`, the command collects the
-conformance suites without running them.
+status and the count per spec. With `--collect`, the line also holds
+`tested_xfail`, the number of `tested` rows where one test is a strict xfail
+that applies. The same count appears per spec. `check --collect` is the full
+check. It collects the conformance suites without running them. The test
+suite runs it where the suites can be collected.
+
+A row whose test is a strict xfail has a test. The stack does not satisfy the
+clause in that case, so `tested_xfail` counts the row.
 
 A pull request that changes `test/meta/architecture.sha` runs `sync` and
 reviews each removed line. A removed line can hold a mapping that the changed
 spec no longer supports.
 
-The share of `tested` rows in the total is the conformance coverage of the
-specifications.
+The share of `tested` rows in the total is the share of clauses that have a
+test. A test id shows only what that test asserts.
 
 ---
 
