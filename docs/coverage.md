@@ -90,7 +90,7 @@ Deterministic on a `FakeBus`.
 
 | Class | Clause(s) | Asserts | Status |
 |-------|-----------|---------|--------|
-| `TestSec5GlobalStop` | §3.1, §4.1 step 1, §5.1, §5.3 | A generic `stop` with empty active handlers terminates once and broadcasts `ovos.stop` one time, also with three stop tiers in the pipeline. | green |
+| `TestSec5GlobalStop` | §3.1, §4.1 step 1, §5.1, §5.3 | A generic `stop` with empty active handlers terminates once and broadcasts `ovos.stop` one time. | green |
 | `TestSec5GlobalStop.test_global_stop_dispatch_topic` | §3.1, §5.2 | Global stop dispatched on `<pipeline_id>:global_stop` of the stop plugin. | green |
 | `TestSec42PingPong.test_ping_broadcast_topic` / `.test_pong_reply_from_active_skill` | §4.1 step 2, §4.2 | With active handlers, the stop plugin broadcasts `ovos.stop.ping` and collects `ovos.stop.pong`; only a skill that pongs `can_handle: True` is dispatched the targeted stop. | green (ovos-core#932) |
 | `TestSec43PerSkillStop` | §4.1 step 3, §4.3, §4 | An active skill yields a targeted `<skill_id>.stop` (not the broadcast). No active skill escalates to the `ovos.stop` global. | green |

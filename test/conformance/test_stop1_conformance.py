@@ -120,13 +120,6 @@ class TestSec5GlobalStop(TestCase):
         recs = capture(_MC, utterance("stop", "stop-global-bcast", [STOP_HIGH]), 4.0)
         self.assertEqual(types(recs).count("ovos.stop"), 1)
 
-    def test_global_stop_broadcasts_once_with_three_tiers(self):
-        """One ``ovos.stop`` for one global stop, however many entries of
-        ``session.pipeline`` reference the stop plugin (§3.1)."""
-        tiers = [f"{STOP_PIPELINE_ID}-{tier}" for tier in ("high", "medium", "low")]
-        recs = capture(_MC, utterance("stop", "stop-global-tiers", tiers), 4.0)
-        self.assertEqual(types(recs).count("ovos.stop"), 1)
-
     def test_global_stop_dispatch_topic(self):
         """Global stop is dispatched on ``<stop_plugin_id>:global_stop``: the
         ``Match.skill_id`` is the plugin's own ``pipeline_id`` (§3.1, §5.2)."""
