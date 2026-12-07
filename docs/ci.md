@@ -73,7 +73,7 @@ A conformance run is read per clause, not just pass or fail overall.
 | **xfailed** | A documented conformance gap: the test asserts the spec behavior, the implementation still does the legacy thing. Expected, not a failure. Catalogued in [known-gaps.md](known-gaps.md). |
 | **xpassed** | A clause marked `xfail` now passes. The implementation caught up. **Action:** remove the `xfail` marker (once the impl branch merges) so the clause becomes a plain green requirement. |
 | **failed** | An undocumented violation: a regression of a clause the stack previously satisfied, or a genuinely broken combination. This is the signal that fails the gate. |
-| **skipped** | A skip-guarded clause whose producer or session field is absent in the installed stack (probed at runtime). It runs once that piece is pinned in. |
+| **skipped** | The clause needs a component that the stack under test does not hold (a bridge, a render adapter), or a suite needs a package that is not installed. On the full-stack run, `test/test_install_floor.py` fails when `ovos_media.player` or `ovos_gui.namespace` does not import, or when an INTENT-4 plugin case is a placeholder for a package that is not installed. The suites of the solver, TRANSFORM-1 and OCP-1 plugins have no such floor. |
 
 So the healthy steady state of a run is all green except the known
 `xfail`s. A combo PR that closes a gap shows up as xpassed on the relevant
@@ -99,6 +99,22 @@ BACKCOMPAT_COMBO=old-skill/new-core \
 BACKCOMPAT_SKILL_PYTHON=/tmp/venvs/venv_skill_old/bin/python \
   /tmp/venvs/venv_core_new/bin/pytest test/backcompat/ -v -rxX
 ```
+
+Two of the boundary cells' files need a third venv, one that is older than
+`ovos-spec-tools` itself. `venv_wire_twin_old` is a bare
+`ovos-bus-client==1.5.0` client, exported as `BACKCOMPAT_WIRE_TWIN_PYTHON`,
+and `test_wire_twin_old_listener.py` reads it. `venv_skill_twin_old` is that
+same client with `ovos-workshop==7.0.9a1` on top, exported as
+`BACKCOMPAT_SKILL_TWIN_PYTHON`, and `test_fallback_poll_two_vintages.py` reads
+it. The two names are separate because one file spawns a bare listener and the
+other spawns a real fallback skill: a skill needs `ovos_workshop`, and the
+listener venv does not carry it.
+
+Both names are exported in the two `new-core` cells only. The pytest process is
+the core venv, so the core venv is the emitter, and both files assert that a
+modern emitter's send-side legacy twin reaches a pre-spec-tools consumer.
+`venv_core_old` pins an `ovos-bus-client` with no send-side twin, so that
+quadrant does not exist on the old-core axis and the cells skip there.
 
 Four cells pin the exact releases either side of a known behavior boundary
 (`old-*` / `new-*`). The other four — `stable-skill/dev-core`,
