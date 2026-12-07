@@ -280,6 +280,11 @@ class TestSec96Speak(TestCase):
         spoken = first(recs, "ovos.utterance.speak")
         self.assertEqual(spoken.context["session"]["session_id"], "p1-speak")
         self.assertEqual(spoken.context["skill_id"], SKILL_ID)
+        # derived from the dispatch (MSG-1 §5): the context comes with it
+        dispatch = first(recs, GREET_INTENT)
+        self.assertEqual(spoken.context["session"], dispatch.context["session"])
+        self.assertEqual(spoken.context["utterance_id"],
+                         dispatch.context["utterance_id"])
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -338,6 +343,8 @@ class TestSec81HandlerError(TestCase):
         self.assertEqual(seq.count("ovos.intent.handler.complete"), 0)
         self.assertLess(seq.index(BOOM_INTENT),
                         seq.index("ovos.intent.handler.error"))
+        self.assertLess(seq.index("ovos.intent.handler.error"),
+                        seq.index("ovos.utterance.handled"))
 
     def test_error_still_terminates_once(self):
         """Despite the handler raising, the utterance terminates with exactly one

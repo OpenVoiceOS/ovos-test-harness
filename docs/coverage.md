@@ -76,9 +76,9 @@ topics are emitted, so every clause is green.
 | `TestSec91Entry` | §9.1 | An utterance fed on `ovos.utterance.handle` runs the lifecycle to the end-marker. | green |
 | `TestSec92Matched` | §9.2 | A successful match emits `ovos.intent.matched`. | green |
 | `TestSec93Unmatched` | §9.3 | No-match emits `ovos.intent.unmatched` before the end-marker. | green |
-| `TestSec96Speak` | §9.6 | A handler that speaks emits `ovos.utterance.speak` after its dispatch, with the session and the `skill_id` of the dispatch. | green |
+| `TestSec96Speak` | §9.6 | A handler that speaks emits `ovos.utterance.speak` after its dispatch, with the session, the `utterance_id` and the `skill_id` of the dispatch. | green |
 | `TestSec64Cancelled` | §6.4 | A `context['canceled']` utterance emits `ovos.utterance.cancelled`, terminates once, and never dispatches. | green |
-| `TestSec81HandlerError` | §8.1 | A raising handler gets exactly one `ovos.intent.handler.error` and no `complete`. The utterance still terminates with exactly one end-marker. | green |
+| `TestSec81HandlerError` | §8.1 | A raising handler gets exactly one `ovos.intent.handler.error` and no `complete`, before the end-marker. The utterance still terminates with exactly one end-marker. | green |
 
 ## OVOS-STOP-1 — `test_stop1_conformance.py`
 
