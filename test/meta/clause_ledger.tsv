@@ -136,42 +136,42 @@ OVOS-COMMON-QUERY-1	14	402e3bca	OVOS-COMMON-QUERY-1§14#20	todo
 OVOS-COMMON-QUERY-1	14	71c6fa6e	OVOS-COMMON-QUERY-1§14#21	todo
 OVOS-COMMON-QUERY-1	14	e6b75f5b	OVOS-COMMON-QUERY-1§14#22	todo
 OVOS-COMMON-QUERY-1	14	b206573a	OVOS-COMMON-QUERY-1§14#23	todo
-OVOS-CONTEXT-1	1.1	3d97a712	OVOS-CONTEXT-1§1.1#1	todo
-OVOS-CONTEXT-1	2	3a954a76	OVOS-CONTEXT-1§2#1	todo
-OVOS-CONTEXT-1	3	515f054d	OVOS-CONTEXT-1§3#1	todo
-OVOS-CONTEXT-1	3.1	24d83a12	OVOS-CONTEXT-1§3.1#1	todo
-OVOS-CONTEXT-1	3.1	7ae59a61	OVOS-CONTEXT-1§3.1#2	todo
-OVOS-CONTEXT-1	4	43553b04	OVOS-CONTEXT-1§4#1	todo
-OVOS-CONTEXT-1	4	00147daa	OVOS-CONTEXT-1§4#2	todo
-OVOS-CONTEXT-1	5	0d5c3163	OVOS-CONTEXT-1§5#1	todo
-OVOS-CONTEXT-1	5	53fc7edd	OVOS-CONTEXT-1§5#2	todo
-OVOS-CONTEXT-1	5.1	9c00f388	OVOS-CONTEXT-1§5.1#1	todo
-OVOS-CONTEXT-1	5.2	5a3cb9b8	OVOS-CONTEXT-1§5.2#1	todo
-OVOS-CONTEXT-1	5.3	457ec7f5	OVOS-CONTEXT-1§5.3#1	todo
-OVOS-CONTEXT-1	6	d99beb04	OVOS-CONTEXT-1§6#1	todo
-OVOS-CONTEXT-1	6	14ab7a77	OVOS-CONTEXT-1§6#2	todo
-OVOS-CONTEXT-1	6	b6c4a883	OVOS-CONTEXT-1§6#3	todo
-OVOS-CONTEXT-1	6	cf7153a0	OVOS-CONTEXT-1§6#4	todo
-OVOS-CONTEXT-1	6.1	757fb707	OVOS-CONTEXT-1§6.1#1	todo
-OVOS-CONTEXT-1	6.1	cf7153a0	OVOS-CONTEXT-1§6.1#2	todo
-OVOS-CONTEXT-1	6.1	8868ff18	OVOS-CONTEXT-1§6.1#3	todo
-OVOS-CONTEXT-1	7	f08318a4	OVOS-CONTEXT-1§7#1	todo
-OVOS-CONTEXT-1	7	641a891e	OVOS-CONTEXT-1§7#2	todo
-OVOS-CONTEXT-1	8	9d6b110c	OVOS-CONTEXT-1§8#1	todo
-OVOS-CONTEXT-1	8	f3fe4015	OVOS-CONTEXT-1§8#2	todo
-OVOS-CONTEXT-1	8	e9e0db60	OVOS-CONTEXT-1§8#3	todo
-OVOS-CONTEXT-1	8	70cd337a	OVOS-CONTEXT-1§8#4	todo
-OVOS-CONTEXT-1	8	50afb12a	OVOS-CONTEXT-1§8#5	todo
-OVOS-CONTEXT-1	8	1251b102	OVOS-CONTEXT-1§8#6	todo
-OVOS-CONTEXT-1	8	2931f8e7	OVOS-CONTEXT-1§8#7	todo
-OVOS-CONTEXT-1	8	83741908	OVOS-CONTEXT-1§8#8	todo
-OVOS-CONTEXT-1	8	36328463	OVOS-CONTEXT-1§8#9	todo
-OVOS-CONTEXT-1	8	801dbd83	OVOS-CONTEXT-1§8#10	todo
-OVOS-CONTEXT-1	8	29d44798	OVOS-CONTEXT-1§8#11	todo
-OVOS-CONTEXT-1	8	83faf87c	OVOS-CONTEXT-1§8#12	todo
-OVOS-CONTEXT-1	8	c5ff3646	OVOS-CONTEXT-1§8#13	todo
-OVOS-CONTEXT-1	9	7f884993	OVOS-CONTEXT-1§9#1	todo
-OVOS-CONTEXT-1	9	bbb3cd5d	OVOS-CONTEXT-1§9#2	todo
+OVOS-CONTEXT-1	1.1	3d97a712	OVOS-CONTEXT-1§1.1#1	not-observable		The clause binds a reader of the specification, who must tell four uses of the word `context` apart. No artifact exists to test.
+OVOS-CONTEXT-1	2	3a954a76	OVOS-CONTEXT-1§2#1	tested	test/conformance/test_context1_conformance.py::TestSec4Decay::test_dead_entry_pruned_before_match	An entry with `turns_remaining: 0` is absent from the session the orchestrator returns (a mutant with no pre-match prune fails it). No test for a wall-clock expired entry, and none that an engine ignores a dead entry.
+OVOS-CONTEXT-1	3	515f054d	OVOS-CONTEXT-1§3#1	gap		No test. A test must make a writer that has no owner id write a private entry (for example `Session.set_intent_context` with `scope="private"` and no `owner_id`) and assert that no entry, bare or prefixed, lands in `intent_context`.
+OVOS-CONTEXT-1	3.1	24d83a12	OVOS-CONTEXT-1§3.1#1	tested	test/conformance/test_context1_conformance.py::TestSec6RequiresContext::test_requires_context_permits_with_live_entry test/conformance/test_context1_conformance.py::TestSec61ExcludesContext::test_excludes_context_blocks_when_entry_live	A private gate resolves to `<owner>:<key>`: the permit test needs the entry at `ctx.skill:said_it` and the block test needs the excluded entry there (a mutant that looks up the bare key fails both). No test that a shared entry of the same key stays out of reach, and none for a `pipeline_id` owner.
+OVOS-CONTEXT-1	3.1	7ae59a61	OVOS-CONTEXT-1§3.1#2	gap		No test declares `scope: "shared"`. A test must declare a shared gate, store the entry under the bare key and assert the intent matches, then store only `<owner>:<key>` and assert it does not.
+OVOS-CONTEXT-1	4	43553b04	OVOS-CONTEXT-1§4#1	tested	test/conformance/test_context1_conformance.py::TestSec4Decay::test_dead_entry_pruned_before_match	A dead entry (`turns_remaining: 0`) is removed from the returned session (a mutant with no prune fails it). No test of wall-clock expiry. A mutant that prunes after the match round instead of before passes, so the order against the matchers has no test.
+OVOS-CONTEXT-1	4	00147daa	OVOS-CONTEXT-1§4#2	tested	test/conformance/test_context1_conformance.py::TestSec4Decay::test_turns_remaining_decremented_after_round	An entry with `turns_remaining: 2` reads back as `1` after an unmatched utterance (a mutant with no decrement on that path fails it). No test of the decrement on a matched dispatch.
+OVOS-CONTEXT-1	5	0d5c3163	OVOS-CONTEXT-1§5#1	gap		No test. A test must send a change of `intent_context` over a route that is not one of the three pathways (for example the legacy `add_context` topic or a non-completion Message) and assert the orchestrator session stays unchanged.
+OVOS-CONTEXT-1	5	53fc7edd	OVOS-CONTEXT-1§5#2	gap		No test. A test must emit a mutation outside the three pathways to the orchestrator and assert that the next round does not see it. `test_ordinary_message_intent_context_carried_through` sends no such mutation.
+OVOS-CONTEXT-1	5.1	9c00f388	OVOS-CONTEXT-1§5.1#1	gap		No test. A test must run a pipeline plugin that returns `Match.updated_session` with a private entry and assert the stored key is `<Match.skill_id>:<key>`.
+OVOS-CONTEXT-1	5.2	5a3cb9b8	OVOS-CONTEXT-1§5.2#1	gap		No test. A test must run a transformer that writes an entry in its hook and assert the entry is in the session of the next downstream Message.
+OVOS-CONTEXT-1	5.3	457ec7f5	OVOS-CONTEXT-1§5.3#1	not-observable		The clause binds the writing component: it supplies its decay window at write-time because no read-back API exists. No artifact exists to test.
+OVOS-CONTEXT-1	6	d99beb04	OVOS-CONTEXT-1§6#1	gap		No test. A test must store a shared entry with the same key and assert a private gate stays unsatisfied. A mutant that also accepts the bare key passes `test_requires_context_permits_with_live_entry` and `test_requires_context_blocks_without_entry`.
+OVOS-CONTEXT-1	6	14ab7a77	OVOS-CONTEXT-1§6#2	gap		No test declares `scope: "shared"`. A test must declare a shared `requires_context`, store only `<owner>:<key>` and assert the intent does not match.
+OVOS-CONTEXT-1	6	b6c4a883	OVOS-CONTEXT-1§6#3	tested	test/conformance/test_context1_conformance.py::TestSec6RequiresContext::test_requires_context_blocks_without_entry test/conformance/test_context1_conformance.py::TestSec6RequiresContext::test_requires_context_permits_with_live_entry	The `padacioso` engine does not match an intent with `requires_context` and no entry, and matches with a live entry at the private key. A mutant that resolves the private key to the bare key fails the permit test. Only one private gate: no multi-gate case, no shared scope.
+OVOS-CONTEXT-1	6	cf7153a0	OVOS-CONTEXT-1§6#4	gap		No test. A test must present a dead entry (`turns_remaining: 0` or a past `expires_at`) at the gate key and assert the intent does not match. The tests use entries with `turns_remaining: 5` only.
+OVOS-CONTEXT-1	6.1	757fb707	OVOS-CONTEXT-1§6.1#1	tested	test/conformance/test_context1_conformance.py::TestSec61ExcludesContext::test_excludes_context_blocks_when_entry_live test/conformance/test_context1_conformance.py::TestSec61ExcludesContext::test_excludes_context_permits_when_entry_absent	The `padacioso` engine does not match an intent with `excludes_context` while the private key is live, and matches when it is absent (a mutant that resolves to the bare key fails the block test). Only one private gate: no multi-gate case, no shared scope.
+OVOS-CONTEXT-1	6.1	cf7153a0	OVOS-CONTEXT-1§6.1#2	gap		No test. A test must present a dead entry at the excluded key and assert the intent does match, and a live one at the same key and assert it does not. The tests use only a live entry or none.
+OVOS-CONTEXT-1	6.1	8868ff18	OVOS-CONTEXT-1§6.1#3	not-observable		The clause binds the author of an intent definition. No component rejects or tests such a declaration, and the spec names no behaviour for it.
+OVOS-CONTEXT-1	7	f08318a4	OVOS-CONTEXT-1§7#1	gap		No test. `test_context_value_fills_unfilled_slot` is a strict xfail on an intent with no `person` slot, so it cannot pass on a conforming engine. A test must register an intent with a `{person}` slot, set a live `person` entry, send an utterance without it and assert `slots.person`.
+OVOS-CONTEXT-1	7	641a891e	OVOS-CONTEXT-1§7#2	gap		No test. A test must set a live `person` entry, send an utterance that fills `{person}` with another value and assert the utterance value is in `slots`.
+OVOS-CONTEXT-1	8	9d6b110c	OVOS-CONTEXT-1§8#1	gap		No test of the orchestrator store. `TestSec2EntryCarrier` calls only `Session` of ovos-bus-client. A test must assert that the entries the orchestrator returns carry no field besides `value`, `expires_at` and `turns_remaining`.
+OVOS-CONTEXT-1	8	f3fe4015	OVOS-CONTEXT-1§8#2	gap		No test. A test must carry a changed `intent_context` on a non-pathway Message and assert the orchestrator does not apply it. `test_ordinary_message_intent_context_carried_through` asserts only an unchanged `value`.
+OVOS-CONTEXT-1	8	e9e0db60	OVOS-CONTEXT-1§8#3	gap		No test runs the orchestrator merge at handler completion. `test_default_session_push_merges_intent_context_entry_by_entry` calls only the ovos-bus-client `SessionManager`, and the `ovos.session.sync` xfail tests cannot pass on a conforming core (SESSION-2 defines no push topic).
+OVOS-CONTEXT-1	8	70cd337a	OVOS-CONTEXT-1§8#4	tested	test/conformance/test_context1_conformance.py::TestSec4Decay::test_dead_entry_pruned_before_match test/conformance/test_context1_conformance.py::TestSec4Decay::test_turns_remaining_decremented_after_round	The prune of a dead entry and the decrement after an unmatched round are tested (mutants with no prune and with no decrement fail). Prune after the match round passes, so the order against the first matcher has no test, and no test of a matched dispatch.
+OVOS-CONTEXT-1	8	50afb12a	OVOS-CONTEXT-1§8#5	gap		No test. A test must have a handler write an entry with `turns_remaining: 1` in a dispatch and assert the entry is still `1` and live in the next round, and absent from the current round's matchers.
+OVOS-CONTEXT-1	8	1251b102	OVOS-CONTEXT-1§8#6	gap		No test. A test must run a plugin that records `session.intent_context` in its `match` call and assert a dead entry is absent and a live `turns_remaining` is the pre-decrement value.
+OVOS-CONTEXT-1	8	2931f8e7	OVOS-CONTEXT-1§8#7	tested	test/conformance/test_context1_conformance.py::TestSec6RequiresContext::test_requires_context_blocks_without_entry test/conformance/test_context1_conformance.py::TestSec6RequiresContext::test_requires_context_permits_with_live_entry	The `padacioso` engine blocks an intent with an unsatisfied private `requires_context` and matches when it is satisfied (a mutant that resolves to the bare key fails). Only one private gate: no multi-gate case, no shared scope.
+OVOS-CONTEXT-1	8	83741908	OVOS-CONTEXT-1§8#8	tested	test/conformance/test_context1_conformance.py::TestSec61ExcludesContext::test_excludes_context_blocks_when_entry_live test/conformance/test_context1_conformance.py::TestSec61ExcludesContext::test_excludes_context_permits_when_entry_absent	The `padacioso` engine blocks an intent whose private `excludes_context` key is live and matches when it is absent. Only one private gate: no multi-gate case, no shared scope.
+OVOS-CONTEXT-1	8	36328463	OVOS-CONTEXT-1§8#9	gap		No test. A test must set a live `person` entry for an intent with a `person` slot, with and without `requires_context`, and assert `slots.person`, and that an utterance value wins. The only slot test is an xfail on an intent with no slot.
+OVOS-CONTEXT-1	8	801dbd83	OVOS-CONTEXT-1§8#10	gap		No test. A test must run an engine that does not check liveness itself and assert it sees the post-decay map. `padacioso` runs the liveness check on its own, so a late prune passes the current tests.
+OVOS-CONTEXT-1	8	29d44798	OVOS-CONTEXT-1§8#11	gap		No test runs a skill. `TestSec53HandlerCarrierWrite` calls only ovos-bus-client `SessionManager` and `Message`. A test must run a skill handler that writes an entry and assert it is in the session of the end-of-handler event, with no Message emitted by the handler.
+OVOS-CONTEXT-1	8	83faf87c	OVOS-CONTEXT-1§8#12	not-observable		The clause binds the skill author's choice of key scope. No artifact exists to test.
+OVOS-CONTEXT-1	8	c5ff3646	OVOS-CONTEXT-1§8#13	not-observable		The clause states what a skill author must not assume about an engine. No artifact exists to test.
+OVOS-CONTEXT-1	9	7f884993	OVOS-CONTEXT-1§9#1	not-observable		The clause binds the deployer's awareness of a trust limit. No artifact exists to test.
+OVOS-CONTEXT-1	9	bbb3cd5d	OVOS-CONTEXT-1§9#2	not-observable		The clause binds the deployer's awareness of a trust limit. No artifact exists to test.
 OVOS-CONVERSE-1	2.1	cadd0677	OVOS-CONVERSE-1§2.1#1	gap		No test reads `session.converse_handlers` after a dispatch and asserts that no `skill_id` contains `:`; `test_converse_handlers_reflects_owner` asserts only that the parrot id is present.
 OVOS-CONVERSE-1	2.1	b8ec2135	OVOS-CONVERSE-1§2.1#2	not-observable		The clause binds a consumer of the list: it states what a reader must not assume about the bound. No artifact shows an assumption.
 OVOS-CONVERSE-1	2.1	840163f9	OVOS-CONVERSE-1§2.1#3	gap		No test configures a size cap, fills the list to the cap, and asserts that the tail owner is dropped before the new head is inserted.
