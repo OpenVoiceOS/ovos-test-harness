@@ -31,8 +31,8 @@ LEGACY_PONG = "ovos.skills.fallback.pong"
 
 
 class _LegacyOnlyFallbackSkill(FallbackSkill):
-    """A FallbackSkill exactly as shipped: it subscribes to the legacy ping
-    through the base __init__ and binds nothing canonical."""
+    """A FallbackSkill with no bus code of its own: the base class binds the
+    ping."""
 
     def can_answer(self, *args, **kwargs):
         return True
@@ -49,11 +49,9 @@ def _mirror_on():
 
 
 class TestCoreFallbackEmitSpelling(unittest.TestCase):
-    """Premise guard: this whole cell is meaningful only while core emits the
-    legacy spelling. If core adopts the canonical topic, this fails LOUDLY so the
-    cell can never silently become a test of the wrong thing — and so the ordering
-    trigger (workshop must dual-bind first) is caught in CI rather than in a
-    silent-fallback field report."""
+    """The delivery test has a meaning only while ovos-core emits the legacy
+    name. A fallback service that names ``ovos.fallback.ping`` fails this test:
+    ovos-workshop must bind both names before ovos-core emits the spec name."""
 
     def test_core_still_emits_the_legacy_fallback_ping(self):
         from ovos_core.intent_services import fallback_service
@@ -65,21 +63,20 @@ class TestCoreFallbackEmitSpelling(unittest.TestCase):
                     and node.value in (CANONICAL_PING, LEGACY_PING):
                 emits.add(node.value)
         self.assertIn(LEGACY_PING, emits,
-                      "core's fallback service no longer references the legacy ping")
+                      "the fallback service of ovos-core does not name the legacy ping")
         self.assertNotIn(
             CANONICAL_PING, emits,
-            "core now references the canonical ovos.fallback.ping — the danger "
-            "window is OPEN: every shipped FallbackSkill binds the legacy spelling "
-            "only, so workshop MUST bind both spellings before this lands, or a "
-            "flag-off deployment loses fallback silently. Update this guard once "
-            "workshop dual-binds.")
+            "the fallback service of ovos-core names ovos.fallback.ping: a "
+            "FallbackSkill binds the legacy name only, so ovos-workshop must bind "
+            "both names first, or a deployment with OVOS_BUS_EMIT_LEGACY off loses "
+            "its fallback skills")
 
 
 class TestCanonicalPingReachesLegacyOnlySubscriber(unittest.TestCase):
     """The ``FakeBus`` of ovos-utils, with the ``SPEC_TO_LEGACY`` map of
     ovos-spec-tools, delivers ``ovos.fallback.ping`` to a subscriber that binds
     only the legacy name. The core emit is the legacy name, so a failure here
-    shows a gap in the bus client and is no outage of the fallback."""
+    shows a gap in the ``FakeBus`` and is no outage of the fallback."""
 
     def setUp(self):
         self.bus = FakeBus()
@@ -92,7 +89,7 @@ class TestCanonicalPingReachesLegacyOnlySubscriber(unittest.TestCase):
 
     def test_skill_binds_only_the_legacy_ping(self):
         self.assertTrue(self.bus.ee.listeners(LEGACY_PING),
-                        "shipped FallbackSkill must subscribe to the legacy ping")
+                        "a FallbackSkill must subscribe to the legacy ping")
         self.assertFalse(self.bus.ee.listeners(CANONICAL_PING),
                          "a legacy-only skill must not bind the canonical ping")
 
@@ -100,16 +97,9 @@ class TestCanonicalPingReachesLegacyOnlySubscriber(unittest.TestCase):
         self.bus.emit(Message(CANONICAL_PING, {"utterance_id": "u1"},
                               {"session": {"session_id": "s1"}}))
         position = "mirror-on" if _mirror_on() else "mirror-off"
-        # With the mirror on the twin carries the canonical emit to the legacy
-        # subscriber and the pong arrives; with the mirror off nothing does. The
-        # off-position zero is not a bug today (core emits legacy) — it is proof
-        # that once core goes canonical, flag-off breaks fallback for every
-        # legacy-only skill absent workshop dual-binding.
         self.assertEqual(
             len(self.pongs), 1,
-            f"[{position}] FUTURE-DECISION EVIDENCE, NOT A LIVE OUTAGE "
-            f"(core emits the legacy spelling today, so fallback is live-safe now): "
-            f"canonical ping produced {len(self.pongs)} pongs (expected 1 via the wire twin); "
-            f"{'zero means flag-off + core-canonical would break fallback for every legacy-only skill absent workshop dual-binding' if not self.pongs else 'more than one = doubled'}")
+            f"[{position}] canonical ping produced {len(self.pongs)} pongs "
+            f"(expected 1 via the wire twin)")
         self.assertEqual(self.pongs[0].data.get("skill_id"), "legacy.fallback.test")
         self.assertTrue(self.pongs[0].data.get("can_handle"))
