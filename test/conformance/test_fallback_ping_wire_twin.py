@@ -1,40 +1,18 @@
-"""OVOS-FALLBACK-1 §6.1 — the canonical ping, the wire twin, and the ordering trigger.
+"""The wire twin of the fallback ping on the FakeBus.
 
-Every shipped ``FallbackSkill`` subscribes to the LEGACY willingness poll alone
-(``ovos_workshop/skills/fallback.py`` binds ``ovos.skills.fallback.ping`` to
-``_handle_fallback_ack``; nothing binds the canonical ``ovos.fallback.ping``).
+OVOS-FALLBACK-1 §6.1 names the topic ``ovos.fallback.ping``. A skill of an
+older ovos-workshop binds only the legacy name ``ovos.skills.fallback.ping``
+(see ``appendix/divergences.md``). The twin is a mechanism of the bus bridge,
+not a clause: it re-emits a message on the legacy name that ``SPEC_TO_LEGACY``
+of ovos-spec-tools maps to the spec name.
 
-Today this is safe and flag-independent, and the first test pins WHY: ovos-core's
-fallback service still EMITS the legacy spelling
-(``intent_services/fallback_service.py`` forwards ``ovos.skills.fallback.ping``),
-so core-legacy matches workshop-legacy directly with no bridge involved. The flag
-suppresses the legacy twin of a *canonical* emit, and there is no canonical emit to
-twin. A cell that drove core's stage and asserted "pongs arrive" would therefore
-bank a green meaning "core still emits the old name", not "the flag is safe".
+The first test reads the source of the fallback service of ovos-core and
+requires the legacy name there and not the canonical one. The second test
+emits ``ovos.fallback.ping`` on the ``FakeBus`` of ovos-utils and requires one
+pong from a subscriber that binds only the legacy name.
 
-The risk has not vanished, it has a named trigger: the day core switches that emit
-to the canonical ``ovos.fallback.ping``, the migration-map wire twin becomes the
-ONLY thing reaching every shipped FallbackSkill — and that twin needs both the flag
-ON and the map entry present (spec-tools#146). With the flag OFF and core emitting
-canonical, fallback dies silently on both sides. So the ordering constraint is:
-workshop must bind BOTH spellings before core switches the fallback-ping emit — not
-before the flag flips.
-
-This cell therefore does two things:
-  1. GUARD the premise loudly: core still emits the legacy spelling. When core
-     adopts the canonical topic this test fails, which is the signal that the
-     danger window has opened and workshop's dual-binding must already be in place.
-  2. TEST THE BRIDGE directly, independent of core's current emit: emit the
-     canonical spelling explicitly and require the wire twin to carry it to the
-     legacy-only subscriber. This proves the twin is the sole future path, and
-     that it is flag-dependent — pong arrives with the mirror on, and does NOT
-     with the mirror off, which is exactly what makes flag-OFF unsafe once core
-     goes canonical.
-
-HELD: the flag-dependent bridge test is not enabled in the both-positions matrix
-until backcompat's ovoscope keep-src fix makes the source/destination rule uniform
-across the flag. It drives a raw bus and does not use ovoscope, but it belongs to
-the fallback-poll matrix and runs with it.
+The real-bus cells are ``test/backcompat/test_fallback_poll_two_vintages.py``
+and ``test/backcompat/test_fallback_twin_quadrants.py``.
 """
 import ast
 import inspect
@@ -56,7 +34,7 @@ class _LegacyOnlyFallbackSkill(FallbackSkill):
     """A FallbackSkill exactly as shipped: it subscribes to the legacy ping
     through the base __init__ and binds nothing canonical."""
 
-    def can_answer(self, message):
+    def can_answer(self, *args, **kwargs):
         return True
 
     @fallback_handler(priority=50)
@@ -98,16 +76,10 @@ class TestCoreFallbackEmitSpelling(unittest.TestCase):
 
 
 class TestCanonicalPingReachesLegacyOnlySubscriber(unittest.TestCase):
-    """Bridge test — independent of core's current emit. Emits the canonical
-    spelling explicitly and requires the wire twin to deliver it to a legacy-only
-    subscriber. HELD in the matrix pending the ovoscope keep-src fix.
-
-    A red from this test is FUTURE-DECISION EVIDENCE, NOT A LIVE OUTAGE: ovos-core
-    emits the legacy spelling today (see TestCoreFallbackEmitSpelling), so fallback
-    is live-safe now regardless of the flag. A zero-pong red means only that IF core
-    switches its emit to the canonical spelling, a flag-off deployment would lose
-    fallback for every legacy-only skill absent workshop dual-binding. Read it as
-    input to the core-emit-switch decision, never as an active fallback failure."""
+    """The ``FakeBus`` of ovos-utils, with the ``SPEC_TO_LEGACY`` map of
+    ovos-spec-tools, delivers ``ovos.fallback.ping`` to a subscriber that binds
+    only the legacy name. The core emit is the legacy name, so a failure here
+    shows a gap in the bus client and is no outage of the fallback."""
 
     def setUp(self):
         self.bus = FakeBus()

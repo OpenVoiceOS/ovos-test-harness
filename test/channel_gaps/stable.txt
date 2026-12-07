@@ -290,8 +290,8 @@ test/conformance/test_gui1_conformance.py::TestSec41ProducerNamespace::test_cont
 test/conformance/test_gui1_conformance.py::TestSec41ProducerNamespace::test_every_message_names_its_namespace_in_the_context
 test/conformance/test_gui1_conformance.py::TestSec42Messages::test_clear_namespace_names_its_namespace_in_the_context
 test/conformance/test_gui1_conformance.py::TestSec42Messages::test_value_set_carries_flat_content_map
-# The bus client of this channel does not deliver ovos.fallback.ping to a
-# subscriber of the legacy name.
+# The FakeBus of the ovos-utils of this channel does not deliver
+# ovos.fallback.ping to a subscriber of the legacy name.
 test/conformance/test_fallback_ping_wire_twin.py::TestCanonicalPingReachesLegacyOnlySubscriber::test_canonical_ping_reaches_the_legacy_subscriber_via_the_twin
 
 [xpass]
