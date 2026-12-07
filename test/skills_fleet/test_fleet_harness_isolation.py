@@ -10,6 +10,9 @@ Neither property weakens wrong-skill detection: each isolation assertion is
 paired with a positive control asserting that a genuine same-session thief
 is still reported.
 """
+import threading
+import time
+
 import pytest
 from ovos_bus_client.message import Message
 
@@ -148,6 +151,90 @@ class TestPerRowSession:
         assert turn.context["session"]["session_id"] == session_id
         # per-message carriage only: the harness pushes no session anywhere
         assert [m.msg_type for m in bus.emitted] == ["recognizer_loop:utterance"]
+
+
+class _EndlessHandlerBus(_FakeBus):
+    """``emit`` of the entry turn does not return until a stop message
+    arrives, like the ``count forever`` handler of ovos-skill-count on the
+    synchronous ``FakeBus``. The wait has its own limit so a driver that
+    never stops the handler fails instead of hanging."""
+
+    HANDLER_LIMIT = 10.0
+
+    def __init__(self, end_lag=0.0):
+        super().__init__()
+        self.stopped = threading.Event()
+        self.end_lag = end_lag
+
+    def emit(self, message):
+        self.emitted.append(message)
+        if message.msg_type == "ovos.stop":
+            self.stopped.set()
+            return
+        if self.stopped.wait(self.HANDLER_LIMIT):
+            time.sleep(self.end_lag)
+
+
+class _DeafHandlerBus(_FakeBus):
+    """``emit`` of the entry turn ignores the stop message and returns
+    only when the test releases it."""
+
+    def __init__(self):
+        super().__init__()
+        self.release = threading.Event()
+
+    def emit(self, message):
+        self.emitted.append(message)
+        if message.msg_type != "ovos.stop":
+            self.release.wait(10.0)
+
+
+class TestEndlessHandler:
+    """A handler that does not end must not hold the capture past its window."""
+
+    def test_capture_ends_at_its_deadline_and_stops_the_row_session(
+            self, monkeypatch):
+        from . import test_fleet_routing as mod
+        bus = _EndlessHandlerBus()
+        monkeypatch.setattr(mod, "_MC", type("MC", (), {"bus": bus})())
+        monkeypatch.setattr(mod, "CAPTURE_TIMEOUT", 0.5)
+
+        started = time.monotonic()
+        _, session_id = _capture("count forever")
+        elapsed = time.monotonic() - started
+
+        assert elapsed < 0.5 + 2.0
+        assert [m.msg_type for m in bus.emitted] == [
+            "recognizer_loop:utterance", "ovos.stop"]
+        assert _session_of(bus.emitted[1]) == session_id
+        assert bus.stopped.is_set()
+
+    def test_capture_returns_only_after_the_stopped_handler_ended(
+            self, monkeypatch):
+        from . import test_fleet_routing as mod
+        bus = _EndlessHandlerBus(end_lag=0.3)
+        monkeypatch.setattr(mod, "_MC", type("MC", (), {"bus": bus})())
+        monkeypatch.setattr(mod, "CAPTURE_TIMEOUT", 0.5)
+
+        _, session_id = _capture("count forever")
+
+        alive = [t.name for t in threading.enumerate()
+                 if t.name == f"capture-{session_id}"]
+        assert alive == []
+
+    def test_handler_alive_after_the_stop_window_is_reported(
+            self, monkeypatch):
+        from . import test_fleet_routing as mod
+        bus = _DeafHandlerBus()
+        monkeypatch.setattr(mod, "_MC", type("MC", (), {"bus": bus})())
+        monkeypatch.setattr(mod, "CAPTURE_TIMEOUT", 0.2)
+        monkeypatch.setattr(mod, "STOP_TIMEOUT", 0.2)
+
+        try:
+            with pytest.warns(UserWarning, match=r"fleet-\d+.*deaf handler"):
+                _capture("deaf handler")
+        finally:
+            bus.release.set()
 
 
 def test_every_live_row_is_in_the_language_the_fleet_booted():
