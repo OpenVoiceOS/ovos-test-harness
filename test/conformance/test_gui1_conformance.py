@@ -100,8 +100,8 @@ SKILL_ID = "weather.openvoiceos"
 def _producer_resolves_local_assets() -> bool:
     """Whether the installed producer puts a ``data:`` URI on the wire.
 
-    A probe on the real symbol rather than a version compare, which is what
-    ``docs/writing-conformance-tests.md`` asks for: the capability arrived in
+    A probe on the real symbol rather than a version compare. It gates a
+    strict xfail, so a stale probe fails the run: the capability arrived in
     ovos-bus-client 2.11.21a1 as ``GUIInterface._to_wire_image``, and the
     channels do not move together. The stable channel still resolves 1.3.7
     and emits the filesystem path, so the clause below stays xfail there and
