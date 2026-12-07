@@ -226,13 +226,15 @@ at build time, never vendored, so the gate tracks the fleet:
 The bus client of the core side (the emit-side rule of
 [ovos-bus-client#271](https://github.com/OpenVoiceOS/ovos-bus-client/pull/271))
 sends a marked suffixed twin frame for each canonical intent topic, and a
-suffixed-only skill hears it. None of the cells in these two tables carries an
-`xfail` marker. A failure in one of them is a regression.
+suffixed-only skill hears it. None of the cells in these two tables carries a
+cell-dependent `xfail` marker on its intent-handler tests. A failure of a test
+that carries no marker is a regression, in any cell.
 
 Two more boundary cells run an old core with current matchers
 (`old-skill/old-core-new-matchers`, `new-skill/old-core-new-matchers`).
-Both carry non-strict `xfail` markers. The first also carries strict markers
-on its two handler tests. [docs/ci.md](docs/ci.md#back-compat-cells-that-carry-an-xfail-marker)
+Both carry non-strict `xfail` markers. Other tests of the suite carry their own
+markers, each with its reason in the test. The first also carries strict markers
+on its two handler tests. [docs/ci.md](docs/ci.md#back-compat-cells-with-a-cell-dependent-xfail-marker)
 lists the markers and says how to read an XPASS in each.
 
 `ovos-core` runs the same four cells against its own checkout. The duplication

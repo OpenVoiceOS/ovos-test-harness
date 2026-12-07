@@ -590,7 +590,7 @@ only one that can observe a cross-version break at all.
 | `new-skill/new-core` | `ovos-workshop@dev` | `ovos-core@dev` + `ovos-padatious>=2.0.1a2` | canonical dispatch fires the handler exactly once | green (control + double-fire guard) |
 
 The cells `old-skill/old-core-new-matchers` and `new-skill/old-core-new-matchers`
-carry `xfail` markers. [ci.md](ci.md#back-compat-cells-that-carry-an-xfail-marker)
+carry `xfail` markers. [ci.md](ci.md#back-compat-cells-with-a-cell-dependent-xfail-marker)
 lists them.
 
 Every cell also asserts its own pins: the bindings the skill venv actually

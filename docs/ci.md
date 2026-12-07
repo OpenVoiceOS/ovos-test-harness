@@ -133,7 +133,7 @@ distro bumps a pin past a behavior boundary, the affected cell goes red at
 that exact moment**, which is the alarm this design exists for.
 
 The two channel cells with a suffixed-only skill side, `stable-skill/dev-core`
-and `testing-skill/dev-core`, carry no `xfail` marker. The distro pins an
+and `testing-skill/dev-core`, carry no cell-dependent `xfail` marker. The distro pins an
 `ovos-workshop` below the boundary in `test_mixed_version_matrix.py`, but the
 bus client of the dev core (the emit-side rule of ovos-bus-client#271) sends a
 marked suffixed twin frame for each canonical intent topic, and the
@@ -142,10 +142,11 @@ suffixed-only skill hears that frame. The handler tests pass.
 reason stops being true. `dev-skill/stable-core` and `dev-skill/testing-core`
 are passing controls, like `new-skill/old-core`.
 
-Two cells carry an `xfail` marker. The table lists them, and a test keeps the
-table equal to the tree.
+Two cells carry an `xfail` marker that depends on the cell: the intent-handler
+markers and the scenario markers of a known-red cell. The table lists them,
+and a test keeps the table equal to the tree.
 
-#### Back-compat cells that carry an `xfail` marker
+#### Back-compat cells with a cell-dependent `xfail` marker
 
 | Cell | Strict `xfail` | Non-strict `xfail` |
 |------|----------------|--------------------|
@@ -156,7 +157,11 @@ Both cells run an old core with current matchers (`KNOWN_RED_CELLS` in
 `cells.py`). `conftest.py` marks every scenario of such a cell
 `xfail(strict=False)`, except the tripwire test, which runs plain. In
 `old-skill/old-core-new-matchers`, the two handler tests also carry
-`xfail(strict=True)`. Every other cell carries no marker.
+`xfail(strict=True)`. No other cell carries a marker of this kind.
+
+Other tests of the suite carry their own `xfail` markers. Each test states its
+reason, and the marker applies in every cell where the test runs. Read a
+strict XPASS of such a test from the reason of that test.
 
 How to read an XPASS depends on the marker:
 
@@ -168,7 +173,7 @@ How to read an XPASS depends on the marker:
   the twin frame. Find which, then remove the marker.
 - The tripwire test fails when an old core can run current matchers. Remove
   the `KNOWN_RED_CELLS` entry.
-- A failure in a cell with no marker is a regression.
+- A failure of a test that carries no marker is a regression, in any cell.
 
 Without `BACKCOMPAT_COMBO` the suite skips cleanly, so a plain `pytest test/`
 is unaffected. `strategy.fail-fast` is off — one broken combination should not

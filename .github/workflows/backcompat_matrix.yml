@@ -23,12 +23,13 @@ name: mixed-version back-compat matrix
 # boundary: a distro pin bump past a behavior boundary flips one of these
 # red at that exact moment.
 #
-# The `old-skill/new-core` cell and the two suffixed-only channel cells carry
-# no xfail marker: the emit-side rule of ovos-bus-client#271 sends a suffixed
+# The intent-handler tests of the `old-skill/new-core` cell and of the two
+# suffixed-only channel cells carry no xfail marker: the emit-side rule of ovos-bus-client#271 sends a suffixed
 # twin frame from the core side, and the suffixed-only skill hears it. The
 # cell `old-skill/old-core-new-matchers` carries `strict=True` markers on its
 # two handler tests (`_STILL_XFAIL_COMBOS`), and the known-red cells carry
-# non-strict markers (see docs/ci.md).
+# non-strict markers (see docs/ci.md). Other tests carry their own markers,
+# each with its reason in the test.
 #
 # T2.7 trigger split (design §3.2). Cell inventory as of this change: 10
 # boundary cells (4 original S/C aliases + 6 matcher/skew cells added by

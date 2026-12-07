@@ -64,8 +64,8 @@ pass through the emit-side twin alone. ``dev-skill/stable-core`` and
 against either channel's padatious, which never canonicalizes, so the
 suffixed dispatch finds a bound handler.
 
-The only cell that carries ``xfail(strict=True)`` is the one in
-``_STILL_XFAIL_COMBOS``: ``old-skill/old-core-new-matchers``. Its old core
+The only cell whose intent-handler tests carry ``xfail(strict=True)`` is the
+one in ``_STILL_XFAIL_COMBOS``: ``old-skill/old-core-new-matchers``. Its old core
 resolves a current ``ovos-padatious`` that canonicalizes, and the client of
 that core predates ``#271``, so no twin reaches the skill.
 
