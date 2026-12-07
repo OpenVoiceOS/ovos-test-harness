@@ -255,7 +255,7 @@ Locally:
 
 ```bash
 test/channel_compat/install_channel.sh stable /tmp/channel-compat
-OVOS_CHANNEL=stable pytest test/ -rxX --timeout=180 --ignore=test/backcompat
+OVOS_CHANNEL=stable pytest test/ -rsxX --timeout=180 --ignore=test/backcompat
 ```
 
 ### Known-gap baselines
@@ -287,6 +287,9 @@ result:
   **red** — this is the channel-shaped replacement for
   `OVOS_CONFORMANCE_EXPECT_FULL`, which cannot be used here because a channel
   install is partial by construction.
+
+A suite that the gap file lists under `[modules]` shows as a SKIPPED row with
+the import error, and the step summary of the job lists these suites.
 
 Regenerate a baseline after a distro pin bump:
 

@@ -108,9 +108,9 @@ jobs:
           # enforces the channel-shaped version of that floor instead — every
           # suite the baseline does not excuse MUST import.
         # -rs alongside -rxX: the short summary then lists the skip reasons,
-        # which is where "not measured on this channel: cannot import X"
-        # appears. Without it a dropped suite is visible only as one -v line
-        # among six hundred (T-5963).
+        # which is where "<suite> not measured on the <channel> channel: cannot
+        # import X" appears. Without it a dropped suite is visible only as one
+        # -v line in a long log (T-5963).
         run: >-
           pytest test/ -v --tb=short -rsxX
           --timeout=180 --timeout-method=thread
@@ -133,12 +133,14 @@ jobs:
           modules = sorted(read_gaps(channel)[0])
           print(f"### {channel}: suites not measured on this channel\n")
           if not modules:
-              print("None. Every conformance suite imports on this channel.")
+              print("The gap file of this channel lists no suite as not "
+                    "importable.")
           else:
-              print(f"{len(modules)} suite(s) do not import against the "
-                    f"versions this channel pins, so no clause in them was "
-                    f"measured here. Each one has a SKIPPED row in the run "
-                    f"above naming the import that failed.\n")
+              print(f"The gap file of this channel lists {len(modules)} "
+                    f"suite(s) as not importable against the versions this "
+                    f"channel pins, so no clause in them is measured here. "
+                    f"Each one has a SKIPPED row in the run above naming the "
+                    f"import that failed.\n")
               for path in modules:
                   print(f"- `{path}`")
               rel = os.path.relpath(gaps_file(channel), os.getcwd())

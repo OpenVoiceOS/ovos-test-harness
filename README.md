@@ -268,7 +268,7 @@ turns it red too, as the cue to delete the line.
 
 ```bash
 test/channel_compat/install_channel.sh stable /tmp/channel-compat
-OVOS_CHANNEL=stable pytest test/ -rxX --timeout=180 --ignore=test/backcompat
+OVOS_CHANNEL=stable pytest test/ -rsxX --timeout=180 --ignore=test/backcompat
 ```
 
 Together the three workflows read as one program: `backcompat_matrix.yml`

@@ -14,7 +14,7 @@ These tests close that hole:
 * every suite listed under ``[modules]`` also gets one SKIPPED row naming the
   import that failed, so the clauses it would have measured are visible as
   unmeasured. Collection-ignoring a module is silent by construction: the
-  reader of a channel job sees a pass count and no sign that eight suites
+  reader of a channel job sees a pass count and no sign that some suites
   never ran, and a clause with no result reads as a clause that passed
   (T-5963).
 
@@ -74,11 +74,12 @@ def test_listed_module_is_not_measured_here(rel_path):
 
     The reason is read at run time rather than from the gaps file, so it
     cannot go stale, and it names the missing symbol rather than a
-    hand-written note about it.
+    hand-written note about it. It also names the suite, because pytest folds
+    rows with equal reasons into one summary row.
     """
     try:
         importlib.import_module(_module_name(rel_path))
     except ImportError as exc:
-        pytest.skip(f"not measured on the {CHANNEL} channel: {exc}")
+        pytest.skip(f"{rel_path} not measured on the {CHANNEL} channel: {exc}")
     pytest.fail(f"{rel_path} imports on {CHANNEL} after all; "
                 f"delete its [modules] line")
