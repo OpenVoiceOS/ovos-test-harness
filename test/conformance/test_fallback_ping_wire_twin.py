@@ -41,7 +41,6 @@ import inspect
 import os
 import unittest
 
-import pytest
 from ovos_bus_client.message import Message
 from ovos_utils.fakebus import FakeBus
 
@@ -98,7 +97,6 @@ class TestCoreFallbackEmitSpelling(unittest.TestCase):
             "workshop dual-binds.")
 
 
-@pytest.mark.fallback_ping_wire_twin
 class TestCanonicalPingReachesLegacyOnlySubscriber(unittest.TestCase):
     """Bridge test — independent of core's current emit. Emits the canonical
     spelling explicitly and requires the wire twin to deliver it to a legacy-only
