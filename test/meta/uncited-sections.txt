@@ -208,13 +208,9 @@ session-2.md §6.5
 session-2.md §7
 session-2.md §8
 stop-1.md §1
-stop-1.md §3.2
 stop-1.md §4.4
 stop-1.md §5
-stop-1.md §6
 stop-1.md §6.1
-stop-1.md §6.2
-stop-1.md §6.3
 stop-1.md §7
 transformer.md §1.2
 transformer.md §7.1
