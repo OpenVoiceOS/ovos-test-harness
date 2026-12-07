@@ -13,8 +13,8 @@ Status legend:
   The test asserts the spec behavior. The current implementation still does
   the legacy thing. It flips to a pass automatically when the implementation
   lands.
-- **skip-guarded** — green when the relevant producer or session field is
-  installed, and skipped cleanly when it is not (probed at runtime).
+- **skip** — the clause needs a component that the stack under test does
+  not hold (a bridge, a render adapter). The row names the component.
 
 ## Top-level matrix
 
@@ -72,13 +72,13 @@ topics are emitted, so every clause is green.
 | `TestSec53BlacklistBackstop` | §5.3 | A match whose `skill_id` is in `session.blacklisted_skills` is suppressed (orchestrator backstop). Utterance still terminates. | green |
 | `TestSec95EndMarker` | §6.4, §9.5 | Exactly one `ovos.utterance.handled` per utterance on the no-match and stop terminal paths. | green |
 | `TestSec7Dispatch` | §7, §7.1 | Dispatch topic is exactly `<skill_id>:<intent_name>`. `data.utterance` forwarded verbatim. `context.skill_id` and `context.pipeline_id` stamped. | green |
-| `TestSec8HandlerTrio` | §8.1 | A handler invocation is wrapped by `ovos.intent.handler.start` + exactly one `ovos.intent.handler.complete`. | skip-guarded (workshop) |
+| `TestSec8HandlerTrio` | §8.1 | An accepted dispatch gets one `ovos.intent.handler.start` before it, then exactly one `ovos.intent.handler.complete` and no `error`. The end marker follows (§6.1, §6.4). | green |
 | `TestSec91Entry` | §9.1 | An utterance fed on `ovos.utterance.handle` runs the lifecycle to the end-marker. | green |
 | `TestSec92Matched` | §9.2 | A successful match emits `ovos.intent.matched`. | green |
 | `TestSec93Unmatched` | §9.3 | No-match emits `ovos.intent.unmatched` before the end-marker. | green |
-| `TestSec96Speak` | §9.6 | A speaking handler emits on `ovos.utterance.speak`. | skip-guarded (workshop) |
+| `TestSec96Speak` | §9.6 | A handler that speaks emits `ovos.utterance.speak` after its dispatch, with the session, the `utterance_id` and the `skill_id` of the dispatch. | green |
 | `TestSec64Cancelled` | §6.4 | A `context['canceled']` utterance emits `ovos.utterance.cancelled`, terminates once, and never dispatches. | green |
-| `TestSec81HandlerError` | §8.1 | A raising handler emits `ovos.intent.handler.error`. The utterance still terminates with exactly one end-marker. | skip-guarded (workshop) / green |
+| `TestSec81HandlerError` | §8.1 | A raising handler gets exactly one `ovos.intent.handler.error` and no `complete`, before the end-marker. The utterance still terminates with exactly one end-marker. | green |
 
 ## OVOS-STOP-1 — `test_stop1_conformance.py`
 
@@ -181,7 +181,6 @@ matcher so it only runs on a no-match.
 | `TestSec6QueryResponse` | §6.1, §6.2, §6.4 | The query cycle emits `ovos.skills.fallback.ping`/`.pong`. The chosen skill emits `<skill_id>.response`. Terminates once. | green |
 | `TestSec5Priority` | §5 | The pool is queried in registered-priority ascending order (lower number = higher confidence first). | green |
 | `TestSec4Registration.test_spec_register_topic_consumed` | §4 | Registering on `ovos.fallback.register` makes the handler poolable. | **xfail** (core consumes `ovos.skills.fallback.register`) |
-| `TestSec4Registration.test_fallback_handlers_session_field` | §4 | `session.fallback_handlers` orders the pool. | skip-guarded (bus-client field) |
 
 ## OVOS-SESSION-1 / OVOS-SESSION-2 — `test_session_conformance.py`
 
@@ -189,18 +188,17 @@ matcher so it only runs on a no-match.
 Specification.* A cross-cutting suite over the session-resident state that
 PIPELINE-1, CONVERSE-1, and FALLBACK-1 each own, asserting the orchestrator
 carries, updates, and echoes the session correctly. Spec session-field
-names are probed at runtime. Clauses on the legacy carrier are green.
-Clauses naming the spec field skip until `ovos-bus-client` populates it.
+names and their legacy carriers are both asserted.
 
 | Class | Owning spec clause | Asserts | Status |
 |-------|--------------------|---------|--------|
 | `TestActiveHandlerRecency` | PIPELINE-1 §7.1 | Dispatch records the skill in the session's active list (echoed on the response). Re-activation is head-first dedup. | green |
-| `TestActiveHandlerRecency.test_active_handlers_spec_field` | PIPELINE-1 §7.1 | `session.active_handlers` carries the dispatched skill head-first. | skip-guarded |
+| `TestActiveHandlerRecency.test_active_handlers_spec_field` | PIPELINE-1 §7.1 | `session.active_handlers` carries the dispatched skill head-first. | green |
 | `TestConverseOwnerOrdering` | CONVERSE-1 §2.1 | Converse owners ordered most-recently-activated first. | green |
 | `TestConverseOwnerOrdering.test_converse_handlers_spec_field` | CONVERSE-1 §2.1 | `session.converse_handlers` mirrors that ordering. | green |
 | `TestResponseMode.test_get_response_enable_sets_response_state` | CONVERSE-1 §2.2 | Enabling get-response marks the skill RESPONSE. Disabling clears it back to INTENT. | green |
-| `TestResponseMode.test_response_mode_spec_field` | CONVERSE-1 §2.2 | `session.response_mode` names the owner holding response mode. | skip-guarded |
-| `TestFallbackHandlersField` | FALLBACK-1 §4 | `session.fallback_handlers` is carried on the session. | skip-guarded |
+| `TestResponseMode.test_response_mode_spec_field` | CONVERSE-1 §2.2 | `session.response_mode` names the owner holding response mode. | green |
+| `TestFallbackHandlersField` | FALLBACK-1 §4 | `session.fallback_handlers` is carried on the session. | green |
 | `TestUpdatedSessionEcho` | SESSION-2 §2, §2.6 | The echoed session keeps the entry `session_id`. A pipeline-side mutation rides forward on the response. | green |
 | `TestSec26HandlerBoundaryMutation` | SESSION-2 §2.6 | A handler-boundary mutation made through `SessionManager.get(message)` rides `forward`/`reply`/`response`, and the same on `CollectionMessage`/`GUIMessage`; a mutation with no derived Message has no bus-visible effect; `SessionManager.bind` pins the round session for later `get`/derivation calls and refuses a non-store default-shaped session or a session-id mismatch. Needs `ovos-bus-client>=2.11.4a1` and `ovos-spec-tools>=1.10.4a1` (`SessionManager.bind`). | green |
 | `TestPreSpecSessionSyncShim` | SESSION-2 §5.1, §2.2, §2.7 | The retiring pre-spec `ovos.session.sync` push, folded by `SessionManager.handle_session_sync` rather than any core-side handler: a default-session push carried in `data["session"]` or `context["session"]` replaces only the fields it names and merges `intent_context` entry-by-entry (an omitted field is unchanged); `data` wins over a decoy `context` carrier on the same Message; a named-session push mid-round never touches that round's other fields or the unrelated default session; a push naming a session this process holds nowhere at all is ignored everywhere, including the registry. Every assertion reads the session off a `forward`-derived Message, not a registry lookup, except the last, which checks the registry gained no stray entry. Needs `ovos-bus-client>=2.11.13a1`. | green |
@@ -537,7 +535,7 @@ transformers injected into each service's loaded set.
 | `TestSec7ErrorHandling` | §7 | A raising transformer is caught and treated as if it returned its input unchanged; a wrong-shape return is treated like a raise. | green |
 | `TestSec13SelfIdentification` | §1.3 | A transformer stamps its own id onto `<type>_transformer_ids` on every Message it touches. | green |
 | `TestSec8Cancellation` | §8.1 | A transformer signals cancellation via `canceled`/`cancel_reason`, which propagate through the chain; the orchestrator stamps `cancel_by`. | green |
-| `TestSec5PerSessionOverrides.test_session_carries_override_fields` | §5.1 | A serialized session carries the six `<type>_transformers` preference fields. This is field presence on the wire, not chain selection. | skip-guarded (bus-client field) |
+| `TestSec5PerSessionOverrides.test_session_carries_override_fields` | §5.1 | A session that names a chain for a type carries it on the wire as an array of strings, and a consumer reads the same chain back. A session that names no chain omits the field or sends an empty array. This is the wire round trip, not chain selection. | green |
 | `TestSec5PerSessionOverrides.test_session_denylist_suppresses_a_transformer` | §5.2, §5.3 | A transformer named in the session's `blacklisted_utterance_transformers` does not run for that session. | **xfail** (no runner reads the §5 session fields) |
 
 ---
