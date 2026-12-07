@@ -29,6 +29,13 @@ so pip never re-resolves it (see [how-it-works.md](how-it-works.md)).
    `pip install -r requirements.txt`. This is the only install: no package,
    no `.[test]`.
 5. **Run the suite**: `pytest test/ -v --tb=short`.
+6. **Run the fleet corpus tests that need no fleet install**:
+   `test_findings_counts.py`, `test_retired_intents_not_in_corpus.py` and
+   `test_fleet_harness_isolation.py` of `test/skills_fleet`. Step 5 ignores
+   that directory. These three files read the corpus, the quarantine and the
+   harness helpers, so the installed stack is enough. The step runs even when
+   step 5 fails. `test_fleet_routing.py` boots the fleet and runs in
+   `skills_fleet.yml`.
 
 ### The 60-minute timeout
 

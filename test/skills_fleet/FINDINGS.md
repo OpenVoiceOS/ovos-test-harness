@@ -154,12 +154,12 @@ below is derived from `xfail_registry.json`, `golden_utterances.jsonl` and
 them again. Read the block, not the history.
 
 <!-- FLEET-COUNTS:BEGIN - derived from the registry and the corpus. test_findings_counts.py asserts these -->
-- exercised rows: 578
-- correct: 555
+- exercised rows: 572
+- correct: 549
 - conflict entries: 4
 - coverage-gap entries: 19
 - registry entries: 23
-- quarantined rows: 86
+- quarantined rows: 92
 <!-- FLEET-COUNTS:END -->
 
 `correct` is every exercised row with no registry entry, so correct plus
@@ -473,7 +473,7 @@ The four rows are quarantined with `"lang": "fr-FR"` recorded.
 `test_every_live_row_is_in_the_language_the_fleet_booted` now fails if a
 row of another language enters the live corpus. No future row can be
 silently dispatched as `en-US` and read as a coverage gap of its skill.
-### Quarantined corpus rows — 86 rows
+### Quarantined corpus rows — 92 rows
 
 - **15 `ovos-skill-boot-finished.openvoiceos` rows** and **47
   `ovos-skill-mark1-ctrl.openvoiceos` rows**: real device-boot / real-hardware
@@ -497,12 +497,26 @@ silently dispatched as `en-US` and read as a coverage gap of its skill.
   application name ("launch something", "open something", "run something",
   "close something", "exit something", "kill something", "quit
   something") — none are sentences a user would actually speak.
+- **6 `ovos-skill-days-in-history.openvoiceos` "curiosity" rows**:
+  "curiosity april", "curiosity april aleatory", "curiosity april api",
+  "curiosity year", "curiosity year aleatory", "curiosity year api". They
+  were samples of the date and year trivia intents that
+  `ovos-skill-number-facts` removed. They are no samples of
+  `today_in_history.intent` or `year_in_history.intent`: each line of the
+  first with the word "curiosity" needs `(about|for)` plus a day word or
+  `{date}`, and each line of the second needs `{number:year}`. For the four
+  rows with "aleatory" or "api", padatious still matches the phrase and
+  puts its last word in the date or year slot; the word is no date and no
+  year. The two bare rows match no skill on a MiniCroft that holds both
+  skills. In the full fleet (fleet run 47850363223), "curiosity year" goes
+  to `ovos-skill-alerts.openvoiceos:reschedule_alert` and "curiosity april"
+  matches no skill. Not a routing verdict on either skill.
 
-(The 5 `needs_manual` alerts rows are *not* counted in these 82:
+(The 5 `needs_manual` alerts rows are *not* counted in these 92:
 `load_corpus()` skips them directly as a corpus-declared scope exclusion,
 and they are never written to `quarantine.jsonl`.)
 
-None of these 86 rows were deleted; every one is in `quarantine.jsonl` with
+None of these 92 rows were deleted; every one is in `quarantine.jsonl` with
 a `_quarantine_reason`.
 
 **Corpus re-curation, post-triage**: after this triage pass ran, the golden
