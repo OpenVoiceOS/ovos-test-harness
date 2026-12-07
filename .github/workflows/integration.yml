@@ -63,6 +63,16 @@ jobs:
           git -C "$RUNNER_TEMP/ovos-docker" sparse-checkout set base/files
           test -f "$RUNNER_TEMP/ovos-docker/base/files/ovos-hc.py"
 
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Build the pre-spec-tools wire-twin listener venv
+        env:
+          BACKCOMPAT_PYTHON: "3.11"
+        # backs the Q1 cells of test/backcompat/test_fallback_twin_quadrants.py
+        # (ovos-bus-client==1.5.0, no NamespaceTranslator)
+        run: test/backcompat/build_venvs.sh "$RUNNER_TEMP/venvs" venv_wire_twin_old
+
       - name: Record the installed stack
         run: pip freeze > stack-freeze.txt
 
@@ -85,6 +95,8 @@ jobs:
           # ovos-messagebus is installed above, so the fallback twin cells
           # run here and never skip
           FALLBACK_TWIN_CELLS: "1"
+          # the venv built above, so the Q1 old-listener cells run and never skip
+          BACKCOMPAT_WIRE_TWIN_PYTHON: ${{ runner.temp }}/venvs/venv_wire_twin_old/bin/python
           # the same broker serves the MSG-1 §3.3 producer cells
           MSG1_PRODUCER_CELLS: "1"
           OVOS_DOCKER_HC: ${{ runner.temp }}/ovos-docker/base/files/ovos-hc.py
