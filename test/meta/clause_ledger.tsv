@@ -223,29 +223,29 @@ OVOS-CONVERSE-1	9.3	22e49615	OVOS-CONVERSE-1§9.3#6	todo
 OVOS-CONVERSE-1	9.3	6727cb9e	OVOS-CONVERSE-1§9.3#7	todo
 OVOS-CONVERSE-1	9.5	e5844c8b	OVOS-CONVERSE-1§9.5#1	todo
 OVOS-CONVERSE-1	9.5	b2b8682f	OVOS-CONVERSE-1§9.5#2	todo
-OVOS-FALLBACK-1	3.1	18aaab92	OVOS-FALLBACK-1§3.1#1	todo
-OVOS-FALLBACK-1	3.2	f66e960c	OVOS-FALLBACK-1§3.2#1	todo
-OVOS-FALLBACK-1	5	8dde70f2	OVOS-FALLBACK-1§5#1	todo
-OVOS-FALLBACK-1	6.1	6e134b51	OVOS-FALLBACK-1§6.1#1	todo
-OVOS-FALLBACK-1	6.1	efbbe5be	OVOS-FALLBACK-1§6.1#2	todo
-OVOS-FALLBACK-1	7	d3958d65	OVOS-FALLBACK-1§7#1	todo
-OVOS-FALLBACK-1	10	628fe07f	OVOS-FALLBACK-1§10#1	todo
-OVOS-FALLBACK-1	10	43d52bbc	OVOS-FALLBACK-1§10#2	todo
-OVOS-FALLBACK-1	10	f6b534ea	OVOS-FALLBACK-1§10#3	todo
-OVOS-FALLBACK-1	10	2771e235	OVOS-FALLBACK-1§10#4	todo
-OVOS-FALLBACK-1	10	9749c414	OVOS-FALLBACK-1§10#5	todo
-OVOS-FALLBACK-1	10	aa1f56d2	OVOS-FALLBACK-1§10#6	todo
-OVOS-FALLBACK-1	10	3b385962	OVOS-FALLBACK-1§10#7	todo
-OVOS-FALLBACK-1	10	b87f428c	OVOS-FALLBACK-1§10#8	todo
-OVOS-FALLBACK-1	10	a56718c7	OVOS-FALLBACK-1§10#9	todo
-OVOS-FALLBACK-1	10	92d0f78a	OVOS-FALLBACK-1§10#10	todo
-OVOS-FALLBACK-1	10	0492f103	OVOS-FALLBACK-1§10#11	todo
-OVOS-FALLBACK-1	10	1ab22e5b	OVOS-FALLBACK-1§10#12	todo
-OVOS-FALLBACK-1	10	e2359edd	OVOS-FALLBACK-1§10#13	todo
-OVOS-FALLBACK-1	10	b06a22da	OVOS-FALLBACK-1§10#14	todo
-OVOS-FALLBACK-1	10	9054476c	OVOS-FALLBACK-1§10#15	todo
-OVOS-FALLBACK-1	10	1e621d0e	OVOS-FALLBACK-1§10#16	todo
-OVOS-FALLBACK-1	10	ff3444c1	OVOS-FALLBACK-1§10#17	todo
+OVOS-FALLBACK-1	3.1	18aaab92	OVOS-FALLBACK-1§3.1#1	gap		No test registers with a context `skill_id` that differs from the payload, or with no context `skill_id`.
+OVOS-FALLBACK-1	3.2	f66e960c	OVOS-FALLBACK-1§3.2#1	gap		No test deregisters in a named session, or with a `session_id` in `data`.
+OVOS-FALLBACK-1	5	8dde70f2	OVOS-FALLBACK-1§5#1	gap		No test registers two skills at one priority and reads the pool order of a match.
+OVOS-FALLBACK-1	6.1	6e134b51	OVOS-FALLBACK-1§6.1#1	gap		No test sends a pong from a skill that is not in the pool.
+OVOS-FALLBACK-1	6.1	efbbe5be	OVOS-FALLBACK-1§6.1#2	gap		A test configures a higher poll ceiling for one stage, sends a pong after the default ceiling, and asserts that the skill is selected. ovos-core has a fixed ceiling of 0.5 s.
+OVOS-FALLBACK-1	7	d3958d65	OVOS-FALLBACK-1§7#1	tested	test/conformance/test_fallback1_conformance.py::TestSec6QueryResponse::test_exactly_one_handled	A fallback handler that does not complete gives no `ovos.utterance.handled` in the capture window. The test also passes when no fallback runs, so it checks only that the handler completes.
+OVOS-FALLBACK-1	10	628fe07f	OVOS-FALLBACK-1§10#1	tested	test/conformance/test_fallback1_conformance.py::TestSec5FallbackOrdering::test_fallback_fires_on_no_match	A plugin whose match returns `None` each time fails the test. No test checks the signature of `match`, and the assertion names the pre-spec dispatch topic.
+OVOS-FALLBACK-1	10	43d52bbc	OVOS-FALLBACK-1§10#2	gap		The priority test reads the plugin's internal registry in the default scope and sorts it in the test. No test registers in a named session.
+OVOS-FALLBACK-1	10	f6b534ea	OVOS-FALLBACK-1§10#3	gap		The one test on a spec topic asserts that a made-up skill id appears in a message type. It stays xfail on a plugin that subscribes to both spec topics, so it is not a test of the clause. A test must register a skill that answers the poll on `ovos.fallback.register`, assert that it is polled and dispatched, then deregister it and assert that it is not polled.
+OVOS-FALLBACK-1	10	2771e235	OVOS-FALLBACK-1§10#4	gap		No test registers or deregisters with a context `skill_id` that differs from the payload, or with none.
+OVOS-FALLBACK-1	10	9749c414	OVOS-FALLBACK-1§10#5	gap		No test registers or deregisters in a named session.
+OVOS-FALLBACK-1	10	aa1f56d2	OVOS-FALLBACK-1§10#6	gap		The priority test sorts the registry in the test code, so it does not observe the pool order that a match builds.
+OVOS-FALLBACK-1	10	3b385962	OVOS-FALLBACK-1§10#7	gap		The query test asserts the pre-spec topics `ovos.skills.fallback.ping` and `.pong`, and presence, not one `ovos.fallback.ping` for a round.
+OVOS-FALLBACK-1	10	b87f428c	OVOS-FALLBACK-1§10#8	gap		No test has a silent skill or a malformed pong in the pool.
+OVOS-FALLBACK-1	10	a56718c7	OVOS-FALLBACK-1§10#9	gap		No test sends a pong of another utterance, another session, or a skill outside the pool.
+OVOS-FALLBACK-1	10	92d0f78a	OVOS-FALLBACK-1§10#10	gap		The suite has one fallback skill, so no test has two claimants.
+OVOS-FALLBACK-1	10	0492f103	OVOS-FALLBACK-1§10#11	gap		The tests assert the pre-spec dispatch `ovos.skills.fallback.<skill_id>.request`, not `<skill_id>:fallback`.
+OVOS-FALLBACK-1	10	1ab22e5b	OVOS-FALLBACK-1§10#12	gap		No test has a pool where each skill declines and asserts that the next stage runs.
+OVOS-FALLBACK-1	10	e2359edd	OVOS-FALLBACK-1§10#13	gap		No test reads the registration Message of the real fallback skill.
+OVOS-FALLBACK-1	10	b06a22da	OVOS-FALLBACK-1§10#14	gap		The query test asserts that a pre-spec pong is present, not that it is a reply and echoes the utterance.
+OVOS-FALLBACK-1	10	9054476c	OVOS-FALLBACK-1§10#15	gap		The tests assert the pre-spec dispatch topic, not that the skill handles `<skill_id>:fallback`.
+OVOS-FALLBACK-1	10	1e621d0e	OVOS-FALLBACK-1§10#16	gap		A test reads the shipped match-timeout bound of each fallback stage and its collection ceiling, and asserts that the bound is not below the ceiling.
+OVOS-FALLBACK-1	10	ff3444c1	OVOS-FALLBACK-1§10#17	gap		A test configures a higher poll ceiling for one stage, sends a pong after the default ceiling, and asserts that the skill is selected. ovos-core has a fixed ceiling of 0.5 s.
 OVOS-GUI-1	2.3	2ba79e5e	OVOS-GUI-1§2.3#1	todo
 OVOS-GUI-1	2.3	035f9d0e	OVOS-GUI-1§2.3#2	todo
 OVOS-GUI-1	3.1	fd8587fb	OVOS-GUI-1§3.1#1	todo
