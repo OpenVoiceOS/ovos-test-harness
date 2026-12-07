@@ -316,8 +316,9 @@ class TestSec6Session(TestCase):
         self.assertEqual(_active_ids(dispatch), ["older.test"])
 
     def test_explicit_global_vocabulary_gives_the_global_stop(self):
-        """§3.2 / §9: explicit global-stop vocabulary is a ``global_stop``, also
-        with an active handler."""
+        """§3.2 (advisory): explicit global-stop vocabulary is a ``global_stop``,
+        also with an active handler. §3.2 is a SHOULD: a plugin with no such
+        vocabulary conforms and fails this test."""
         recs = capture(_MC, _stop_message("stop-explicit", "fake.skill",
                                           text="stop all"), 4.0)
         seq = types(recs)
@@ -326,13 +327,14 @@ class TestSec6Session(TestCase):
         self.assertNotIn("fake.skill:stop", seq)
 
     def test_global_stop_empties_active_handlers(self):
-        """§6.2 MUST: a ``global_stop`` Match empties ``active_handlers``; the
-        one entry left at dispatch is the stop plugin's own (PIPELINE-1 §7.1)."""
+        """§6.2 MUST: a ``global_stop`` Match empties ``active_handlers``. The
+        orchestrator stamps the stop plugin's own entry (PIPELINE-1 §7.1), before
+        or after it emits the dispatch, so that entry may be present."""
         recs = capture(_MC, _stop_message("stop-gdrain", "older.test", "recent.test",
                                           text="stop all"), 4.0)
         dispatch = first(recs, f"{STOP_PIPELINE_ID}:global_stop")
         self.assertIsNotNone(dispatch)
-        self.assertEqual(_active_ids(dispatch), [STOP_PIPELINE_ID])
+        self.assertLessEqual(set(_active_ids(dispatch)), {STOP_PIPELINE_ID})
 
     def test_blacklisted_skill_is_not_a_stop_target(self):
         """§4.1 / §6.3 MUST: an entry in ``blacklisted_skills`` is skipped
