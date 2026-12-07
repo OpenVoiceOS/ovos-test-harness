@@ -133,7 +133,7 @@ distro bumps a pin past a behavior boundary, the affected cell goes red at
 that exact moment**, which is the alarm this design exists for.
 
 The two channel cells with a suffixed-only skill side, `stable-skill/dev-core`
-and `testing-skill/dev-core`, carry no cell-dependent `xfail` marker. The distro pins an
+and `testing-skill/dev-core`, have no fixed `xfail` marker. The distro pins an
 `ovos-workshop` below the boundary in `test_mixed_version_matrix.py`, but the
 bus client of the dev core (the emit-side rule of ovos-bus-client#271) sends a
 marked suffixed twin frame for each canonical intent topic, and the
@@ -142,11 +142,12 @@ suffixed-only skill hears that frame. The handler tests pass.
 reason stops being true. `dev-skill/stable-core` and `dev-skill/testing-core`
 are passing controls, like `new-skill/old-core`.
 
-Two cells carry an `xfail` marker that depends on the cell: the intent-handler
-markers and the scenario markers of a known-red cell. The table lists them,
-and a test keeps the table equal to the tree.
+The tree fixes an `xfail` marker on two cells: by the name of the cell
+(`_STILL_XFAIL_COMBOS`, the intent-handler tests) or by its axis values
+(`KNOWN_RED_CELLS`, each scenario). The table lists them, and a test keeps
+the table equal to the tree.
 
-#### Back-compat cells with a cell-dependent `xfail` marker
+#### Back-compat cells with a fixed `xfail` marker
 
 | Cell | Strict `xfail` | Non-strict `xfail` |
 |------|----------------|--------------------|
@@ -157,11 +158,15 @@ Both cells run an old core with current matchers (`KNOWN_RED_CELLS` in
 `cells.py`). `conftest.py` marks every scenario of such a cell
 `xfail(strict=False)`, except the tripwire test, which runs plain. In
 `old-skill/old-core-new-matchers`, the two handler tests also carry
-`xfail(strict=True)`. No other cell carries a marker of this kind.
+`xfail(strict=True)`. No other cell has a fixed marker.
 
-Other tests of the suite carry their own `xfail` markers. Each test states its
-reason, and the marker applies in every cell where the test runs. Read a
-strict XPASS of such a test from the reason of that test.
+Other tests of the suite carry their own `xfail` markers, of two kinds. A
+marker with a condition, or one that a test adds at run time, follows a
+probe of the venvs of the cell (the skill side or the core side): it applies
+only in the cells where the result of the probe meets the condition, so the
+set of such cells changes when a pin moves. A marker with no condition applies in each cell where the test runs.
+Each of these tests states its reason. Read a strict XPASS of such a test
+from that reason.
 
 How to read an XPASS depends on the marker:
 

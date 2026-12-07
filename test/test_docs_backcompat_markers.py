@@ -23,7 +23,7 @@ ROOT = pathlib.Path(__file__).parent.parent
 CI_DOC = ROOT / "docs" / "ci.md"
 MATRIX_TEST = ROOT / "test" / "backcompat" / "test_mixed_version_matrix.py"
 
-HEADING = "Back-compat cells with a cell-dependent `xfail` marker"
+HEADING = "Back-compat cells with a fixed `xfail` marker"
 ROW = re.compile(r"^\|\s*`(?P<cell>[^`]+)`\s*\|\s*(?P<strict>\w+)\s*\|"
                  r"\s*(?P<loose>\w+)\s*\|\s*$")
 
