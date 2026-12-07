@@ -805,7 +805,9 @@ class TestSec23DefaultStoreAcrossUtterances(TestCase):
     def test_omitted_session_carries_the_stored_fields(self):
         """§5.1: an utterance with no ``session`` is a default-session
         utterance, and the Messages of its round carry what the first round
-        stored. MUST."""
+        stored. MUST. ``FakeBus.emit`` fills an absent session from the
+        default store of the process, so the orchestrator receives the stored
+        snapshot here; the ``{}`` form of the next test reaches it unfilled."""
         self._first_round()
         recs = capture(_MC, _wire_utterance("zxqw blah blah", None), 4.0)
         self._assert_stored(_round_sessions(self, recs, "default"))
@@ -917,7 +919,8 @@ class TestUnknownSessionKeys(TestCase):
     def test_default_session_unknown_key_is_stored_and_carried(self):
         """SESSION-2 §5.1: a default-session write with an unknown top-level key
         is accepted, and the key is on the sessions that the orchestrator
-        derives from the store in the next round, which sends no session. MUST."""
+        derives from the store in the next round, which sends no session
+        (``FakeBus.emit`` fills it from the default store of the process). MUST."""
         recs = capture(_MC, _wire_utterance(
             "zxqw blah blah", {"session_id": "default",
                                "pipeline": [PADACIOSO_HIGH],
