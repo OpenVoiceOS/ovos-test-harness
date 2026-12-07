@@ -86,21 +86,20 @@ containers against ALL previously-registered intents, so the per-skill boot
 cost grows with fleet size (superlinear, not a fixed per-skill constant).
 Locally this consistently takes 20-40 minutes.
 
-On GitHub-hosted standard runners, the identical code and commit was run
-three times with a 2-shard split and a generous per-test timeout
-(2.5h, then 5.3h, then 5.3h again). All three runs hit their timeout at
-essentially the same wall-clock point (~5h17m-5h37m total, install steps
-included) — not a hang: job logs each time show real, correct progress
-through 43-53 rows (PASSED/XFAILed exactly matching this document's
-triage, see "Coverage-gap correction, CI-confirmed" below) before the
-timeout fired. That consistency across three independent runs rules out
-one-off runner contention; it means this workload genuinely needs roughly
-5+ hours of wall clock on this runner class, comfortably past GitHub's
-360-minute per-job ceiling for hosted runners.
+A row whose handler does not end (`count forever` on ovos-skill-count counts
+until its session is stopped) must not hold a shard. `_capture` runs
+`emit` on a thread and joins it for `CAPTURE_TIMEOUT`. A thread that is
+still alive then gets an `ovos.stop` message on the row's own session. The
+workflow gives each test `--timeout=2400`, which covers the fleet boot that
+runs inside the first test, and gives the run `--session-timeout=17400`.
+pytest-timeout checks the session timeout after each test, so the longest
+run is the session timeout plus one test timeout, below GitHub's 360-minute
+per-job ceiling for hosted runners with the install steps included. The
+wall-clock time of a complete shard on a hosted runner is not measured.
 
-Given that, gating every pull request on a full green run here would block
-unrelated changes on an infrastructure limit nobody merging a PR can fix.
-`skills_fleet.yml` therefore runs on `workflow_dispatch` (on demand) and a
+A full run is long, and gating every pull request on a green run here would
+block unrelated changes on an infrastructure limit nobody merging a PR can
+fix. `skills_fleet.yml` therefore runs on `workflow_dispatch` (on demand) and a
 weekly schedule instead of `pull_request` — the same pattern
 `channel_compat.yml` already uses for its own expensive full-suite run —
 and is sharded four ways (still never splitting the skill population) to
