@@ -176,7 +176,6 @@ test/conformance/test_intent4_plugins_conformance.py::TestIntent4Registration_pa
 test/conformance/test_intent4_plugins_conformance.py::TestIntent4Registration_palavreado::test_spec_registration_is_matchable
 test/conformance/test_msg1_conformance.py::TestSec21Type::test_empty_type_is_nonconformant_on_serialize
 test/conformance/test_msg1_conformance.py::TestSec21Type::test_whitespace_in_type_is_nonconformant
-test/conformance/test_msg1_conformance.py::TestSec2Envelope::test_unknown_top_level_key_ignored
 test/conformance/test_msg1_conformance.py::TestSec4Session::test_forward_does_not_mutate_source_session
 test/conformance/test_msg1_conformance.py::TestSec52Reply::test_reply_destination_only_sets_source
 test/conformance/test_msg1_conformance.py::TestSec52Reply::test_reply_source_only_addresses_back
@@ -263,7 +262,30 @@ test/conformance/test_stop1_conformance.py::TestSec43PerSkillStop::test_per_skil
 test/conformance/test_stop1_conformance.py::TestSec5GlobalStop::test_global_stop_broadcast_topic
 test/conformance/test_stop1_conformance.py::TestSec5GlobalStop::test_global_stop_dispatch_topic
 test/conformance/test_stop1_conformance.py::TestSec5GlobalStop::test_global_stop_terminates
+test/conformance/test_stop1_conformance.py::TestSec31Declines::test_utterance_with_no_stop_vocabulary_is_not_a_stop
+test/conformance/test_stop1_conformance.py::TestSec31Declines::test_ping_is_a_reply_of_the_utterance
+test/conformance/test_stop1_conformance.py::TestSec41Candidates::test_pong_from_a_skill_that_is_not_active_is_ignored
+test/conformance/test_stop1_conformance.py::TestSec41Candidates::test_own_entry_is_not_a_stop_target
+test/conformance/test_stop1_conformance.py::TestSec41Candidates::test_only_own_entry_gives_the_global_stop
+test/conformance/test_stop1_conformance.py::TestSec6Session::test_targeted_stop_removes_only_the_target
+test/conformance/test_stop1_conformance.py::TestSec6Session::test_explicit_global_vocabulary_gives_the_global_stop
+test/conformance/test_stop1_conformance.py::TestSec6Session::test_global_stop_empties_active_handlers
+test/conformance/test_stop1_conformance.py::TestSec6Session::test_blacklisted_skill_is_not_a_stop_target
+test/conformance/test_stop1_conformance.py::TestSec6Session::test_blacklisted_stop_intent_is_not_returned
+test/conformance/test_stop1_conformance.py::TestSec6Session::test_no_surviving_candidate_declines
 test/conformance/test_stop1_dual_emit_off_conformance.py::test_global_stop_broadcast_topic_native_only
 test/conformance/test_stop1_dual_emit_off_conformance.py::test_utterance_handled_fires_natively_with_bridge_disabled
+# ovos-gui before the GUI-1 service: one flat namespace stack for every
+# session, and no adapter contract, so no template hook is called.
+test/conformance/test_gui1_conformance.py::TestSec32ServiceTemplateGate::test_non_system_page_not_dispatched_as_template
+test/conformance/test_gui1_conformance.py::TestSec43Sec5PerSessionRouting::test_absent_session_routes_to_default
+test/conformance/test_gui1_conformance.py::TestSec43Sec5PerSessionRouting::test_empty_session_id_routes_to_default
+test/conformance/test_gui1_conformance.py::TestSec43Sec5PerSessionRouting::test_independent_stack_per_session
+# ovos-workshop before GUI-1 §4.1 at the pinned spec: the producer names its
+# namespace in data['__from'] and sets no context skill_id.
+test/conformance/test_gui1_conformance.py::TestSec41ProducerNamespace::test_context_skill_id_is_the_producer
+test/conformance/test_gui1_conformance.py::TestSec41ProducerNamespace::test_every_message_names_its_namespace_in_the_context
+test/conformance/test_gui1_conformance.py::TestSec42Messages::test_clear_namespace_names_its_namespace_in_the_context
+test/conformance/test_gui1_conformance.py::TestSec42Messages::test_value_set_carries_flat_content_map
 
 [xpass]

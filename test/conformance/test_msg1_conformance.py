@@ -32,8 +32,8 @@ requirements are skipped with a ``# not bus-observable`` note.
 Coverage map (clause -> status against ovos-bus-client):
 - §2    envelope carries exactly type/data/context ................ green
 - §2    absent data/context are equivalent to {} .................. green
-- §2    an unknown top-level key MUST be ignored, not rejected .... xfail (the envelope raises)
-- §2    the reference envelope ignores an unknown top-level key ... xfail (the envelope raises)
+- §2    an unknown top-level key MUST be ignored, not rejected .... green
+- §2    the reference envelope ignores an unknown top-level key ... green
 - §2.1  type is a non-empty, whitespace-free topic string ......... green
 - §2.1.1 colon-free component identifiers stay parseable .......... green
 - §2.2  data key order is not significant ......................... green
@@ -48,7 +48,6 @@ Coverage map (clause -> status against ovos-bus-client):
 import json
 from unittest import TestCase
 
-import pytest
 from ovos_bus_client.message import Message
 from ovos_bus_client.session import Session
 
@@ -83,15 +82,6 @@ class TestSec2Envelope(TestCase):
         self.assertEqual(m.data, {})
         self.assertEqual(m.context, {})
 
-    @pytest.mark.xfail(
-        reason="OVOS-MSG-1 §2 MUST: a consumer that receives a Message carrying "
-               "top-level keys it does not know MUST NOT reject the Message on "
-               "that ground alone, and MUST ignore those keys. "
-               "ovos-bus-client's Message.deserialize (the MSG-1 reference "
-               "envelope, ovos_spec_tools/message.py) raises MalformedMessage "
-               "on any unknown top-level key.",
-        strict=True,
-    )
     def test_unknown_top_level_key_ignored(self):
         """§2: "A consumer that receives a Message carrying top-level keys it
         does not know MUST NOT reject the Message on that ground alone, and
@@ -99,22 +89,16 @@ class TestSec2Envelope(TestCase):
         top-level key MUST succeed and yield the envelope without it. MUST."""
         payload = json.dumps({"type": "a.b", "data": {"x": 1}, "extra": 1})
         m = Message.deserialize(payload)
-        self.assertEqual(m.type, "a.b")
+        self.assertEqual(m.msg_type, "a.b")
         self.assertEqual(m.data, {"x": 1})
         self.assertNotIn("extra", json.loads(m.serialize()))
 
-    @pytest.mark.xfail(
-        reason="OVOS-MSG-1 §2 MUST: a consumer MUST NOT reject a Message over "
-               "an unknown top-level key and MUST ignore it. The reference "
-               "envelope ovos_spec_tools.message.Message.deserialize raises "
-               "MalformedMessage instead of ignoring the key.",
-        strict=True,
-    )
     def test_reference_ignores_unknown_top_level_key(self):
         """§2 cross-check: the reference envelope MUST ignore an unknown
         top-level key rather than reject the Message. MUST."""
         m = RefMessage.deserialize(json.dumps({"type": "a.b", "extra": 1}))
-        self.assertEqual(m.type, "a.b")
+        self.assertEqual(m.msg_type, "a.b")
+        self.assertNotIn("extra", json.loads(m.serialize()))
 
 
 class TestSec21Type(TestCase):
