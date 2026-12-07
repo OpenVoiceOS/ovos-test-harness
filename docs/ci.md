@@ -166,6 +166,27 @@ Channel cells stay off `pull_request` and the nightly run deliberately: they
 fetch live distro constraints, so an unrelated PR (or an unrelated nightly
 tick) should not go red because the fleet's own pins moved.
 
+### The `two-vintages` job
+
+The matrix cells attach one skill container to the bus at a time. The
+`two-vintages` job of the same workflow attaches two, of different vintages,
+to one real `ovos-messagebus`, and runs
+`test/backcompat/test_two_skill_vintages.py` (5 tests). The test emits a
+dispatch as a core does and asserts that exactly one container answers, the
+one addressed, and that no second answer arrives within a 3-second window.
+
+The job runs on every trigger of the workflow. On `pull_request` the path
+filter still applies. It builds two skill venvs with `build_venvs.sh`:
+
+- `venv_skill_twin_old`: `ovos-workshop==7.0.9a1` with
+  `ovos-bus-client==1.5.0`, both pinned.
+- `venv_skill_new`: `ovos-workshop` at the `dev` branch.
+
+A third venv holds the driver: `ovos-messagebus`, `ovos-bus-client`, `pytest`
+and `pytest-timeout`. Both skill venvs are boundary venvs, so the job reads no
+live distro constraints and a pin bump in the distro cannot turn a pull
+request red. The job logs the `ovos-workshop` version of each skill venv.
+
 This tiering covers the *cell* dimension only. It does not yet also select
 scenarios by which file a PR touched — [`matrix-design.md`](matrix-design.md)
 §3.2 describes a fuller 16-boundary-cell / matcher-skew / transport-variant
