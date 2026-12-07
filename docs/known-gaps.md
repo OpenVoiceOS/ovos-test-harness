@@ -105,6 +105,10 @@ consumer.
 > nebulento / markov / linha-fina / padatious / m2v (INTENT-4 adoption
 > merged to `@dev`), and the legacy back-compat test for all eight plugins.
 
+### Sections with no test
+
+No suite cites §8.6 (`ovos.skill.loaded`) and §10.3 (`ovos.skills.list`), and no test asserts them. Both sections entered the spec after the suite was written.
+
 ## OVOS-INTENT-3
 
 The identity triple (§3), the keyword constraint payload (§4.2), the template
@@ -153,6 +157,10 @@ engine-capability gap.
 - **Test:** `TestE2ETemplateGeneralizes.test_unseen_phrasing_still_matches`
 
 - **`reason`:** `"INTENT-3 §5.1: 'a capable engine generalizes beyond [the templates] and recognizes unseen phrasings'. Generalization is an engine capability the spec frames as expected/SHOULD, not a MUST (§1.1 leaves matching unconstrained); the padacioso driver this harness uses is a literal matcher and does not generalize to 'could you play something relaxing'. A neural engine (padatious) would pass this."`
+
+### Sections with no test
+
+No suite cites §5.6 (required keywords, the `.required` resource), and no test asserts it. The section entered the spec after the suite was written.
 
 ## OVOS-CONTEXT-1
 
@@ -354,6 +362,10 @@ service follows the per-session routing model on the alpha channel only.
   `.test_absent_session_routes_to_default`,
   `.test_empty_session_id_routes_to_default`
 
+### Sections with no test
+
+No suite cites §5.4 (notifications) and §6.9.1 (ambient data), and no test asserts them. Both sections entered the spec after the suite was written.
+
 ## OVOS-BRIDGE-1
 
 The bus-observable composition primitives the bridge relies on (MSG-1
@@ -415,6 +427,10 @@ rather than gaps.
 - **Test:** `TestSec44ListenFlag.test_mic_listen_after_listen_true`
 
 - **`reason`:** `"OVOS-AUDIO-1 §4.4 MUST: when a received ovos.utterance.speak carries listen: true, the audio output service MUST emit ovos.mic.listen after playback and after ovos.audio.output.ended. ovos_audio/service.py reads only the legacy expect_response key on that path, so the spec field never re-opens the microphone."`
+
+### Sections with no test
+
+No suite cites §5.4 (mouth shapes), and no test asserts it. The section entered the spec after the suite was written.
 
 ## OVOS-OCP-1
 
@@ -546,6 +562,10 @@ the SESSION-fields note above). Three behavior gaps remain.
 
 - **`reason`:** `"OVOS-TRANSFORM-1 §3.0 MUST: the orchestrator threads a bidirectional lang parameter through the audio/utterance/dialog/TTS chains (input AND output of each transform call). The installed transformer templates take no lang parameter."`
 
+### Sections with no test
+
+No suite cites §3.7 (typed-slots transformers), and no test asserts it. The section entered the spec after the suite was written.
+
 ## OVOS-SCHEDULER-1
 
 The spec has no conformance suite. Every section of `scheduler-1.md` is listed
@@ -553,6 +573,46 @@ in `test/meta/uncited-sections.txt`, including the owner-scoping rule of §6.2,
 the `misfire` handling of §4.3, the persist-before-answer ordering of §5.1 and
 the legacy `mycroft.scheduler.*` adapter of §8. Nothing here is asserted, and
 nothing about the shipped scheduler should be read as conformant until it is.
+
+## OVOS-INTENT-1
+
+### Sections with no test
+
+No suite cites §5.6 (typed slots), and no test asserts it. The section entered
+the spec after the suite was written.
+
+## OVOS-INTENT-2
+
+### Sections with no test
+
+No suite cites §2.3 (resource parity across locales) and §4.5 (the `.required`
+resource), and no test asserts them. Both sections entered the spec after the
+suite was written.
+
+## OVOS-PIPELINE-1
+
+### Sections with no test
+
+No suite cites §4.5 (the candidate poll) and §9.7 (the `ovos.policy.denied`
+diagnostic), and no test asserts them. Both sections entered the spec after the
+suite was written.
+
+## OVOS-INSTALL-1
+
+The spec has no conformance suite. No section of `install-1.md` is asserted:
+§1 (scope), §2, §2.1, §2.2 and §2.3 (topics, addressing and service names),
+§3 (request), §4, §4.1 and §4.2 (reply topics and errors), §5 (enablement),
+§6 (fan-out), §7, §7.1, §7.2, §7.3 and §7.4 (conformance of a service and of a
+client), and §8 (pre-spec forms). Nothing about the shipped installing services
+should be read as conformant until it is.
+
+## OVOS-TOOLS-1
+
+The spec has no conformance suite. No section of `tools-1.md` is asserted:
+§1 (scope), §2 (governing rule), §3 (tool definition), §4, §4.1 and §4.2 (the
+toolbox topics), §5 (tool service topics), §6 (predecessor topic) and §7
+(conformance). Nothing about the shipped toolbox should be read as conformant
+until it is.
 
 ## Back-compat matrix: known-red cells
 

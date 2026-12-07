@@ -18,8 +18,9 @@ Status legend:
 
 ## Top-level matrix
 
-The pinned corpus (`test/meta/architecture.sha`) carries 21 specs. Twenty of
-them have a conformance suite; OVOS-SCHEDULER-1 has none. Every spec has its own
+The pinned corpus (`test/meta/architecture.sha`) carries 23 specs. Twenty of
+them have a conformance suite; OVOS-SCHEDULER-1, OVOS-INSTALL-1 and
+OVOS-TOOLS-1 have none. Every spec has its own
 `## OVOS-...` detail section below, and `test/meta/` reads both the count and
 the section list off the pinned spec corpus, so a spec cannot be added upstream
 without forcing a row here. SESSION-1 and SESSION-2 share one suite. INTENT-4
@@ -543,6 +544,23 @@ conformance suite, no cell and no clause-level status; every section is listed
 in `test/meta/uncited-sections.txt` and the spec is named in
 [known-gaps.md](known-gaps.md) so the absence is recorded rather than implied.
 Read the shipped scheduler as untested against SCHEDULER-1, not as conformant.
+
+## OVOS-INSTALL-1 — no suite
+
+*Plugin Installation Bus Contract.* The harness asserts nothing about this spec.
+It has no conformance suite, no cell and no clause-level status.
+[known-gaps.md](known-gaps.md) names each section, so the absence is recorded
+rather than implied. Read the shipped installing services (ovos-core
+`skill_installer.py`, ovos-utils `ServiceInstaller`) as untested against
+INSTALL-1, not as conformant.
+
+## OVOS-TOOLS-1 — no suite
+
+*Agent Tools Bus Contract.* The harness asserts nothing about this spec. It has
+no conformance suite, no cell and no clause-level status.
+[known-gaps.md](known-gaps.md) names each section, so the absence is recorded
+rather than implied. Read the shipped toolbox and tool services as untested
+against TOOLS-1, not as conformant.
 
 ---
 
