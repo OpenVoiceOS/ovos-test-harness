@@ -48,6 +48,9 @@ from ._conformance import (ENTRY_TOPIC, STOP_HIGH, assert_absent, capture,
                            reset_namespace, types, use_spec_namespace,
                            utterance)
 
+# the stop plugin's own pipeline_id: the stage id with no tier suffix
+STOP_PIPELINE_ID = STOP_HIGH.removesuffix("-high")
+
 _MC = None
 
 
@@ -112,14 +115,16 @@ class TestSec5GlobalStop(TestCase):
         self.assertEqual(types(recs).count("ovos.utterance.handled"), 1)
 
     def test_global_stop_broadcast_topic(self):
-        """The global-stop handler MUST emit ``ovos.stop`` (§5.3)."""
+        """The global-stop handler MUST emit ``ovos.stop`` (§5.3), exactly one
+        time for one global stop (§3.1)."""
         recs = capture(_MC, utterance("stop", "stop-global-bcast", [STOP_HIGH]), 4.0)
-        self.assertIn("ovos.stop", types(recs))
+        self.assertEqual(types(recs).count("ovos.stop"), 1)
 
     def test_global_stop_dispatch_topic(self):
-        """Global stop is dispatched on ``<stop_plugin_id>:global_stop`` (§3.1, §5.2)."""
+        """Global stop is dispatched on ``<stop_plugin_id>:global_stop``: the
+        ``Match.skill_id`` is the plugin's own ``pipeline_id`` (§3.1, §5.2)."""
         recs = capture(_MC, utterance("stop", "stop-global-disp", [STOP_HIGH]), 4.0)
-        self.assertTrue(any(t.endswith(":global_stop") for t in types(recs)))
+        self.assertIn(f"{STOP_PIPELINE_ID}:global_stop", types(recs))
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -155,8 +160,10 @@ class TestSec42PingPong(TestCase):
 
         _MC.bus.on("ovos.stop.ping", _responder)
         try:
+            # the declining skill is the most recent entry: a plugin that
+            # ignores the pongs and takes the most recent handler selects it
             recs = capture(_MC, _stop_with_two_active(
-                "stop-pong", negative_id, positive_id), 4.0)
+                "stop-pong", positive_id, negative_id), 4.0)
         finally:
             _MC.bus.remove("ovos.stop.ping", _responder)
         seq = types(recs)
@@ -164,6 +171,9 @@ class TestSec42PingPong(TestCase):
         # (§4.3 / the §3 topic table): ``<skill_id>:stop``.
         self.assertIn(f"{positive_id}:stop", seq)
         self.assertNotIn(f"{negative_id}:stop", seq)
+        # §3.1: the exchange is inside ``match``, so the ping comes first
+        self.assertLess(seq.index("ovos.stop.ping"),
+                        seq.index(f"{positive_id}:stop"))
 
 
 # ─────────────────────────────────────────────────────────────────────────────
