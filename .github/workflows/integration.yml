@@ -104,3 +104,15 @@ jobs:
           pytest test/ -v --tb=short -rxX
           --ignore=test/skills_fleet
           --timeout=180 --timeout-method=thread
+
+      - name: Run the fleet corpus tests that need no fleet install
+        if: always()
+        # test/skills_fleet is ignored above. These three files read the
+        # corpus, the quarantine and the harness helpers only, so the stack
+        # installed here is enough. test_fleet_routing.py boots the fleet and
+        # runs in skills_fleet.yml.
+        run: >-
+          pytest -v --tb=short
+          test/skills_fleet/test_findings_counts.py
+          test/skills_fleet/test_retired_intents_not_in_corpus.py
+          test/skills_fleet/test_fleet_harness_isolation.py
