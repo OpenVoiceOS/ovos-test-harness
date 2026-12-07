@@ -209,11 +209,14 @@ test/conformance/test_pipeline1_conformance.py::TestSec7Dispatch::test_pipeline_
 test/conformance/test_pipeline1_conformance.py::TestSec7Dispatch::test_skill_id_stamped
 test/conformance/test_pipeline1_conformance.py::TestSec7Dispatch::test_utterance_forwarded_verbatim
 test/conformance/test_pipeline1_conformance.py::TestSec81HandlerError::test_error_still_terminates_once
+test/conformance/test_pipeline1_conformance.py::TestSec81HandlerError::test_error_topic_emitted
+test/conformance/test_pipeline1_conformance.py::TestSec8HandlerTrio::test_handler_trio_topics
 test/conformance/test_pipeline1_conformance.py::TestSec91Entry::test_entry_topic_consumed
 test/conformance/test_pipeline1_conformance.py::TestSec92Matched::test_matched_notification_emitted
 test/conformance/test_pipeline1_conformance.py::TestSec93Unmatched::test_unmatched_topic_emitted
 test/conformance/test_pipeline1_conformance.py::TestSec95EndMarker::test_exactly_one_handled_on_no_match
 test/conformance/test_pipeline1_conformance.py::TestSec95EndMarker::test_exactly_one_handled_on_stop
+test/conformance/test_pipeline1_conformance.py::TestSec96Speak::test_speak_topic
 test/conformance/test_session_conformance.py::TestActiveHandlerRecency::test_activation_updates_session_active_skills
 test/conformance/test_session_conformance.py::TestActiveHandlerRecency::test_active_handlers_spec_field
 test/conformance/test_session_conformance.py::TestActiveHandlerRecency::test_reactivation_is_head_first_dedup
@@ -262,8 +265,31 @@ test/conformance/test_stop1_conformance.py::TestSec43PerSkillStop::test_per_skil
 test/conformance/test_stop1_conformance.py::TestSec5GlobalStop::test_global_stop_broadcast_topic
 test/conformance/test_stop1_conformance.py::TestSec5GlobalStop::test_global_stop_dispatch_topic
 test/conformance/test_stop1_conformance.py::TestSec5GlobalStop::test_global_stop_terminates
+test/conformance/test_stop1_conformance.py::TestSec31Declines::test_utterance_with_no_stop_vocabulary_is_not_a_stop
+test/conformance/test_stop1_conformance.py::TestSec31Declines::test_ping_is_a_reply_of_the_utterance
+test/conformance/test_stop1_conformance.py::TestSec41Candidates::test_pong_from_a_skill_that_is_not_active_is_ignored
+test/conformance/test_stop1_conformance.py::TestSec41Candidates::test_own_entry_is_not_a_stop_target
+test/conformance/test_stop1_conformance.py::TestSec41Candidates::test_only_own_entry_gives_the_global_stop
+test/conformance/test_stop1_conformance.py::TestSec6Session::test_targeted_stop_removes_only_the_target
+test/conformance/test_stop1_conformance.py::TestSec6Session::test_explicit_global_vocabulary_gives_the_global_stop
+test/conformance/test_stop1_conformance.py::TestSec6Session::test_global_stop_empties_active_handlers
+test/conformance/test_stop1_conformance.py::TestSec6Session::test_blacklisted_skill_is_not_a_stop_target
+test/conformance/test_stop1_conformance.py::TestSec6Session::test_blacklisted_stop_intent_is_not_returned
+test/conformance/test_stop1_conformance.py::TestSec6Session::test_no_surviving_candidate_declines
 test/conformance/test_stop1_dual_emit_off_conformance.py::test_global_stop_broadcast_topic_native_only
 test/conformance/test_stop1_dual_emit_off_conformance.py::test_utterance_handled_fires_natively_with_bridge_disabled
+# ovos-gui before the GUI-1 service: one flat namespace stack for every
+# session, and no adapter contract, so no template hook is called.
+test/conformance/test_gui1_conformance.py::TestSec32ServiceTemplateGate::test_non_system_page_not_dispatched_as_template
+test/conformance/test_gui1_conformance.py::TestSec43Sec5PerSessionRouting::test_absent_session_routes_to_default
+test/conformance/test_gui1_conformance.py::TestSec43Sec5PerSessionRouting::test_empty_session_id_routes_to_default
+test/conformance/test_gui1_conformance.py::TestSec43Sec5PerSessionRouting::test_independent_stack_per_session
+# ovos-workshop before GUI-1 §4.1 at the pinned spec: the producer names its
+# namespace in data['__from'] and sets no context skill_id.
+test/conformance/test_gui1_conformance.py::TestSec41ProducerNamespace::test_context_skill_id_is_the_producer
+test/conformance/test_gui1_conformance.py::TestSec41ProducerNamespace::test_every_message_names_its_namespace_in_the_context
+test/conformance/test_gui1_conformance.py::TestSec42Messages::test_clear_namespace_names_its_namespace_in_the_context
+test/conformance/test_gui1_conformance.py::TestSec42Messages::test_value_set_carries_flat_content_map
 
 # stable's ovos-bus-client 1.3.7 predates the OVOS-SESSION-1 §2 record (a
 # wrong-typed session_id is read silently, so the per-consumer-act counts

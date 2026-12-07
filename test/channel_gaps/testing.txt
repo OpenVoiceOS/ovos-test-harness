@@ -174,8 +174,21 @@ test/conformance/test_session_conformance.py::TestUpdatedSessionEcho::test_mutat
 test/conformance/test_transform1_conformance.py::TestSec13SelfIdentification::test_utterance_transformer_ids_stamped
 test/conformance/test_transform1_conformance.py::TestSec34Intent::test_skill_id_invariant_enforced
 test/conformance/test_transform1_conformance.py::TestSec4Ordering::test_ascending_priority_order
+test/conformance/test_transform1_conformance.py::TestSec5PerSessionOverrides::test_session_carries_override_fields
 test/conformance/test_transform1_conformance.py::TestSec7ErrorHandling::test_shape_violation_treated_like_a_raise
 test/conformance/test_transform1_conformance.py::TestSec8Cancellation::test_cancel_by_stamped_by_orchestrator
+# ovos-gui before the GUI-1 service: one flat namespace stack for every
+# session, and no adapter contract, so no template hook is called.
+test/conformance/test_gui1_conformance.py::TestSec32ServiceTemplateGate::test_non_system_page_not_dispatched_as_template
+test/conformance/test_gui1_conformance.py::TestSec43Sec5PerSessionRouting::test_absent_session_routes_to_default
+test/conformance/test_gui1_conformance.py::TestSec43Sec5PerSessionRouting::test_empty_session_id_routes_to_default
+test/conformance/test_gui1_conformance.py::TestSec43Sec5PerSessionRouting::test_independent_stack_per_session
+# ovos-workshop before GUI-1 §4.1 at the pinned spec: the producer names its
+# namespace in data['__from'] and sets no context skill_id.
+test/conformance/test_gui1_conformance.py::TestSec41ProducerNamespace::test_context_skill_id_is_the_producer
+test/conformance/test_gui1_conformance.py::TestSec41ProducerNamespace::test_every_message_names_its_namespace_in_the_context
+test/conformance/test_gui1_conformance.py::TestSec42Messages::test_clear_namespace_names_its_namespace_in_the_context
+test/conformance/test_gui1_conformance.py::TestSec42Messages::test_value_set_carries_flat_content_map
 
 # testing's ovos-bus-client 1.5.0 predates the OVOS-SESSION-1 §2 record (the
 # counts read 0) and still folds lang into the inbound carrier on arrival,

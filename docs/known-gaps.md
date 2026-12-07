@@ -105,6 +105,10 @@ consumer.
 > nebulento / markov / linha-fina / padatious / m2v (INTENT-4 adoption
 > merged to `@dev`), and the legacy back-compat test for all eight plugins.
 
+### Sections with no test
+
+No suite cites §8.6 (`ovos.skill.loaded`) and §10.3 (`ovos.skills.list`), and no test asserts them. Both sections entered the spec after the suite was written.
+
 ## OVOS-INTENT-3
 
 The identity triple (§3), the keyword constraint payload (§4.2), the template
@@ -154,6 +158,10 @@ engine-capability gap.
 
 - **`reason`:** `"INTENT-3 §5.1: 'a capable engine generalizes beyond [the templates] and recognizes unseen phrasings'. Generalization is an engine capability the spec frames as expected/SHOULD, not a MUST (§1.1 leaves matching unconstrained); the padacioso driver this harness uses is a literal matcher and does not generalize to 'could you play something relaxing'. A neural engine (padatious) would pass this."`
 
+### Sections with no test
+
+No suite cites §5.6 (required keywords, the `.required` resource), and no test asserts it. The section entered the spec after the suite was written.
+
 ## OVOS-CONTEXT-1
 
 The carrier clauses (§2 entry/`session.intent_context` field, §3 key
@@ -192,17 +200,6 @@ CONTEXT-1 store PR:
 
 - **`reason`:** `"ovos-core consumes 'ovos.skills.fallback.register'; FALLBACK-1 §4 defines 'ovos.fallback.register'"`
 
-### §4: `session.fallback_handlers` field
-
-- **Spec mandates:** `session.fallback_handlers` orders the pool when
-  present.
-
-- **Current bus-client:** does not yet carry the field. The clause is
-  skip-guarded (probed at runtime) and runs once `ovos-bus-client`
-  populates it.
-
-- **Test:** `TestSec4Registration.test_fallback_handlers_session_field`
-
 ### §6.1: broadcast vs per-skill query
 
 - **Spec view:** the query cycle is expressed per-skill
@@ -215,31 +212,12 @@ CONTEXT-1 store PR:
   the suite's coverage map as the pending FALLBACK-1 §6.1 form, to be
   asserted when core moves to it.
 
-## OVOS-SESSION-1 / OVOS-SESSION-2 (spec session fields)
-
-The session suite asserts the legacy carriers green and the spec field
-names under a runtime probe, skipping cleanly until `ovos-bus-client`
-populates them (`feat/session-spec-fields`). `converse_handlers` is no
-longer pending — ovos-core 3.2.8a1 (#933) writes it at dispatch per
-CONVERSE-1 §3.1 — so it is not listed below. The remaining pending spec
-fields:
-
-| Spec field | Owning clause | Current legacy carrier | Test |
-|------------|---------------|------------------------|------|
-| `active_handlers` | PIPELINE-1 §7.1 | `session.active_skills` | `TestActiveHandlerRecency.test_active_handlers_spec_field` |
-| `response_mode` | CONVERSE-1 §2.2 | `session.utterance_states` (RESPONSE) | `TestResponseMode.test_response_mode_spec_field` |
-| `fallback_handlers` | FALLBACK-1 §4 | (none) | `TestFallbackHandlersField.test_fallback_handlers_spec_field` |
-
-These skip rather than xfail because the field's mere presence, not a
-behavior change, is what is missing. Once the bus-client branch is pinned
-in, they run and go green.
-
 ## OVOS-GUI-1
 
 The GUI-1 suite asserts the spec wire shape against the installed
 `GUIInterface` producer and the `ovos_gui.namespace.NamespaceManager`
-service. The current implementation predates the closed-vocabulary and
-per-session-routing model of GUI-1.
+service. The producer predates the closed-vocabulary model of GUI-1. The
+service follows the per-session routing model on the alpha channel only.
 
 ### §3.1 / §8.1: closed template vocabulary
 
@@ -302,29 +280,68 @@ per-session-routing model of GUI-1.
   weaker "http or data:" it carried before: a local asset has no http
   reading, so that form passed any path beginning with those four letters.
 
-### §3.2 / §4.2 / §8.3: service dispatches only `SYSTEM_*` templates
+### §4.1: producing namespace read from the context only
+
+- **Spec mandates:** the GUI service reads the producing namespace from the
+  `skill_id` of the Message context, never from `data`, and ignores a GUI
+  Message whose context names no `skill_id`.
+
+- **Current impl:** `ovos_gui.gui1.producing_namespace` falls back to
+  `data['__from']` when the context names no `skill_id`. The architecture
+  appendix `divergences.md`, "Producing namespace (GUI-1)", permits that
+  fallback for one stable release cycle. The gap closes when ovos-gui
+  removes the fallback after that cycle.
+
+- **Test:** `TestSec41ServiceProducingNamespace.test_namespace_is_never_read_from_data`
+
+### §3.2 / §4.2 / §8.3: service dispatches only `SYSTEM_*` templates (closed on alpha, open on stable and testing)
 
 - **Spec mandates:** the GUI service recognises a template by the
-  `SYSTEM_` prefix and MUST NOT dispatch a `gui.page.show` whose first page
-  is not `SYSTEM_*`.
+  `SYSTEM_` prefix and MUST NOT dispatch to adapters as a template a
+  `gui.page.show` whose first page is not `SYSTEM_*`. It MAY reject that
+  page or route it to a deployment-specific legacy path.
 
-- **Current impl:** `NamespaceManager.handle_show_page` validates only that
-  `page_names` is a list with `__from`, and loads any page name as a
-  namespace.
+- **What closed it:** ovos-gui 1.6.0a1 hands a `SYSTEM_*` page to the
+  adapter hook `dispatch_template` and a non-`SYSTEM_` page to
+  `on_legacy_page`.
 
-- **Test:** `TestSec32ServiceTemplateGate.test_non_system_page_not_loaded_as_template`
+- **Still open on the stable and testing channels.** Their ovos-gui has no
+  adapter contract: `NamespaceManager.handle_show_page` loads any page name
+  and sends it to the QML client. The cell fails there on its assertion and
+  is listed in `test/channel_gaps/`.
 
-### §4.3 / §5.1 / §8.3: independent namespace stack per `session_id`
+- **Test:** `TestSec32ServiceTemplateGate.test_non_system_page_not_dispatched_as_template`
+
+### §4.3 / §5.1 / §8.3: independent namespace stack per `session_id` (closed on alpha, open on stable and testing)
 
 - **Spec mandates:** the GUI service maintains an independent namespace
   stack per `session_id` and routes a GUI Message solely by its
-  `session_id`.
+  `session_id`. An absent or empty `session_id` is `"default"`.
 
-- **Current impl:** `NamespaceManager` keeps a single flat
+- **What closed it:** ovos-gui 1.6.0a1 keeps one `GUISession` per
+  `session_id` in `NamespaceManager.sessions`. Each one holds its own
+  `loaded_namespaces` and `active_namespaces`.
+
+- **Still open on the stable and testing channels.** Their
+  `NamespaceManager` keeps a single flat
   `loaded_namespaces`/`active_namespaces` and never reads
-  `context.session`. Two sessions collide on one global stack.
+  `context.session`, so two sessions share one stack. The cells fail there
+  on their assertions and are listed in `test/channel_gaps/`.
 
-- **Test:** `TestSec43Sec5PerSessionRouting.test_independent_stack_per_session`
+- **Tests:** `TestSec43Sec5PerSessionRouting.test_independent_stack_per_session`,
+  `.test_absent_session_routes_to_default`,
+  `.test_empty_session_id_routes_to_default`
+
+### Sections with no test
+
+No suite cites §5.4 (notifications) and §6.9.1 (ambient data), and no test asserts them. Both sections entered the spec after the suite was written.
+
+### §4.1: the diagnostic for a Message with no `skill_id` has no test
+
+§4.1 takes the producing namespace from the context `skill_id`. The suite
+asserts that a producer sets it and that the service ignores a Message with
+none. No test asserts the second half of that rule: the service MUST emit an
+observable diagnostic that names the `type` of the ignored Message.
 
 ## OVOS-BRIDGE-1
 
@@ -387,6 +404,10 @@ rather than gaps.
 - **Test:** `TestSec44ListenFlag.test_mic_listen_after_listen_true`
 
 - **`reason`:** `"OVOS-AUDIO-1 §4.4 MUST: when a received ovos.utterance.speak carries listen: true, the audio output service MUST emit ovos.mic.listen after playback and after ovos.audio.output.ended. ovos_audio/service.py reads only the legacy expect_response key on that path, so the spec field never re-opens the microphone."`
+
+### Sections with no test
+
+No suite cites §5.4 (mouth shapes), and no test asserts it. The section entered the spec after the suite was written.
 
 ## OVOS-OCP-1
 
@@ -467,8 +488,8 @@ The chain semantics (§1 run-to-completion, §4 ascending-priority order), the
 per-type IO contracts (§3.2 utterance, §3.3 metadata, §3.4 intent-capture
 enrichment), error handling (§7), the `<type>_transformer_ids` stamp (§1.3),
 and cancellation (§8.1) are green against the ovos-core transformer services.
-The §5.1 preference fields are skip-guarded on bus-client field presence (see
-the SESSION-fields note above). Three behavior gaps remain.
+The §5.1 preference fields make the round trip on the wire. Three behavior
+gaps remain.
 
 ### §3.4 / §9: the identity backstop misses an in-place mutation
 
@@ -502,7 +523,7 @@ the SESSION-fields note above). Three behavior gaps remain.
 
 - **Test:** `TestSec5PerSessionOverrides.test_session_denylist_suppresses_a_transformer`
 
-- **`reason`:** `"OVOS-TRANSFORM-1 §5.2/§5.3 MUST: the policy channel blacklisted_<type>_transformers denies a transformer for the session that carries it. ovos-bus-client registers no blacklisted_<type>_transformers session field, and the runner services resolve their chain once from deployer config into the process-wide TransformersService.plugins list and never read the session off the context, so a per-session denylist carried on the wire has no effect."`
+- **`reason`:** `"OVOS-TRANSFORM-1 §5.2/§5.3 MUST: the policy channel blacklisted_<type>_transformers denies a transformer for the session that carries it. The session carries the field, but the runner services resolve their chain once from deployer config into the process-wide TransformersService.plugins list and never read the session off the context, so a per-session denylist carried on the wire has no effect."`
 
 ### §3.0: bidirectional `lang` threaded through every chain
 
@@ -518,6 +539,10 @@ the SESSION-fields note above). Three behavior gaps remain.
 
 - **`reason`:** `"OVOS-TRANSFORM-1 §3.0 MUST: the orchestrator threads a bidirectional lang parameter through the audio/utterance/dialog/TTS chains (input AND output of each transform call). The installed transformer templates take no lang parameter."`
 
+### Sections with no test
+
+No suite cites §3.7 (typed-slots transformers), and no test asserts it. The section entered the spec after the suite was written.
+
 ## OVOS-SCHEDULER-1
 
 The spec has no conformance suite. Every section of `scheduler-1.md` is listed
@@ -525,6 +550,46 @@ in `test/meta/uncited-sections.txt`, including the owner-scoping rule of §6.2,
 the `misfire` handling of §4.3, the persist-before-answer ordering of §5.1 and
 the legacy `mycroft.scheduler.*` adapter of §8. Nothing here is asserted, and
 nothing about the shipped scheduler should be read as conformant until it is.
+
+## OVOS-INTENT-1
+
+### Sections with no test
+
+No suite cites §5.6 (typed slots), and no test asserts it. The section entered
+the spec after the suite was written.
+
+## OVOS-INTENT-2
+
+### Sections with no test
+
+No suite cites §2.3 (resource parity across locales) and §4.5 (the `.required`
+resource), and no test asserts them. Both sections entered the spec after the
+suite was written.
+
+## OVOS-PIPELINE-1
+
+### Sections with no test
+
+No suite cites §4.5 (the candidate poll) and §9.7 (the `ovos.policy.denied`
+diagnostic), and no test asserts them. Both sections entered the spec after the
+suite was written.
+
+## OVOS-INSTALL-1
+
+The spec has no conformance suite. No section of `install-1.md` is asserted:
+§1 (scope), §2, §2.1, §2.2 and §2.3 (topics, addressing and service names),
+§3 (request), §4, §4.1 and §4.2 (reply topics and errors), §5 (enablement),
+§6 (fan-out), §7, §7.1, §7.2, §7.3 and §7.4 (conformance of a service and of a
+client), and §8 (pre-spec forms). Nothing about the shipped installing services
+should be read as conformant until it is.
+
+## OVOS-TOOLS-1
+
+The spec has no conformance suite. No section of `tools-1.md` is asserted:
+§1 (scope), §2 (governing rule), §3 (tool definition), §4, §4.1 and §4.2 (the
+toolbox topics), §5 (tool service topics), §6 (predecessor topic) and §7
+(conformance). Nothing about the shipped toolbox should be read as conformant
+until it is.
 
 ## Back-compat matrix: known-red cells
 
@@ -743,8 +808,7 @@ required-slot rules are noted engine-specific in that suite).
 1. Pin the implementation branch(es) that close the gap in
    `requirements.txt` ([testing-combos.md](testing-combos.md)).
 
-2. Open a PR. CI runs the suite. The closed clauses report xpassed (or,
-   for skip-guarded field clauses, passed).
+2. Open a PR. CI runs the suite. The closed clauses report xpassed.
 
 3. After the impl branch merges and the ref is flipped to `@dev`, remove
    the `xfail` marker so the clause becomes a plain green conformance

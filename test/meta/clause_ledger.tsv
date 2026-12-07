@@ -1,0 +1,1034 @@
+spec	section	hash	id	status	tests	note
+OVOS-AUDIO-1	3.4	67590d8a	OVOS-AUDIO-1§3.4#1	todo
+OVOS-AUDIO-1	3.4	c4d1bd98	OVOS-AUDIO-1§3.4#2	todo
+OVOS-AUDIO-1	3.4	47a5597e	OVOS-AUDIO-1§3.4#3	todo
+OVOS-AUDIO-1	4.0	d3b5e4b6	OVOS-AUDIO-1§4.0#1	todo
+OVOS-AUDIO-1	4.1	23ed21cb	OVOS-AUDIO-1§4.1#1	todo
+OVOS-AUDIO-1	4.1	270c9113	OVOS-AUDIO-1§4.1#2	todo
+OVOS-AUDIO-1	4.1	3e4ac9a6	OVOS-AUDIO-1§4.1#3	todo
+OVOS-AUDIO-1	4.1	a8589659	OVOS-AUDIO-1§4.1#4	todo
+OVOS-AUDIO-1	4.2	3e4ac9a6	OVOS-AUDIO-1§4.2#1	todo
+OVOS-AUDIO-1	4.2	a8589659	OVOS-AUDIO-1§4.2#2	todo
+OVOS-AUDIO-1	4.3	a8589659	OVOS-AUDIO-1§4.3#1	todo
+OVOS-AUDIO-1	4.4	cbf57823	OVOS-AUDIO-1§4.4#1	todo
+OVOS-AUDIO-1	5.1	16b8e316	OVOS-AUDIO-1§5.1#1	todo
+OVOS-AUDIO-1	5.2	c54672ea	OVOS-AUDIO-1§5.2#1	todo
+OVOS-AUDIO-1	5.3	584b5f35	OVOS-AUDIO-1§5.3#1	todo
+OVOS-AUDIO-1	8	cef5bc83	OVOS-AUDIO-1§8#1	todo
+OVOS-AUDIO-1	8	95fc65dc	OVOS-AUDIO-1§8#2	todo
+OVOS-AUDIO-1	8	81d5eb2a	OVOS-AUDIO-1§8#3	todo
+OVOS-AUDIO-1	8	52d18971	OVOS-AUDIO-1§8#4	todo
+OVOS-AUDIO-1	8	dfd06859	OVOS-AUDIO-1§8#5	todo
+OVOS-AUDIO-1	8	fa4c7a63	OVOS-AUDIO-1§8#6	todo
+OVOS-AUDIO-1	8	1f0d63b1	OVOS-AUDIO-1§8#7	todo
+OVOS-AUDIO-1	8	eeca1cd3	OVOS-AUDIO-1§8#8	todo
+OVOS-AUDIO-1	8	916e34f0	OVOS-AUDIO-1§8#9	todo
+OVOS-AUDIO-1	8	b1f1eafb	OVOS-AUDIO-1§8#10	todo
+OVOS-AUDIO-IN-1	3	2a0854f9	OVOS-AUDIO-IN-1§3#1	todo
+OVOS-AUDIO-IN-1	4	01d47f3a	OVOS-AUDIO-IN-1§4#1	todo
+OVOS-AUDIO-IN-1	5	f0371f74	OVOS-AUDIO-IN-1§5#1	todo
+OVOS-AUDIO-IN-1	5	f7794f35	OVOS-AUDIO-IN-1§5#2	todo
+OVOS-AUDIO-IN-1	5	c2bbd481	OVOS-AUDIO-IN-1§5#3	todo
+OVOS-AUDIO-IN-1	5.1	18923aad	OVOS-AUDIO-IN-1§5.1#1	todo
+OVOS-AUDIO-IN-1	5.1	11e6c03a	OVOS-AUDIO-IN-1§5.1#2	todo
+OVOS-AUDIO-IN-1	5.1	cbe66dcf	OVOS-AUDIO-IN-1§5.1#3	todo
+OVOS-AUDIO-IN-1	5.2	06bdb816	OVOS-AUDIO-IN-1§5.2#1	todo
+OVOS-AUDIO-IN-1	6.1	5ea311b3	OVOS-AUDIO-IN-1§6.1#1	todo
+OVOS-AUDIO-IN-1	6.2	71018fdd	OVOS-AUDIO-IN-1§6.2#1	todo
+OVOS-AUDIO-IN-1	6.4	dc343ab5	OVOS-AUDIO-IN-1§6.4#1	todo
+OVOS-AUDIO-IN-1	6.5	df4d174f	OVOS-AUDIO-IN-1§6.5#1	todo
+OVOS-AUDIO-IN-1	7	c28ed124	OVOS-AUDIO-IN-1§7#1	todo
+OVOS-AUDIO-IN-1	7	91c40e31	OVOS-AUDIO-IN-1§7#2	todo
+OVOS-AUDIO-IN-1	7	da7cfdcb	OVOS-AUDIO-IN-1§7#3	todo
+OVOS-AUDIO-IN-1	7	aa54a500	OVOS-AUDIO-IN-1§7#4	todo
+OVOS-AUDIO-IN-1	7	5318f88e	OVOS-AUDIO-IN-1§7#5	todo
+OVOS-AUDIO-IN-1	7	be197f0e	OVOS-AUDIO-IN-1§7#6	todo
+OVOS-AUDIO-IN-1	7	475bc721	OVOS-AUDIO-IN-1§7#7	todo
+OVOS-AUDIO-IN-1	7	fe49b977	OVOS-AUDIO-IN-1§7#8	todo
+OVOS-AUDIO-IN-1	7	8bdaac7c	OVOS-AUDIO-IN-1§7#9	todo
+OVOS-AUDIO-IN-1	7	fa6468b3	OVOS-AUDIO-IN-1§7#10	todo
+OVOS-BRIDGE-1	3.1	cc46d7d2	OVOS-BRIDGE-1§3.1#1	todo
+OVOS-BRIDGE-1	3.1	add0f074	OVOS-BRIDGE-1§3.1#2	todo
+OVOS-BRIDGE-1	3.1	4ca3593e	OVOS-BRIDGE-1§3.1#3	todo
+OVOS-BRIDGE-1	3.2	8cf5c078	OVOS-BRIDGE-1§3.2#1	todo
+OVOS-BRIDGE-1	3.2	91ff79a3	OVOS-BRIDGE-1§3.2#2	todo
+OVOS-BRIDGE-1	3.2	892a1bfa	OVOS-BRIDGE-1§3.2#3	todo
+OVOS-BRIDGE-1	3.2	50a170f8	OVOS-BRIDGE-1§3.2#4	todo
+OVOS-BRIDGE-1	3.2	41d80f3b	OVOS-BRIDGE-1§3.2#5	todo
+OVOS-BRIDGE-1	3.2	5f3c3bc9	OVOS-BRIDGE-1§3.2#6	todo
+OVOS-BRIDGE-1	3.2	66ad41f9	OVOS-BRIDGE-1§3.2#7	todo
+OVOS-BRIDGE-1	3.2	db843dee	OVOS-BRIDGE-1§3.2#8	todo
+OVOS-BRIDGE-1	3.2	f9742c5e	OVOS-BRIDGE-1§3.2#9	todo
+OVOS-BRIDGE-1	3.3	2aa6e206	OVOS-BRIDGE-1§3.3#1	todo
+OVOS-BRIDGE-1	3.3	8c3c481d	OVOS-BRIDGE-1§3.3#2	todo
+OVOS-BRIDGE-1	3.3	e7542bc9	OVOS-BRIDGE-1§3.3#3	todo
+OVOS-BRIDGE-1	3.4	aff7faa7	OVOS-BRIDGE-1§3.4#1	todo
+OVOS-BRIDGE-1	3.4.1	9a7c7458	OVOS-BRIDGE-1§3.4.1#1	todo
+OVOS-BRIDGE-1	3.4.2	a11cc2d4	OVOS-BRIDGE-1§3.4.2#1	todo
+OVOS-BRIDGE-1	3.4.2	4b147df6	OVOS-BRIDGE-1§3.4.2#2	todo
+OVOS-BRIDGE-1	3.4.2	93edf709	OVOS-BRIDGE-1§3.4.2#3	todo
+OVOS-BRIDGE-1	4.1	ace4cf9b	OVOS-BRIDGE-1§4.1#1	todo
+OVOS-BRIDGE-1	4.2.3	61fabf0d	OVOS-BRIDGE-1§4.2.3#1	todo
+OVOS-BRIDGE-1	4.3	05d37d71	OVOS-BRIDGE-1§4.3#1	todo
+OVOS-BRIDGE-1	5	173b2e27	OVOS-BRIDGE-1§5#1	todo
+OVOS-BRIDGE-1	6	73b822c4	OVOS-BRIDGE-1§6#1	todo
+OVOS-BRIDGE-1	6	1daf0ed8	OVOS-BRIDGE-1§6#2	todo
+OVOS-BRIDGE-1	6	e39e3f5c	OVOS-BRIDGE-1§6#3	todo
+OVOS-BRIDGE-1	6	8baab21a	OVOS-BRIDGE-1§6#4	todo
+OVOS-BRIDGE-1	6	75c1aa3c	OVOS-BRIDGE-1§6#5	todo
+OVOS-COMMON-QUERY-1	2.1	25e8ede9	OVOS-COMMON-QUERY-1§2.1#1	todo
+OVOS-COMMON-QUERY-1	2.1	689510d4	OVOS-COMMON-QUERY-1§2.1#2	todo
+OVOS-COMMON-QUERY-1	4.1	53a1671f	OVOS-COMMON-QUERY-1§4.1#1	todo
+OVOS-COMMON-QUERY-1	4.2	20d5687e	OVOS-COMMON-QUERY-1§4.2#1	todo
+OVOS-COMMON-QUERY-1	5	58a14891	OVOS-COMMON-QUERY-1§5#1	todo
+OVOS-COMMON-QUERY-1	5	8d7111ff	OVOS-COMMON-QUERY-1§5#2	todo
+OVOS-COMMON-QUERY-1	5.1	75da1d47	OVOS-COMMON-QUERY-1§5.1#1	todo
+OVOS-COMMON-QUERY-1	5.2	3dc50076	OVOS-COMMON-QUERY-1§5.2#1	todo
+OVOS-COMMON-QUERY-1	5.2	69123935	OVOS-COMMON-QUERY-1§5.2#2	todo
+OVOS-COMMON-QUERY-1	5.2	f1f7c03a	OVOS-COMMON-QUERY-1§5.2#3	todo
+OVOS-COMMON-QUERY-1	5.2	fb3fdf3c	OVOS-COMMON-QUERY-1§5.2#4	todo
+OVOS-COMMON-QUERY-1	6.1	60b250c8	OVOS-COMMON-QUERY-1§6.1#1	todo
+OVOS-COMMON-QUERY-1	6.2	1d9e0052	OVOS-COMMON-QUERY-1§6.2#1	todo
+OVOS-COMMON-QUERY-1	6.3	1c1edb9d	OVOS-COMMON-QUERY-1§6.3#1	todo
+OVOS-COMMON-QUERY-1	6.4	a851bd22	OVOS-COMMON-QUERY-1§6.4#1	todo
+OVOS-COMMON-QUERY-1	6.4	08740b86	OVOS-COMMON-QUERY-1§6.4#2	todo
+OVOS-COMMON-QUERY-1	7.1	a457b5ac	OVOS-COMMON-QUERY-1§7.1#1	todo
+OVOS-COMMON-QUERY-1	7.1	ec5a8281	OVOS-COMMON-QUERY-1§7.1#2	todo
+OVOS-COMMON-QUERY-1	7.1	0914f5d9	OVOS-COMMON-QUERY-1§7.1#3	todo
+OVOS-COMMON-QUERY-1	7.1	49d57a22	OVOS-COMMON-QUERY-1§7.1#4	todo
+OVOS-COMMON-QUERY-1	7.1	dd16bff1	OVOS-COMMON-QUERY-1§7.1#5	todo
+OVOS-COMMON-QUERY-1	7.1	fc1f2d48	OVOS-COMMON-QUERY-1§7.1#6	todo
+OVOS-COMMON-QUERY-1	7.1.1	881016b6	OVOS-COMMON-QUERY-1§7.1.1#1	todo
+OVOS-COMMON-QUERY-1	7.2	c7d81c3f	OVOS-COMMON-QUERY-1§7.2#1	todo
+OVOS-COMMON-QUERY-1	7.2	b322481f	OVOS-COMMON-QUERY-1§7.2#2	todo
+OVOS-COMMON-QUERY-1	7.2	c29a6c56	OVOS-COMMON-QUERY-1§7.2#3	todo
+OVOS-COMMON-QUERY-1	9	8b528200	OVOS-COMMON-QUERY-1§9#1	todo
+OVOS-COMMON-QUERY-1	9	ca37543e	OVOS-COMMON-QUERY-1§9#2	todo
+OVOS-COMMON-QUERY-1	9	6ec806b2	OVOS-COMMON-QUERY-1§9#3	todo
+OVOS-COMMON-QUERY-1	9	dd20502e	OVOS-COMMON-QUERY-1§9#4	todo
+OVOS-COMMON-QUERY-1	9	80608536	OVOS-COMMON-QUERY-1§9#5	todo
+OVOS-COMMON-QUERY-1	9	5444e09b	OVOS-COMMON-QUERY-1§9#6	todo
+OVOS-COMMON-QUERY-1	9	df1a67d6	OVOS-COMMON-QUERY-1§9#7	todo
+OVOS-COMMON-QUERY-1	9	3e673c41	OVOS-COMMON-QUERY-1§9#8	todo
+OVOS-COMMON-QUERY-1	10	1c36f048	OVOS-COMMON-QUERY-1§10#1	todo
+OVOS-COMMON-QUERY-1	11	80893a92	OVOS-COMMON-QUERY-1§11#1	todo
+OVOS-COMMON-QUERY-1	11	dfba4da2	OVOS-COMMON-QUERY-1§11#2	todo
+OVOS-COMMON-QUERY-1	14	4643c4f4	OVOS-COMMON-QUERY-1§14#1	todo
+OVOS-COMMON-QUERY-1	14	44f34206	OVOS-COMMON-QUERY-1§14#2	todo
+OVOS-COMMON-QUERY-1	14	4f28ce4f	OVOS-COMMON-QUERY-1§14#3	todo
+OVOS-COMMON-QUERY-1	14	7088f0a9	OVOS-COMMON-QUERY-1§14#4	todo
+OVOS-COMMON-QUERY-1	14	94b90da8	OVOS-COMMON-QUERY-1§14#5	todo
+OVOS-COMMON-QUERY-1	14	602642aa	OVOS-COMMON-QUERY-1§14#6	todo
+OVOS-COMMON-QUERY-1	14	363075e0	OVOS-COMMON-QUERY-1§14#7	todo
+OVOS-COMMON-QUERY-1	14	b395048a	OVOS-COMMON-QUERY-1§14#8	todo
+OVOS-COMMON-QUERY-1	14	b88fc616	OVOS-COMMON-QUERY-1§14#9	todo
+OVOS-COMMON-QUERY-1	14	ff19ba4f	OVOS-COMMON-QUERY-1§14#10	todo
+OVOS-COMMON-QUERY-1	14	8171a71a	OVOS-COMMON-QUERY-1§14#11	todo
+OVOS-COMMON-QUERY-1	14	6aa83e18	OVOS-COMMON-QUERY-1§14#12	todo
+OVOS-COMMON-QUERY-1	14	5acab399	OVOS-COMMON-QUERY-1§14#13	todo
+OVOS-COMMON-QUERY-1	14	4085195f	OVOS-COMMON-QUERY-1§14#14	todo
+OVOS-COMMON-QUERY-1	14	a7de1979	OVOS-COMMON-QUERY-1§14#15	todo
+OVOS-COMMON-QUERY-1	14	5038acba	OVOS-COMMON-QUERY-1§14#16	todo
+OVOS-COMMON-QUERY-1	14	bebb6c62	OVOS-COMMON-QUERY-1§14#17	todo
+OVOS-COMMON-QUERY-1	14	19d6eed4	OVOS-COMMON-QUERY-1§14#18	todo
+OVOS-COMMON-QUERY-1	14	5c779143	OVOS-COMMON-QUERY-1§14#19	todo
+OVOS-COMMON-QUERY-1	14	402e3bca	OVOS-COMMON-QUERY-1§14#20	todo
+OVOS-COMMON-QUERY-1	14	71c6fa6e	OVOS-COMMON-QUERY-1§14#21	todo
+OVOS-COMMON-QUERY-1	14	e6b75f5b	OVOS-COMMON-QUERY-1§14#22	todo
+OVOS-COMMON-QUERY-1	14	b206573a	OVOS-COMMON-QUERY-1§14#23	todo
+OVOS-CONTEXT-1	1.1	3d97a712	OVOS-CONTEXT-1§1.1#1	todo
+OVOS-CONTEXT-1	2	3a954a76	OVOS-CONTEXT-1§2#1	todo
+OVOS-CONTEXT-1	3	515f054d	OVOS-CONTEXT-1§3#1	todo
+OVOS-CONTEXT-1	3.1	24d83a12	OVOS-CONTEXT-1§3.1#1	todo
+OVOS-CONTEXT-1	3.1	7ae59a61	OVOS-CONTEXT-1§3.1#2	todo
+OVOS-CONTEXT-1	4	43553b04	OVOS-CONTEXT-1§4#1	todo
+OVOS-CONTEXT-1	4	00147daa	OVOS-CONTEXT-1§4#2	todo
+OVOS-CONTEXT-1	5	0d5c3163	OVOS-CONTEXT-1§5#1	todo
+OVOS-CONTEXT-1	5	53fc7edd	OVOS-CONTEXT-1§5#2	todo
+OVOS-CONTEXT-1	5.1	9c00f388	OVOS-CONTEXT-1§5.1#1	todo
+OVOS-CONTEXT-1	5.2	5a3cb9b8	OVOS-CONTEXT-1§5.2#1	todo
+OVOS-CONTEXT-1	5.3	457ec7f5	OVOS-CONTEXT-1§5.3#1	todo
+OVOS-CONTEXT-1	6	d99beb04	OVOS-CONTEXT-1§6#1	todo
+OVOS-CONTEXT-1	6	14ab7a77	OVOS-CONTEXT-1§6#2	todo
+OVOS-CONTEXT-1	6	b6c4a883	OVOS-CONTEXT-1§6#3	todo
+OVOS-CONTEXT-1	6	cf7153a0	OVOS-CONTEXT-1§6#4	todo
+OVOS-CONTEXT-1	6.1	757fb707	OVOS-CONTEXT-1§6.1#1	todo
+OVOS-CONTEXT-1	6.1	cf7153a0	OVOS-CONTEXT-1§6.1#2	todo
+OVOS-CONTEXT-1	6.1	8868ff18	OVOS-CONTEXT-1§6.1#3	todo
+OVOS-CONTEXT-1	7	f08318a4	OVOS-CONTEXT-1§7#1	todo
+OVOS-CONTEXT-1	7	641a891e	OVOS-CONTEXT-1§7#2	todo
+OVOS-CONTEXT-1	8	9d6b110c	OVOS-CONTEXT-1§8#1	todo
+OVOS-CONTEXT-1	8	f3fe4015	OVOS-CONTEXT-1§8#2	todo
+OVOS-CONTEXT-1	8	e9e0db60	OVOS-CONTEXT-1§8#3	todo
+OVOS-CONTEXT-1	8	70cd337a	OVOS-CONTEXT-1§8#4	todo
+OVOS-CONTEXT-1	8	50afb12a	OVOS-CONTEXT-1§8#5	todo
+OVOS-CONTEXT-1	8	1251b102	OVOS-CONTEXT-1§8#6	todo
+OVOS-CONTEXT-1	8	2931f8e7	OVOS-CONTEXT-1§8#7	todo
+OVOS-CONTEXT-1	8	83741908	OVOS-CONTEXT-1§8#8	todo
+OVOS-CONTEXT-1	8	36328463	OVOS-CONTEXT-1§8#9	todo
+OVOS-CONTEXT-1	8	801dbd83	OVOS-CONTEXT-1§8#10	todo
+OVOS-CONTEXT-1	8	29d44798	OVOS-CONTEXT-1§8#11	todo
+OVOS-CONTEXT-1	8	83faf87c	OVOS-CONTEXT-1§8#12	todo
+OVOS-CONTEXT-1	8	c5ff3646	OVOS-CONTEXT-1§8#13	todo
+OVOS-CONTEXT-1	9	7f884993	OVOS-CONTEXT-1§9#1	todo
+OVOS-CONTEXT-1	9	bbb3cd5d	OVOS-CONTEXT-1§9#2	todo
+OVOS-CONVERSE-1	2.1	cadd0677	OVOS-CONVERSE-1§2.1#1	gap		No test reads `session.converse_handlers` after a dispatch and asserts that no `skill_id` contains `:`; `test_converse_handlers_reflects_owner` asserts only that the parrot id is present.
+OVOS-CONVERSE-1	2.1	b8ec2135	OVOS-CONVERSE-1§2.1#2	not-observable		The clause binds a consumer of the list: it states what a reader must not assume about the bound. No artifact shows an assumption.
+OVOS-CONVERSE-1	2.1	840163f9	OVOS-CONVERSE-1§2.1#3	gap		No test configures a size cap, fills the list to the cap, and asserts that the tail owner is dropped before the new head is inserted.
+OVOS-CONVERSE-1	2.1	8f800199	OVOS-CONVERSE-1§2.1#4	gap		No test holds a non-expired `session.response_mode`, exceeds the cap or the TTL, and asserts that the holder stays in `session.converse_handlers`.
+OVOS-CONVERSE-1	2.1	05a31ced	OVOS-CONVERSE-1§2.1#5	gap		No test makes the exempt holder the tail entry at the cap and asserts that the next-least-recent non-exempt entry is dropped.
+OVOS-CONVERSE-1	2.2	466c5c78	OVOS-CONVERSE-1§2.2#1	gap		No test sends an integer and a float `expires_at` and asserts that both are accepted by the converse plugin.
+OVOS-CONVERSE-1	2.2	d671dd6e	OVOS-CONVERSE-1§2.2#2	gap		No test drives a handler that enters response mode and asserts that `response_mode.skill_id` equals the handler's own id. `test_response_mode_spec_field` of the session suite calls `Session.enable_response_mode` directly.
+OVOS-CONVERSE-1	2.2	952a2109	OVOS-CONVERSE-1§2.2#3	gap		No test sets a `response_mode` whose `skill_id` is absent from `session.converse_handlers` and asserts that no `<skill_id>:response` dispatch happens.
+OVOS-CONVERSE-1	3.1	62cb7010	OVOS-CONVERSE-1§3.1#1	tested	test/conformance/test_converse1_conformance.py::TestSec21OwnerOrdering::test_converse_handlers_reflects_owner	After `start parrot mode`, the session echoed on the bus lists the parrot in `converse_handlers`; a mutant of ovos-core without the stamp fails it. No test of the reserved-name dispatches, of head-first order, of dedup or of `activated_at`.
+OVOS-CONVERSE-1	3.1	5f3a7e9d	OVOS-CONVERSE-1§3.1#2	gap		No test reads the `session` of the dispatch Message itself. `test_converse_handlers_reflects_owner` reads the last session of the capture, so it does not show where the stamp lands.
+OVOS-CONVERSE-1	3.2	d058e529	OVOS-CONVERSE-1§3.2#1	gap		No test configures a TTL and asserts that a stale entry is still in the session echoed by a turn that runs no converse poll and no list request.
+OVOS-CONVERSE-1	3.2	101d7dfb	OVOS-CONVERSE-1§3.2#2	gap		No test holds a non-expired `response_mode` with an `activated_at` older than the TTL and asserts that the holder stays in the prune result.
+OVOS-CONVERSE-1	3.3	fcaffbde	OVOS-CONVERSE-1§3.3#1	gap		No test runs a transformer that writes duplicates or an oversized list and asserts that the §2.1 invariants hold after it.
+OVOS-CONVERSE-1	4.1	f7151c54	OVOS-CONVERSE-1§4.1#1	gap		No test sets a valid `response_mode` and asserts a `<skill_id>:response` dispatch with no `ovos.converse.ping`, nor an expired or unlisted holder that gets no delivery.
+OVOS-CONVERSE-1	4.1	5635ec16	OVOS-CONVERSE-1§4.1#2	gap		No test asserts the eligible set of a round: that the ping reads `session.converse_handlers` after the TTL prune.
+OVOS-CONVERSE-1	4.1	352bea39	OVOS-CONVERSE-1§4.1#3	gap		No test with two claiming owners asserts that the one nearest the head wins, or that the equal-`activated_at` tie goes to the head side. The suite has one owner.
+OVOS-CONVERSE-1	4.1	f5f58887	OVOS-CONVERSE-1§4.1#4	gap		No test asserts the spec dispatch `<skill_id>:converse` or a null `match` on no claim. `test_followup_consumed_by_active_owner` and `test_decline_falls_through_to_pipeline` assert only the legacy `converse:skill`.
+OVOS-CONVERSE-1	4.2	7181c631	OVOS-CONVERSE-1§4.2#1	gap		No test sends the ping with a session that does not list a skill and asserts that the skill sends no `ovos.converse.pong`.
+OVOS-CONVERSE-1	4.2	37e66732	OVOS-CONVERSE-1§4.2#2	gap		No test asserts that the pong depends on `data.utterances` and `data.lang`, for example by a ping with a different utterance.
+OVOS-CONVERSE-1	4.2	7aa05edd	OVOS-CONVERSE-1§4.2#3	gap		No test asserts that a `can_handle: true` pong is followed by full handling on the spec dispatch `<skill_id>:converse`. The suite asserts the parrot echo after the legacy `converse:skill` only.
+OVOS-CONVERSE-1	4.2	78a34da0	OVOS-CONVERSE-1§4.2#4	gap		No test sends a ping the handler declines and asserts that no `ovos.utterance.speak` and no context change follow.
+OVOS-CONVERSE-1	4.3	d3b26393	OVOS-CONVERSE-1§4.3#1	gap		No test asserts that the user-facing work happens on the dispatch of `<skill_id>:converse` and not on the poll. The suite names the legacy `converse:skill` only.
+OVOS-CONVERSE-1	4.4	b91a74d7	OVOS-CONVERSE-1§4.4#1	gap		No test collects every `ovos.converse.pong` of the shipped skills and asserts that none carries `error_code: "timeout"`.
+OVOS-CONVERSE-1	4.4	eb7d1981	OVOS-CONVERSE-1§4.4#2	gap		No test sends a pong with an unknown `error_code` and asserts that the plugin treats it as a plain decline.
+OVOS-CONVERSE-1	5.1	4b42702c	OVOS-CONVERSE-1§5.1#1	gap		No test drives a handler that enters response mode and asserts that its `ovos.utterance.speak` is a `forward` of the dispatch and carries `session.response_mode`.
+OVOS-CONVERSE-1	5.1	1b0687b2	OVOS-CONVERSE-1§5.1#2	gap		No test asserts `listen: true` on the `ovos.utterance.speak` that a handler emits when it enters response mode.
+OVOS-CONVERSE-1	5.4	17bf7387	OVOS-CONVERSE-1§5.4#1	gap		No test interrupts a poll and asserts that the interrupted owner stays in `session.converse_handlers`.
+OVOS-CONVERSE-1	6.1	7d1e1a1c	OVOS-CONVERSE-1§6.1#1	gap		No test sends `ovos.converse.active.list` and asserts the `ovos.converse.active.list.response` `data.converse_handlers` array of `{skill_id, activated_at}`.
+OVOS-CONVERSE-1	8	c223c98f	OVOS-CONVERSE-1§8#1	tested	test/conformance/test_converse1_conformance.py::TestSec4ConverseRoundTrip::test_followup_terminates_once	The follow-up to an active parrot yields exactly one `ovos.utterance.handled`; mutants that emit it twice or never on the converse dispatch fail. The test does not assert that converse took the utterance and stays green when no owner claims. No test of the order after the handler work, or of the response-mode flow.
+OVOS-CONVERSE-1	9.1	36f27036	OVOS-CONVERSE-1§9.1#1	gap		No test asserts that `converse_handlers` is omitted, never `null`, when empty. `test_response_mode_spec_field` of the session suite checks `response_mode` omission through `Session.serialize` of ovos-bus-client, not the orchestrator.
+OVOS-CONVERSE-1	9.1	a69a18c8	OVOS-CONVERSE-1§9.1#2	gap		No test asserts that an accepted transformer mutation or a `Match.updated_session` reaches the session, or the stamp on a reserved-name dispatch. `test_converse_handlers_reflects_owner` covers the plain stamp only.
+OVOS-CONVERSE-1	9.1	bdfd6a47	OVOS-CONVERSE-1§9.1#3	gap		No test configures a TTL and asserts the prune before the poll and before the list answer, with a response-mode holder kept.
+OVOS-CONVERSE-1	9.1	425a5286	OVOS-CONVERSE-1§9.1#4	gap		No test enforces the size cap through the orchestrator and asserts the holder exemption.
+OVOS-CONVERSE-1	9.1	bd8b3d81	OVOS-CONVERSE-1§9.1#5	gap		No test asserts that a converse `Match` produces the spec dispatch `<skill_id>:converse` with the handler trio. The suite asserts the legacy `converse:skill` only.
+OVOS-CONVERSE-1	9.1	c7eca1f0	OVOS-CONVERSE-1§9.1#6	tested	test/conformance/test_converse1_conformance.py::TestSec4ConverseRoundTrip::test_followup_terminates_once	Same test as §8#1: exactly one `ovos.utterance.handled` after the follow-up; mutants that emit it twice or never on the converse dispatch fail. The test does not assert that converse took the utterance. No test of the response-mode dispatch.
+OVOS-CONVERSE-1	9.1	bc8909ef	OVOS-CONVERSE-1§9.1#7	gap		No test registers an INTENT-4 intent named `converse` or `response` and asserts that the orchestrator rejects it.
+OVOS-CONVERSE-1	9.1	4a6c0097	OVOS-CONVERSE-1§9.1#8	gap		No test configures a TTL, sends `ovos.converse.active.list` and asserts that the response lists the post-prune entries.
+OVOS-CONVERSE-1	9.2	7737075b	OVOS-CONVERSE-1§9.2#1	gap		No test asserts the PIPELINE-1 §3 load contract of the converse plugin. The suite only runs it by name in `session.pipeline`.
+OVOS-CONVERSE-1	9.2	215349f9	OVOS-CONVERSE-1§9.2#2	gap		No test asserts that the converse `Match` carries the claimer's `skill_id` and never the plugin's `pipeline_id`, for example on `ovos.intent.matched`.
+OVOS-CONVERSE-1	9.2	fddcf405	OVOS-CONVERSE-1§9.2#3	gap		No test asserts the iteration order: response mode first, the identity check on the post-prune list, then the poll.
+OVOS-CONVERSE-1	9.2	6bebb5ea	OVOS-CONVERSE-1§9.2#4	gap		No test asserts the PIPELINE-1 §4.1 `Match` fields of a converse claim: `skill_id`, `intent_name`, `lang`, `utterance`, `slots`.
+OVOS-CONVERSE-1	9.2	2feb051a	OVOS-CONVERSE-1§9.2#5	gap		No test asserts that the plugin emits no `<skill_id>:converse` or `<skill_id>:response` itself, only the orchestrator.
+OVOS-CONVERSE-1	9.3	c328acb7	OVOS-CONVERSE-1§9.3#1	gap		No test asserts that a shipped handler listens on `<own_skill_id>:converse` and does the user-facing work there. The suite names the legacy `converse:skill`.
+OVOS-CONVERSE-1	9.3	d8eafe55	OVOS-CONVERSE-1§9.3#2	gap		No test asserts that a shipped handler listens on `<own_skill_id>:response`.
+OVOS-CONVERSE-1	9.3	150b8c06	OVOS-CONVERSE-1§9.3#3	gap		No test sends `ovos.converse.ping` with a session that omits the handler and asserts that it sends no pong.
+OVOS-CONVERSE-1	9.3	0df6be2d	OVOS-CONVERSE-1§9.3#4	gap		No test asserts that the pong is a `.reply` of the ping with a boolean `can_handle`, committed from `data.utterances` and `data.lang`.
+OVOS-CONVERSE-1	9.3	eb9bb0a4	OVOS-CONVERSE-1§9.3#5	gap		No test asserts that a `can_handle: true` pong is followed by full handling on `<skill_id>:converse`. The parrot echo after the legacy `converse:skill` is the closest.
+OVOS-CONVERSE-1	9.3	22e49615	OVOS-CONVERSE-1§9.3#6	gap		No test runs a response-mode flow without the legacy `skill.converse.get_response.enable` and `.disable` events and asserts that the session field alone drives it.
+OVOS-CONVERSE-1	9.3	6727cb9e	OVOS-CONVERSE-1§9.3#7	gap		No test scans the intents that shipped skills register under INTENT-4 and asserts that none is named `converse` or `response`.
+OVOS-CONVERSE-1	9.5	e5844c8b	OVOS-CONVERSE-1§9.5#1	gap		No test runs the shipped transformer plugins on a session that lists converse handlers and asserts that `converse_handlers` stays head-first by recency, without duplicates and within the cap. Same obligation as §3.3#1.
+OVOS-CONVERSE-1	9.5	b2b8682f	OVOS-CONVERSE-1§9.5#2	not-a-clause		The item states a consequence and binds no behaviour: §3.3 lets a transformer change or remove `session.response_mode`. The effect on delivery belongs to §4.1 step 1 and §5.2.
+OVOS-FALLBACK-1	3.1	18aaab92	OVOS-FALLBACK-1§3.1#1	gap		No test registers with a context `skill_id` that differs from the payload, or with no context `skill_id`.
+OVOS-FALLBACK-1	3.2	f66e960c	OVOS-FALLBACK-1§3.2#1	gap		No test deregisters in a named session, or with a `session_id` in `data`.
+OVOS-FALLBACK-1	5	8dde70f2	OVOS-FALLBACK-1§5#1	gap		No test registers two skills at one priority and reads the pool order of a match.
+OVOS-FALLBACK-1	6.1	6e134b51	OVOS-FALLBACK-1§6.1#1	gap		No test sends a pong from a skill that is not in the pool.
+OVOS-FALLBACK-1	6.1	efbbe5be	OVOS-FALLBACK-1§6.1#2	gap		A test configures a higher poll ceiling for one stage, sends a pong after the default ceiling, and asserts that the skill is selected. ovos-core has a fixed ceiling of 0.5 s.
+OVOS-FALLBACK-1	7	d3958d65	OVOS-FALLBACK-1§7#1	tested	test/conformance/test_fallback1_conformance.py::TestSec6QueryResponse::test_exactly_one_handled	A fallback handler that does not complete gives no `ovos.utterance.handled` in the capture window. The test also passes when no fallback runs, so it checks only that the handler completes.
+OVOS-FALLBACK-1	10	628fe07f	OVOS-FALLBACK-1§10#1	tested	test/conformance/test_fallback1_conformance.py::TestSec5FallbackOrdering::test_fallback_fires_on_no_match	A plugin whose match returns `None` each time fails the test. No test checks the signature of `match`, and the assertion names the pre-spec dispatch topic.
+OVOS-FALLBACK-1	10	43d52bbc	OVOS-FALLBACK-1§10#2	gap		The priority test reads the plugin's internal registry in the default scope and sorts it in the test. No test registers in a named session.
+OVOS-FALLBACK-1	10	f6b534ea	OVOS-FALLBACK-1§10#3	gap		The one test on a spec topic asserts that a made-up skill id appears in a message type. It stays xfail on a plugin that subscribes to both spec topics, so it is not a test of the clause. A test must register a skill that answers the poll on `ovos.fallback.register`, assert that it is polled and dispatched, then deregister it and assert that it is not polled.
+OVOS-FALLBACK-1	10	2771e235	OVOS-FALLBACK-1§10#4	gap		No test registers or deregisters with a context `skill_id` that differs from the payload, or with none.
+OVOS-FALLBACK-1	10	9749c414	OVOS-FALLBACK-1§10#5	gap		No test registers or deregisters in a named session.
+OVOS-FALLBACK-1	10	aa1f56d2	OVOS-FALLBACK-1§10#6	gap		The priority test sorts the registry in the test code, so it does not observe the pool order that a match builds.
+OVOS-FALLBACK-1	10	3b385962	OVOS-FALLBACK-1§10#7	gap		The query test asserts the pre-spec topics `ovos.skills.fallback.ping` and `.pong`, and presence, not one `ovos.fallback.ping` for a round.
+OVOS-FALLBACK-1	10	b87f428c	OVOS-FALLBACK-1§10#8	gap		No test has a silent skill or a malformed pong in the pool.
+OVOS-FALLBACK-1	10	a56718c7	OVOS-FALLBACK-1§10#9	gap		No test sends a pong of another utterance, another session, or a skill outside the pool.
+OVOS-FALLBACK-1	10	92d0f78a	OVOS-FALLBACK-1§10#10	gap		The suite has one fallback skill, so no test has two claimants.
+OVOS-FALLBACK-1	10	0492f103	OVOS-FALLBACK-1§10#11	gap		The tests assert the pre-spec dispatch `ovos.skills.fallback.<skill_id>.request`, not `<skill_id>:fallback`.
+OVOS-FALLBACK-1	10	1ab22e5b	OVOS-FALLBACK-1§10#12	gap		No test has a pool where each skill declines and asserts that the next stage runs.
+OVOS-FALLBACK-1	10	e2359edd	OVOS-FALLBACK-1§10#13	gap		No test reads the registration Message of the real fallback skill.
+OVOS-FALLBACK-1	10	b06a22da	OVOS-FALLBACK-1§10#14	gap		The query test asserts that a pre-spec pong is present, not that it is a reply and echoes the utterance.
+OVOS-FALLBACK-1	10	9054476c	OVOS-FALLBACK-1§10#15	gap		The tests assert the pre-spec dispatch topic, not that the skill handles `<skill_id>:fallback`.
+OVOS-FALLBACK-1	10	1e621d0e	OVOS-FALLBACK-1§10#16	gap		A test reads the shipped match-timeout bound of each fallback stage and its collection ceiling, and asserts that the bound is not below the ceiling.
+OVOS-FALLBACK-1	10	ff3444c1	OVOS-FALLBACK-1§10#17	gap		A test configures a higher poll ceiling for one stage, sends a pong after the default ceiling, and asserts that the skill is selected. ovos-core has a fixed ceiling of 0.5 s.
+OVOS-GUI-1	2.3	2ba79e5e	OVOS-GUI-1§2.3#1	todo
+OVOS-GUI-1	2.3	035f9d0e	OVOS-GUI-1§2.3#2	todo
+OVOS-GUI-1	3.1	fd8587fb	OVOS-GUI-1§3.1#1	todo
+OVOS-GUI-1	3.2	f9bf6849	OVOS-GUI-1§3.2#1	todo
+OVOS-GUI-1	3.2	1f158f29	OVOS-GUI-1§3.2#2	todo
+OVOS-GUI-1	3.2	96fa6727	OVOS-GUI-1§3.2#3	todo
+OVOS-GUI-1	3.2	f4677860	OVOS-GUI-1§3.2#4	todo
+OVOS-GUI-1	3.2	a7a9d143	OVOS-GUI-1§3.2#5	todo
+OVOS-GUI-1	3.3	18883855	OVOS-GUI-1§3.3#1	todo
+OVOS-GUI-1	3.3	78ee39a6	OVOS-GUI-1§3.3#2	todo
+OVOS-GUI-1	3.4	224f47f3	OVOS-GUI-1§3.4#1	todo
+OVOS-GUI-1	3.4	45a123c0	OVOS-GUI-1§3.4#2	todo
+OVOS-GUI-1	3.4	d1c78a4a	OVOS-GUI-1§3.4#3	todo
+OVOS-GUI-1	3.4	6e45c35e	OVOS-GUI-1§3.4#4	todo
+OVOS-GUI-1	3.5	fa2d3d0f	OVOS-GUI-1§3.5#1	todo
+OVOS-GUI-1	3.5	36c5679a	OVOS-GUI-1§3.5#2	todo
+OVOS-GUI-1	3.5	88386b12	OVOS-GUI-1§3.5#3	todo
+OVOS-GUI-1	4.1	0fdf3d3f	OVOS-GUI-1§4.1#1	todo
+OVOS-GUI-1	4.1	f4677860	OVOS-GUI-1§4.1#2	todo
+OVOS-GUI-1	4.1	5f1dccfd	OVOS-GUI-1§4.1#3	todo
+OVOS-GUI-1	4.2	25420188	OVOS-GUI-1§4.2#1	todo
+OVOS-GUI-1	4.2	12e683b1	OVOS-GUI-1§4.2#2	todo
+OVOS-GUI-1	4.2	d27b2046	OVOS-GUI-1§4.2#3	todo
+OVOS-GUI-1	4.2	83df041a	OVOS-GUI-1§4.2#4	todo
+OVOS-GUI-1	4.2	d594d29f	OVOS-GUI-1§4.2#5	todo
+OVOS-GUI-1	5.3	b0b0633b	OVOS-GUI-1§5.3#1	todo
+OVOS-GUI-1	5.3	820936fa	OVOS-GUI-1§5.3#2	todo
+OVOS-GUI-1	6.1	c99252e7	OVOS-GUI-1§6.1#1	todo
+OVOS-GUI-1	6.2	b690ced4	OVOS-GUI-1§6.2#1	todo
+OVOS-GUI-1	6.2	5cbe4f30	OVOS-GUI-1§6.2#2	todo
+OVOS-GUI-1	6.3	31a8865a	OVOS-GUI-1§6.3#1	todo
+OVOS-GUI-1	6.4	564416a4	OVOS-GUI-1§6.4#1	todo
+OVOS-GUI-1	6.4	1ad21073	OVOS-GUI-1§6.4#2	todo
+OVOS-GUI-1	6.5	96e5b14c	OVOS-GUI-1§6.5#1	todo
+OVOS-GUI-1	6.5	bafb747a	OVOS-GUI-1§6.5#2	todo
+OVOS-GUI-1	6.6	44171197	OVOS-GUI-1§6.6#1	todo
+OVOS-GUI-1	6.6	c8710872	OVOS-GUI-1§6.6#2	todo
+OVOS-GUI-1	6.6	b4cca2c1	OVOS-GUI-1§6.6#3	todo
+OVOS-GUI-1	6.6	263d9594	OVOS-GUI-1§6.6#4	todo
+OVOS-GUI-1	6.7	7a4caf49	OVOS-GUI-1§6.7#1	todo
+OVOS-GUI-1	6.7	8c856d6b	OVOS-GUI-1§6.7#2	todo
+OVOS-GUI-1	6.8	7b68766f	OVOS-GUI-1§6.8#1	todo
+OVOS-GUI-1	6.9	530e6347	OVOS-GUI-1§6.9#1	todo
+OVOS-GUI-1	7.2	2c99ab7f	OVOS-GUI-1§7.2#1	todo
+OVOS-GUI-1	7.2	003dd14b	OVOS-GUI-1§7.2#2	todo
+OVOS-GUI-1	8.1	7788271b	OVOS-GUI-1§8.1#1	todo
+OVOS-GUI-1	8.1	def622b4	OVOS-GUI-1§8.1#2	todo
+OVOS-GUI-1	8.1	0ae28454	OVOS-GUI-1§8.1#3	todo
+OVOS-GUI-1	8.1	9450e085	OVOS-GUI-1§8.1#4	todo
+OVOS-GUI-1	8.1	79f22894	OVOS-GUI-1§8.1#5	todo
+OVOS-GUI-1	8.1	818b28b1	OVOS-GUI-1§8.1#6	todo
+OVOS-GUI-1	8.1	2752f260	OVOS-GUI-1§8.1#7	todo
+OVOS-GUI-1	8.1	439d2d19	OVOS-GUI-1§8.1#8	todo
+OVOS-GUI-1	8.1	5748d5b4	OVOS-GUI-1§8.1#9	todo
+OVOS-GUI-1	8.1	b93ece23	OVOS-GUI-1§8.1#10	todo
+OVOS-GUI-1	8.3	84f6a80a	OVOS-GUI-1§8.3#1	todo
+OVOS-GUI-1	8.3	527888e5	OVOS-GUI-1§8.3#2	todo
+OVOS-GUI-1	8.3	0e63193a	OVOS-GUI-1§8.3#3	todo
+OVOS-GUI-1	8.3	e771caa0	OVOS-GUI-1§8.3#4	todo
+OVOS-GUI-1	8.3	eee0c0e4	OVOS-GUI-1§8.3#5	todo
+OVOS-GUI-1	8.3	5a8e923c	OVOS-GUI-1§8.3#6	todo
+OVOS-GUI-1	8.3	be6c19a9	OVOS-GUI-1§8.3#7	todo
+OVOS-GUI-1	8.3	cdcc91f1	OVOS-GUI-1§8.3#8	todo
+OVOS-GUI-1	8.3	ef72fb32	OVOS-GUI-1§8.3#9	todo
+OVOS-GUI-1	8.3	c9a2482c	OVOS-GUI-1§8.3#10	todo
+OVOS-GUI-1	8.3	8eaeee0d	OVOS-GUI-1§8.3#11	todo
+OVOS-GUI-1	8.3	8de6aaf6	OVOS-GUI-1§8.3#12	todo
+OVOS-GUI-1	8.3	b767901f	OVOS-GUI-1§8.3#13	todo
+OVOS-GUI-1	8.4	02f48473	OVOS-GUI-1§8.4#1	todo
+OVOS-GUI-1	8.4	a97cac9d	OVOS-GUI-1§8.4#2	todo
+OVOS-GUI-1	8.4	8811f447	OVOS-GUI-1§8.4#3	todo
+OVOS-GUI-1	8.4	4172c3bd	OVOS-GUI-1§8.4#4	todo
+OVOS-GUI-1	8.4	b8c5f6ec	OVOS-GUI-1§8.4#5	todo
+OVOS-GUI-1	8.4	8810d0e1	OVOS-GUI-1§8.4#6	todo
+OVOS-GUI-1	8.4	929f35ba	OVOS-GUI-1§8.4#7	todo
+OVOS-GUI-1	8.4	40317a40	OVOS-GUI-1§8.4#8	todo
+OVOS-GUI-1	8.4	a465c3db	OVOS-GUI-1§8.4#9	todo
+OVOS-GUI-1	8.4	1db7e8cc	OVOS-GUI-1§8.4#10	todo
+OVOS-GUI-1	8.4	dabde4a6	OVOS-GUI-1§8.4#11	todo
+OVOS-GUI-1	8.4	3b30f3ae	OVOS-GUI-1§8.4#12	todo
+OVOS-GUI-1	8.6	69182203	OVOS-GUI-1§8.6#1	todo
+OVOS-INSTALL-1	2.1	43d2cb2c	OVOS-INSTALL-1§2.1#1	todo
+OVOS-INSTALL-1	2.2	509f81bb	OVOS-INSTALL-1§2.2#1	todo
+OVOS-INSTALL-1	2.2	64cafb9a	OVOS-INSTALL-1§2.2#2	todo
+OVOS-INSTALL-1	2.3	2060a3d3	OVOS-INSTALL-1§2.3#1	todo
+OVOS-INSTALL-1	3	1ae2b389	OVOS-INSTALL-1§3#1	todo
+OVOS-INSTALL-1	4.1	24c653e7	OVOS-INSTALL-1§4.1#1	todo
+OVOS-INSTALL-1	4.2	37b7dc36	OVOS-INSTALL-1§4.2#1	todo
+OVOS-INSTALL-1	5	325f64e4	OVOS-INSTALL-1§5#1	todo
+OVOS-INSTALL-1	6	d29e7355	OVOS-INSTALL-1§6#1	todo
+OVOS-INSTALL-1	6	ff498e42	OVOS-INSTALL-1§6#2	todo
+OVOS-INSTALL-1	7.1	50faad5f	OVOS-INSTALL-1§7.1#1	todo
+OVOS-INSTALL-1	7.1	a3076685	OVOS-INSTALL-1§7.1#2	todo
+OVOS-INSTALL-1	7.1	872cd1fc	OVOS-INSTALL-1§7.1#3	todo
+OVOS-INSTALL-1	7.1	bd02531f	OVOS-INSTALL-1§7.1#4	todo
+OVOS-INSTALL-1	7.1	7be0c660	OVOS-INSTALL-1§7.1#5	todo
+OVOS-INSTALL-1	7.1	33202cd7	OVOS-INSTALL-1§7.1#6	todo
+OVOS-INSTALL-1	7.3	a319b08d	OVOS-INSTALL-1§7.3#1	todo
+OVOS-INSTALL-1	7.3	732c5e04	OVOS-INSTALL-1§7.3#2	todo
+OVOS-INSTALL-1	7.3	0734b1a2	OVOS-INSTALL-1§7.3#3	todo
+OVOS-INSTALL-1	8	4d87f1ae	OVOS-INSTALL-1§8#1	todo
+OVOS-INTENT-1	2	a74a38ca	OVOS-INTENT-1§2#1	todo
+OVOS-INTENT-1	2	be19989d	OVOS-INTENT-1§2#2	todo
+OVOS-INTENT-1	2	932ca138	OVOS-INTENT-1§2#3	todo
+OVOS-INTENT-1	2	4cdfc63e	OVOS-INTENT-1§2#4	todo
+OVOS-INTENT-1	3.4	25d09a30	OVOS-INTENT-1§3.4#1	todo
+OVOS-INTENT-1	3.4	2215dde9	OVOS-INTENT-1§3.4#2	todo
+OVOS-INTENT-1	3.6	922fdc6e	OVOS-INTENT-1§3.6#1	todo
+OVOS-INTENT-1	3.6	52af1984	OVOS-INTENT-1§3.6#2	todo
+OVOS-INTENT-1	3.6	b9f9b3a4	OVOS-INTENT-1§3.6#3	todo
+OVOS-INTENT-1	3.6	f653f427	OVOS-INTENT-1§3.6#4	todo
+OVOS-INTENT-1	3.6	e5b66b7a	OVOS-INTENT-1§3.6#5	todo
+OVOS-INTENT-1	3.6	3a9db174	OVOS-INTENT-1§3.6#6	todo
+OVOS-INTENT-1	3.6	1689cd3b	OVOS-INTENT-1§3.6#7	todo
+OVOS-INTENT-1	3.6	bebb66d6	OVOS-INTENT-1§3.6#8	todo
+OVOS-INTENT-1	3.6	4d856ac9	OVOS-INTENT-1§3.6#9	todo
+OVOS-INTENT-1	3.6	2b22a73e	OVOS-INTENT-1§3.6#10	todo
+OVOS-INTENT-1	3.6	b3b22b29	OVOS-INTENT-1§3.6#11	todo
+OVOS-INTENT-1	3.6	c27a19e5	OVOS-INTENT-1§3.6#12	todo
+OVOS-INTENT-1	3.7	e513f7d4	OVOS-INTENT-1§3.7#1	todo
+OVOS-INTENT-1	3.7	1754c873	OVOS-INTENT-1§3.7#2	todo
+OVOS-INTENT-1	4.1	da10dd7e	OVOS-INTENT-1§4.1#1	todo
+OVOS-INTENT-1	5.1	c74eb6b4	OVOS-INTENT-1§5.1#1	todo
+OVOS-INTENT-1	5.4	bb868fe2	OVOS-INTENT-1§5.4#1	todo
+OVOS-INTENT-1	5.5	bbd0d540	OVOS-INTENT-1§5.5#1	todo
+OVOS-INTENT-1	5.5	71d44e3f	OVOS-INTENT-1§5.5#2	todo
+OVOS-INTENT-1	5.5	1b81b501	OVOS-INTENT-1§5.5#3	todo
+OVOS-INTENT-1	5.5	ee436e77	OVOS-INTENT-1§5.5#4	todo
+OVOS-INTENT-1	5.6	327ff96e	OVOS-INTENT-1§5.6#1	todo
+OVOS-INTENT-1	5.6	15cd5b01	OVOS-INTENT-1§5.6#2	todo
+OVOS-INTENT-1	6.2	8738660b	OVOS-INTENT-1§6.2#1	todo
+OVOS-INTENT-1	6.2	f4b9422d	OVOS-INTENT-1§6.2#2	todo
+OVOS-INTENT-1	6.2	b1e25f48	OVOS-INTENT-1§6.2#3	todo
+OVOS-INTENT-1	6.2	c9516111	OVOS-INTENT-1§6.2#4	todo
+OVOS-INTENT-1	6.2	d77373ca	OVOS-INTENT-1§6.2#5	todo
+OVOS-INTENT-1	6.2	94156434	OVOS-INTENT-1§6.2#6	todo
+OVOS-INTENT-1	7	631d00bc	OVOS-INTENT-1§7#1	todo
+OVOS-INTENT-1	7	e3cb48e3	OVOS-INTENT-1§7#2	todo
+OVOS-INTENT-1	7	9628afb9	OVOS-INTENT-1§7#3	todo
+OVOS-INTENT-1	7	4e938c71	OVOS-INTENT-1§7#4	todo
+OVOS-INTENT-1	7	937b4d50	OVOS-INTENT-1§7#5	todo
+OVOS-INTENT-2	2	f50a268e	OVOS-INTENT-2§2#1	todo
+OVOS-INTENT-2	2	ff30a240	OVOS-INTENT-2§2#2	todo
+OVOS-INTENT-2	2	5106db46	OVOS-INTENT-2§2#3	todo
+OVOS-INTENT-2	2.3	baf10fce	OVOS-INTENT-2§2.3#1	todo
+OVOS-INTENT-2	2.3	abb47853	OVOS-INTENT-2§2.3#2	todo
+OVOS-INTENT-2	2.3	25ea68a2	OVOS-INTENT-2§2.3#3	todo
+OVOS-INTENT-2	2.3	ec276094	OVOS-INTENT-2§2.3#4	todo
+OVOS-INTENT-2	2.3	b16dad6f	OVOS-INTENT-2§2.3#5	todo
+OVOS-INTENT-2	3	6f6c45bc	OVOS-INTENT-2§3#1	todo
+OVOS-INTENT-2	3	15b8e1f0	OVOS-INTENT-2§3#2	todo
+OVOS-INTENT-2	4.2	642a053a	OVOS-INTENT-2§4.2#1	todo
+OVOS-INTENT-2	4.2	848f497e	OVOS-INTENT-2§4.2#2	todo
+OVOS-INTENT-2	4.3	bc570471	OVOS-INTENT-2§4.3#1	todo
+OVOS-INTENT-2	4.3	5a3e4ebf	OVOS-INTENT-2§4.3#2	todo
+OVOS-INTENT-2	4.3	da32123f	OVOS-INTENT-2§4.3#3	todo
+OVOS-INTENT-2	4.3	46dfefbc	OVOS-INTENT-2§4.3#4	todo
+OVOS-INTENT-2	4.4	99ecdefb	OVOS-INTENT-2§4.4#1	todo
+OVOS-INTENT-2	4.4	9f6a907e	OVOS-INTENT-2§4.4#2	todo
+OVOS-INTENT-2	4.4	23008458	OVOS-INTENT-2§4.4#3	todo
+OVOS-INTENT-2	4.5	d0a99048	OVOS-INTENT-2§4.5#1	todo
+OVOS-INTENT-2	5	1989cf5c	OVOS-INTENT-2§5#1	todo
+OVOS-INTENT-2	5	52f48d96	OVOS-INTENT-2§5#2	todo
+OVOS-INTENT-2	5	793f6082	OVOS-INTENT-2§5#3	todo
+OVOS-INTENT-2	5	38bd906d	OVOS-INTENT-2§5#4	todo
+OVOS-INTENT-2	5	e397668c	OVOS-INTENT-2§5#5	todo
+OVOS-INTENT-2	5	3855da3c	OVOS-INTENT-2§5#6	todo
+OVOS-INTENT-3	4.2	e3a62e8b	OVOS-INTENT-3§4.2#1	todo
+OVOS-INTENT-3	4.2	74b4b3be	OVOS-INTENT-3§4.2#2	todo
+OVOS-INTENT-3	4.2	312cd875	OVOS-INTENT-3§4.2#3	todo
+OVOS-INTENT-3	4.2	5bd30121	OVOS-INTENT-3§4.2#4	todo
+OVOS-INTENT-3	4.2	0be2938e	OVOS-INTENT-3§4.2#5	todo
+OVOS-INTENT-3	4.2	2c545ced	OVOS-INTENT-3§4.2#6	todo
+OVOS-INTENT-3	4.2	184cd96e	OVOS-INTENT-3§4.2#7	todo
+OVOS-INTENT-3	4.2	dc7bb501	OVOS-INTENT-3§4.2#8	todo
+OVOS-INTENT-3	5.2	90e79b3c	OVOS-INTENT-3§5.2#1	todo
+OVOS-INTENT-3	5.3	428f52e5	OVOS-INTENT-3§5.3#1	todo
+OVOS-INTENT-3	5.3	f4c5bdeb	OVOS-INTENT-3§5.3#2	todo
+OVOS-INTENT-3	5.3	2a62e8ab	OVOS-INTENT-3§5.3#3	todo
+OVOS-INTENT-3	5.3	e29c83fc	OVOS-INTENT-3§5.3#4	todo
+OVOS-INTENT-3	5.6	d50871da	OVOS-INTENT-3§5.6#1	todo
+OVOS-INTENT-3	5.6	dd6763cd	OVOS-INTENT-3§5.6#2	todo
+OVOS-INTENT-3	6.2	bff74e03	OVOS-INTENT-3§6.2#1	todo
+OVOS-INTENT-3	6.2	5b1e094b	OVOS-INTENT-3§6.2#2	todo
+OVOS-INTENT-3	7.1	e3dc95d8	OVOS-INTENT-3§7.1#1	todo
+OVOS-INTENT-3	8	27eeeb81	OVOS-INTENT-3§8#1	todo
+OVOS-INTENT-3	8	65ca119c	OVOS-INTENT-3§8#2	todo
+OVOS-INTENT-3	8	ad03d92c	OVOS-INTENT-3§8#3	todo
+OVOS-INTENT-3	8	45ee4221	OVOS-INTENT-3§8#4	todo
+OVOS-INTENT-3	8	b8765f8b	OVOS-INTENT-3§8#5	todo
+OVOS-INTENT-3	8	6df8d935	OVOS-INTENT-3§8#6	todo
+OVOS-INTENT-3	8	36debcb0	OVOS-INTENT-3§8#7	todo
+OVOS-INTENT-3	8	08a344bd	OVOS-INTENT-3§8#8	todo
+OVOS-INTENT-3	8	f1057341	OVOS-INTENT-3§8#9	todo
+OVOS-INTENT-3	8	c1c26955	OVOS-INTENT-3§8#10	todo
+OVOS-INTENT-3	8	de515cb3	OVOS-INTENT-3§8#11	todo
+OVOS-INTENT-3	8	95683629	OVOS-INTENT-3§8#12	todo
+OVOS-INTENT-4	3.1	4dbcba13	OVOS-INTENT-4§3.1#1	todo
+OVOS-INTENT-4	3.1	9d9439ac	OVOS-INTENT-4§3.1#2	todo
+OVOS-INTENT-4	3.1	31a3cfbe	OVOS-INTENT-4§3.1#3	todo
+OVOS-INTENT-4	3.2	0c4a217f	OVOS-INTENT-4§3.2#1	todo
+OVOS-INTENT-4	3.2	fb95539d	OVOS-INTENT-4§3.2#2	todo
+OVOS-INTENT-4	3.2	9c48500f	OVOS-INTENT-4§3.2#3	todo
+OVOS-INTENT-4	5.1	d01e67ff	OVOS-INTENT-4§5.1#1	todo
+OVOS-INTENT-4	5.2	ce250220	OVOS-INTENT-4§5.2#1	todo
+OVOS-INTENT-4	5.2	688c5423	OVOS-INTENT-4§5.2#2	todo
+OVOS-INTENT-4	5.2	3ac17e69	OVOS-INTENT-4§5.2#3	todo
+OVOS-INTENT-4	5.2	64553b42	OVOS-INTENT-4§5.2#4	todo
+OVOS-INTENT-4	5.3	f4234043	OVOS-INTENT-4§5.3#1	todo
+OVOS-INTENT-4	5.3	4d3c004c	OVOS-INTENT-4§5.3#2	todo
+OVOS-INTENT-4	5.3	6a88bbfa	OVOS-INTENT-4§5.3#3	todo
+OVOS-INTENT-4	5.3	0fac4853	OVOS-INTENT-4§5.3#4	todo
+OVOS-INTENT-4	5.3	398ca368	OVOS-INTENT-4§5.3#5	todo
+OVOS-INTENT-4	5.3	1958ee97	OVOS-INTENT-4§5.3#6	todo
+OVOS-INTENT-4	5.3	48464f1b	OVOS-INTENT-4§5.3#7	todo
+OVOS-INTENT-4	5.3	1d6d0118	OVOS-INTENT-4§5.3#8	todo
+OVOS-INTENT-4	5.3	31d99f76	OVOS-INTENT-4§5.3#9	todo
+OVOS-INTENT-4	5.3	8fe8e7da	OVOS-INTENT-4§5.3#10	todo
+OVOS-INTENT-4	6.1	1c316f8f	OVOS-INTENT-4§6.1#1	todo
+OVOS-INTENT-4	6.1	b60d8f0d	OVOS-INTENT-4§6.1#2	todo
+OVOS-INTENT-4	6.1	31891529	OVOS-INTENT-4§6.1#3	todo
+OVOS-INTENT-4	6.1	2f867e58	OVOS-INTENT-4§6.1#4	todo
+OVOS-INTENT-4	6.2	1bd78cf5	OVOS-INTENT-4§6.2#1	todo
+OVOS-INTENT-4	6.3	7ed8a67f	OVOS-INTENT-4§6.3#1	todo
+OVOS-INTENT-4	6.3	c95aa03f	OVOS-INTENT-4§6.3#2	todo
+OVOS-INTENT-4	6.3	f4a107de	OVOS-INTENT-4§6.3#3	todo
+OVOS-INTENT-4	6.3	78f1648a	OVOS-INTENT-4§6.3#4	todo
+OVOS-INTENT-4	6.3	e0154800	OVOS-INTENT-4§6.3#5	todo
+OVOS-INTENT-4	6.3	548e127f	OVOS-INTENT-4§6.3#6	todo
+OVOS-INTENT-4	6.3	a8df7f0d	OVOS-INTENT-4§6.3#7	todo
+OVOS-INTENT-4	7.2	526cc669	OVOS-INTENT-4§7.2#1	todo
+OVOS-INTENT-4	7.2	53febd3c	OVOS-INTENT-4§7.2#2	todo
+OVOS-INTENT-4	7.2	3246a268	OVOS-INTENT-4§7.2#3	todo
+OVOS-INTENT-4	7.2	46b4145a	OVOS-INTENT-4§7.2#4	todo
+OVOS-INTENT-4	8.4	d93edad3	OVOS-INTENT-4§8.4#1	todo
+OVOS-INTENT-4	8.5	fd56a8cd	OVOS-INTENT-4§8.5#1	todo
+OVOS-INTENT-4	8.6	c9a27c6f	OVOS-INTENT-4§8.6#1	todo
+OVOS-INTENT-4	10	904541e9	OVOS-INTENT-4§10#1	todo
+OVOS-INTENT-4	10	97730a9e	OVOS-INTENT-4§10#2	todo
+OVOS-INTENT-4	10.2	bcda18f0	OVOS-INTENT-4§10.2#1	todo
+OVOS-INTENT-4	11.4	bd303936	OVOS-INTENT-4§11.4#1	todo
+OVOS-INTENT-4	12	bf0b0ce8	OVOS-INTENT-4§12#1	todo
+OVOS-INTENT-4	12	09480662	OVOS-INTENT-4§12#2	todo
+OVOS-INTENT-4	12	ab23ae7e	OVOS-INTENT-4§12#3	todo
+OVOS-INTENT-4	12	f361d1e7	OVOS-INTENT-4§12#4	todo
+OVOS-INTENT-4	12	5559ab9e	OVOS-INTENT-4§12#5	todo
+OVOS-INTENT-4	12	854260d3	OVOS-INTENT-4§12#6	todo
+OVOS-INTENT-4	12	ff6fc14c	OVOS-INTENT-4§12#7	todo
+OVOS-INTENT-4	12	0c4cfc40	OVOS-INTENT-4§12#8	todo
+OVOS-INTENT-4	12	a711af31	OVOS-INTENT-4§12#9	todo
+OVOS-INTENT-4	12	a07be44b	OVOS-INTENT-4§12#10	todo
+OVOS-INTENT-4	12	e9bc686d	OVOS-INTENT-4§12#11	todo
+OVOS-INTENT-4	12	ef67c91a	OVOS-INTENT-4§12#12	todo
+OVOS-INTENT-4	12	0db7e040	OVOS-INTENT-4§12#13	todo
+OVOS-INTENT-4	12	4f9211ff	OVOS-INTENT-4§12#14	todo
+OVOS-INTENT-4	12	b0b7378b	OVOS-INTENT-4§12#15	todo
+OVOS-INTENT-4	12	83abd5ce	OVOS-INTENT-4§12#16	todo
+OVOS-INTENT-4	12	8a7103f8	OVOS-INTENT-4§12#17	todo
+OVOS-INTENT-4	12	1671dc44	OVOS-INTENT-4§12#18	todo
+OVOS-INTENT-4	12	21900d55	OVOS-INTENT-4§12#19	todo
+OVOS-INTENT-4	12	f9ed4ccf	OVOS-INTENT-4§12#20	todo
+OVOS-INTENT-4	12	2a436ecf	OVOS-INTENT-4§12#21	todo
+OVOS-INTENT-4	12	18372d22	OVOS-INTENT-4§12#22	todo
+OVOS-INTENT-4	12	674b70ed	OVOS-INTENT-4§12#23	todo
+OVOS-MSG-1	2	b7cc7bc3	OVOS-MSG-1§2#1	tested	test/conformance/test_msg1_conformance.py::TestSec2Envelope::test_absent_data_context_default_to_empty	A payload with only `type` deserializes with `data` and `context` equal to `{}`.
+OVOS-MSG-1	2	78b1ffb5	OVOS-MSG-1§2#2	tested	test/conformance/test_msg1_conformance.py::TestSec2Envelope::test_serialized_has_only_envelope_keys	The serialized Message has the three envelope keys and no other.
+OVOS-MSG-1	2	00394ae6	OVOS-MSG-1§2#3	tested	test/conformance/test_msg1_conformance.py::TestSec2Envelope::test_unknown_top_level_key_ignored test/conformance/test_msg1_conformance.py::TestSec2Envelope::test_reference_ignores_unknown_top_level_key	A payload with one more top-level key deserializes, and the key is not in the Message.
+OVOS-MSG-1	2.1	c8204baa	OVOS-MSG-1§2.1#1	gap		No test serializes a `type` with a character outside the set, for example `/` or a non-ASCII letter.
+OVOS-MSG-1	2.1	d75deb64	OVOS-MSG-1§2.1#2	tested	test/conformance/test_msg1_conformance.py::TestSec21Type::test_whitespace_in_type_is_nonconformant	A `type` with a space does not serialize.
+OVOS-MSG-1	2.1	cc6a5eb2	OVOS-MSG-1§2.1#3	gap		No test serializes a `type` that begins or ends with a separator, or holds two adjacent separators.
+OVOS-MSG-1	2.1	8e0e85b9	OVOS-MSG-1§2.1#4	not-a-clause		The item is a recommendation (lowercase for new topics). The MUST belongs to the intro of the list.
+OVOS-MSG-1	2.1.1	61ebfb87	OVOS-MSG-1§2.1.1#1	gap		The two tests of the identifier separator split strings in the test code. No test asserts that a component rejects, or never emits, a dispatch topic with two `:`.
+OVOS-MSG-1	2.1.1	fff2acad	OVOS-MSG-1§2.1.1#2	not-observable		The clause binds the authors of a specification.
+OVOS-MSG-1	2.1.1	fc64fb5a	OVOS-MSG-1§2.1.1#3	gap		No test reads the topics that a component emits and looks for a `:` outside the dispatch shapes that the specifications define.
+OVOS-MSG-1	2.1.1	6ab01715	OVOS-MSG-1§2.1.1#4	gap		No test reads the topics that the stack emits and asserts that an event, request, response or lifecycle topic holds no `:`.
+OVOS-MSG-1	2.2	6e397c43	OVOS-MSG-1§2.2#1	tested	test/conformance/test_msg1_conformance.py::TestSec22Data::test_data_key_order_not_significant	Two payloads that differ in the order of the `data` keys deserialize to equal maps. The producer half is not observable.
+OVOS-MSG-1	2.3	80d37723	OVOS-MSG-1§2.3#1	tested	test/conformance/test_msg1_conformance.py::TestSec23Context::test_unknown_context_key_tolerated	An unknown `context` key deserializes with no error and keeps its value.
+OVOS-MSG-1	3.2	23d09085	OVOS-MSG-1§3.2#1	gap		No test sends a Message whose `source` is not its producer and asserts that a consumer does not take it as the identity.
+OVOS-MSG-1	3.3	e6b3093f	OVOS-MSG-1§3.3#1	tested	test/conformance/test_msg1_producers_conformance.py::TestEnclosureAPI::test_source_message_destination_is_a_string test/conformance/test_msg1_producers_conformance.py::TestListenerContext::test_transformers_default_context_destination_is_a_string	The default context of the enclosure API and of the listener transformers has a non-empty string `destination`. No test covers the Message class or another producer.
+OVOS-MSG-1	3.3	4a4e86ae	OVOS-MSG-1§3.3#2	gap		No test delivers a Message with `destination` equal to the empty string and asserts that a consumer treats it as a broadcast.
+OVOS-MSG-1	3.4	5097f267	OVOS-MSG-1§3.4#1	tested	test/conformance/test_msg1_conformance.py::TestSec3Routing::test_source_destination_round_trip_opaque	A `source` and a `destination` with separator characters keep their exact value through serialization.
+OVOS-MSG-1	4.1	2dbaabd6	OVOS-MSG-1§4.1#1	tested	test/conformance/test_msg1_conformance.py::TestSec4Session::test_forward_preserves_session_unchanged test/conformance/test_msg1_conformance.py::TestSec4Session::test_reply_preserves_session_unchanged	`forward` and `reply` carry the session of the source Message.
+OVOS-MSG-1	4.1	d453e570	OVOS-MSG-1§4.1#2	not-a-clause		The sentence gives the reason for the MUST of the sentence before it.
+OVOS-MSG-1	4.1	44664984	OVOS-MSG-1§4.1#3	tested	test/conformance/test_msg1_conformance.py::TestSec4Session::test_forward_preserves_session_unchanged test/conformance/test_msg1_conformance.py::TestSec4Session::test_reply_preserves_session_unchanged test/conformance/test_msg1_conformance.py::TestSec4Session::test_forward_does_not_mutate_source_session	The derived Message has an equal session, and a change of the derived context does not reach the source. No test has a component at a mutation boundary.
+OVOS-MSG-1	4.1	0dfa42a7	OVOS-MSG-1§4.1#4	gap		The forward and reply tests carry the fields of a default session. No test has a session field that the component does not know, or a component at a mutation boundary.
+OVOS-MSG-1	5.3	1bd6de95	OVOS-MSG-1§5.3#1	gap		No test calls `response` on a topic that ends in `.response` or holds a `:`.
+OVOS-MSG-1	5.3	9f997901	OVOS-MSG-1§5.3#2	not-observable		The clause binds what an asking component assumes. No message shows an assumption.
+OVOS-MSG-1	6	7d1c3f82	OVOS-MSG-1§6#1	tested	test/conformance/test_msg1_conformance.py::TestSec6Serialization::test_key_order_not_relied_on	A serialization with the keys in another order deserializes to an equal Message.
+OVOS-MSG-1	6	9c478cfe	OVOS-MSG-1§6#2	tested	test/conformance/test_msg1_conformance.py::TestSec6Serialization::test_non_finite_number_rejected_on_serialize	A Message with a non-finite number in `data` does not serialize.
+OVOS-MSG-1	6	0327d2e4	OVOS-MSG-1§6#3	tested	test/conformance/test_msg1_conformance.py::TestSec6Serialization::test_unparsable_payload_treated_as_malformed	A payload that is not JSON raises on deserialization.
+OVOS-MSG-1	6.1	7942ce4e	OVOS-MSG-1§6.1#1	gap		No test sends a malformed frame to a live bus client and asserts that no handler runs and nothing is derived.
+OVOS-MSG-1	6.1	ebb7c7fe	OVOS-MSG-1§6.1#2	gap		No test sends a malformed frame to a live bus client and asserts that the connection and each subscription stay.
+OVOS-MSG-1	7	c87f8144	OVOS-MSG-1§7#1	tested	test/conformance/test_msg1_conformance.py::TestSec21Type::test_empty_type_is_nonconformant_on_serialize test/conformance/test_msg1_conformance.py::TestSec21Type::test_whitespace_in_type_is_nonconformant test/conformance/test_msg1_conformance.py::TestSec2Envelope::test_serialized_has_only_envelope_keys	An empty `type` and a `type` with a space do not serialize, and the envelope has no extra key. The character set and the empty segment have no test (§2.1).
+OVOS-MSG-1	7	167b55b7	OVOS-MSG-1§7#2	tested	test/conformance/test_msg1_conformance.py::TestSec7Conformance::test_producer_data_context_are_objects	The serialized `data` and `context` are objects.
+OVOS-MSG-1	7	23978866	OVOS-MSG-1§7#3	tested	test/conformance/test_msg1_conformance.py::TestSec52Reply::test_reply_swaps_when_both_present test/conformance/test_msg1_conformance.py::TestSec52Reply::test_reply_source_only_addresses_back test/conformance/test_msg1_conformance.py::TestSec52Reply::test_reply_destination_only_sets_source test/conformance/test_msg1_conformance.py::TestSec51Forward::test_forward_preserves_routing_keys	`reply` swaps `source` and `destination`, also when only one is set; `forward` keeps both.
+OVOS-MSG-1	7	fbc25177	OVOS-MSG-1§7#4	tested	test/conformance/test_msg1_conformance.py::TestSec4Session::test_forward_preserves_session_unchanged test/conformance/test_msg1_conformance.py::TestSec4Session::test_reply_preserves_session_unchanged	`forward` and `reply` carry the session unchanged. No test has a component at a mutation boundary of OVOS-SESSION-2 §2.6.
+OVOS-MSG-1	7	5d6b5aa3	OVOS-MSG-1§7#5	tested	test/conformance/test_msg1_conformance.py::TestSec6Serialization::test_serialized_is_single_json_object test/conformance/test_msg1_conformance.py::TestSec6Serialization::test_non_finite_number_rejected_on_serialize	The serialization is one JSON object, and a non-finite number does not serialize.
+OVOS-MSG-1	7	f2fb0986	OVOS-MSG-1§7#6	gap		One test covers a payload that is not JSON. No test deserializes a missing, non-string or empty `type`, a `type` outside §2.1, or a `data` or `context` that is not an object, and none asserts the drop of §6.1.
+OVOS-MSG-1	7	0df92c0d	OVOS-MSG-1§7#7	tested	test/conformance/test_msg1_conformance.py::TestSec2Envelope::test_unknown_top_level_key_ignored test/conformance/test_msg1_conformance.py::TestSec2Envelope::test_reference_ignores_unknown_top_level_key	A payload with one more top-level key deserializes, and the key is not in the Message.
+OVOS-MSG-1	7	337db8c7	OVOS-MSG-1§7#8	tested	test/conformance/test_msg1_conformance.py::TestSec2Envelope::test_absent_data_context_default_to_empty	A payload with only `type` deserializes with `data` and `context` equal to `{}`.
+OVOS-MSG-1	7	b4205d4c	OVOS-MSG-1§7#9	tested	test/conformance/test_msg1_conformance.py::TestSec23Context::test_unknown_context_key_tolerated test/conformance/test_msg1_conformance.py::TestSec23Context::test_empty_context_tolerated	An unknown `context` key and an empty `context` deserialize with no error.
+OVOS-MSG-1	7	f6ab8bc9	OVOS-MSG-1§7#10	tested	test/conformance/test_msg1_conformance.py::TestSec3Routing::test_source_destination_round_trip_opaque	A `source` and a `destination` with separator characters keep their exact value through serialization.
+OVOS-MSG-1	7	8c62b321	OVOS-MSG-1§7#11	tested	test/conformance/test_msg1_conformance.py::TestSec7Conformance::test_consumer_accepts_bare_type_message test/conformance/test_msg1_conformance.py::TestSec3Routing::test_absent_destination_is_broadcast	A Message with only `type`, and one with no `destination`, deserialize with no error.
+OVOS-MSG-1	7	afb6ce8c	OVOS-MSG-1§7#12	not-a-clause		A scope statement: it lists what the specification does not define.
+OVOS-OCP-1	2	b7fb59dc	OVOS-OCP-1§2#1	todo
+OVOS-OCP-1	2	de446145	OVOS-OCP-1§2#2	todo
+OVOS-OCP-1	2	b1ad9df5	OVOS-OCP-1§2#3	todo
+OVOS-OCP-1	2	379090a8	OVOS-OCP-1§2#4	todo
+OVOS-OCP-1	3	ea7eb87a	OVOS-OCP-1§3#1	todo
+OVOS-OCP-1	3.2	8240fcb5	OVOS-OCP-1§3.2#1	todo
+OVOS-OCP-1	3.3	98859cbb	OVOS-OCP-1§3.3#1	todo
+OVOS-OCP-1	3.3	673d01e1	OVOS-OCP-1§3.3#2	todo
+OVOS-OCP-1	3.4	2610780c	OVOS-OCP-1§3.4#1	todo
+OVOS-OCP-1	3.4	e73eff9a	OVOS-OCP-1§3.4#2	todo
+OVOS-OCP-1	4	b1ce8689	OVOS-OCP-1§4#1	todo
+OVOS-OCP-1	4.1	91558078	OVOS-OCP-1§4.1#1	todo
+OVOS-OCP-1	4.2	3718c2ca	OVOS-OCP-1§4.2#1	todo
+OVOS-OCP-1	4.2	329d742c	OVOS-OCP-1§4.2#2	todo
+OVOS-OCP-1	4.2.1	08e8ba27	OVOS-OCP-1§4.2.1#1	todo
+OVOS-OCP-1	4.3	6d901203	OVOS-OCP-1§4.3#1	todo
+OVOS-OCP-1	4.3.1	d0ae2407	OVOS-OCP-1§4.3.1#1	todo
+OVOS-OCP-1	4.3.1	560cb610	OVOS-OCP-1§4.3.1#2	todo
+OVOS-OCP-1	4.3.1	9c2526e9	OVOS-OCP-1§4.3.1#3	todo
+OVOS-OCP-1	4.4	2b87bba4	OVOS-OCP-1§4.4#1	todo
+OVOS-OCP-1	4.4	5fb681e7	OVOS-OCP-1§4.4#2	todo
+OVOS-OCP-1	4.4.1	e0a35ab7	OVOS-OCP-1§4.4.1#1	todo
+OVOS-OCP-1	4.4.2	642ed839	OVOS-OCP-1§4.4.2#1	todo
+OVOS-OCP-1	4.4.3	f96c0775	OVOS-OCP-1§4.4.3#1	todo
+OVOS-OCP-1	4.4.3	887a4b3d	OVOS-OCP-1§4.4.3#2	todo
+OVOS-OCP-1	4.5	142f45a9	OVOS-OCP-1§4.5#1	todo
+OVOS-OCP-1	4.5	a8782b74	OVOS-OCP-1§4.5#2	todo
+OVOS-OCP-1	4.5.1	d4e4c1c2	OVOS-OCP-1§4.5.1#1	todo
+OVOS-OCP-1	4.5.1	3a45513b	OVOS-OCP-1§4.5.1#2	todo
+OVOS-OCP-1	4.5.2	79d0047a	OVOS-OCP-1§4.5.2#1	todo
+OVOS-OCP-1	4.6	c21f1ab3	OVOS-OCP-1§4.6#1	todo
+OVOS-OCP-1	4.6	e8277154	OVOS-OCP-1§4.6#2	todo
+OVOS-OCP-1	4.6	bf7b0735	OVOS-OCP-1§4.6#3	todo
+OVOS-OCP-1	5	cd47a11e	OVOS-OCP-1§5#1	todo
+OVOS-OCP-1	5	02aece6e	OVOS-OCP-1§5#2	todo
+OVOS-OCP-1	6	3664a7a4	OVOS-OCP-1§6#1	todo
+OVOS-OCP-1	6.1	ed6ca1b4	OVOS-OCP-1§6.1#1	todo
+OVOS-OCP-1	6.1	79fbb991	OVOS-OCP-1§6.1#2	todo
+OVOS-OCP-1	6.2	4f51e105	OVOS-OCP-1§6.2#1	todo
+OVOS-OCP-1	6.3	65a84e50	OVOS-OCP-1§6.3#1	todo
+OVOS-OCP-1	7	ba8def88	OVOS-OCP-1§7#1	todo
+OVOS-OCP-1	7	52ba394c	OVOS-OCP-1§7#2	todo
+OVOS-OCP-1	8	9c9caae4	OVOS-OCP-1§8#1	todo
+OVOS-OCP-1	8	33d0dcea	OVOS-OCP-1§8#2	todo
+OVOS-OCP-1	8	3af7b8b3	OVOS-OCP-1§8#3	todo
+OVOS-OCP-1	8	64b30060	OVOS-OCP-1§8#4	todo
+OVOS-OCP-1	8	22e2c311	OVOS-OCP-1§8#5	todo
+OVOS-OCP-1	8	f2941e6c	OVOS-OCP-1§8#6	todo
+OVOS-OCP-1	8	2c293ab0	OVOS-OCP-1§8#7	todo
+OVOS-OCP-1	8	11d7910a	OVOS-OCP-1§8#8	todo
+OVOS-OCP-1	8	f0ce9d20	OVOS-OCP-1§8#9	todo
+OVOS-PERSONA-1	3	dd50280c	OVOS-PERSONA-1§3#1	todo
+OVOS-PERSONA-1	4	a9d7da56	OVOS-PERSONA-1§4#1	todo
+OVOS-PERSONA-1	6	22c2686c	OVOS-PERSONA-1§6#1	todo
+OVOS-PERSONA-1	7.2	fbf62c11	OVOS-PERSONA-1§7.2#1	todo
+OVOS-PERSONA-1	7.2	10c20361	OVOS-PERSONA-1§7.2#2	todo
+OVOS-PERSONA-1	8.3	d21d99b1	OVOS-PERSONA-1§8.3#1	todo
+OVOS-PERSONA-1	8.5	ed2490c6	OVOS-PERSONA-1§8.5#1	todo
+OVOS-PERSONA-1	8.5	21b6eaa4	OVOS-PERSONA-1§8.5#2	todo
+OVOS-PERSONA-1	8.5	7989d54a	OVOS-PERSONA-1§8.5#3	todo
+OVOS-PERSONA-1	8.5	520d2697	OVOS-PERSONA-1§8.5#4	todo
+OVOS-PERSONA-1	8.5	0c567b80	OVOS-PERSONA-1§8.5#5	todo
+OVOS-PERSONA-1	8.6	ccf22b76	OVOS-PERSONA-1§8.6#1	todo
+OVOS-PERSONA-1	8.7	99529f0c	OVOS-PERSONA-1§8.7#1	todo
+OVOS-PERSONA-1	9	5225b15f	OVOS-PERSONA-1§9#1	todo
+OVOS-PERSONA-1	9	88f32601	OVOS-PERSONA-1§9#2	todo
+OVOS-PERSONA-1	9	e9f5accb	OVOS-PERSONA-1§9#3	todo
+OVOS-PERSONA-1	9	10e5425b	OVOS-PERSONA-1§9#4	todo
+OVOS-PERSONA-1	10	c0424653	OVOS-PERSONA-1§10#1	todo
+OVOS-PERSONA-1	11	591d5d5c	OVOS-PERSONA-1§11#1	todo
+OVOS-PERSONA-1	12	eda0338c	OVOS-PERSONA-1§12#1	todo
+OVOS-PERSONA-1	12	4a12bbed	OVOS-PERSONA-1§12#2	todo
+OVOS-PERSONA-1	12	868a426e	OVOS-PERSONA-1§12#3	todo
+OVOS-PERSONA-1	12	c6ad7989	OVOS-PERSONA-1§12#4	todo
+OVOS-PERSONA-1	12	95e313ef	OVOS-PERSONA-1§12#5	todo
+OVOS-PERSONA-1	12	d2d2d733	OVOS-PERSONA-1§12#6	todo
+OVOS-PERSONA-1	12	62015829	OVOS-PERSONA-1§12#7	todo
+OVOS-PERSONA-1	12	430de129	OVOS-PERSONA-1§12#8	todo
+OVOS-PERSONA-1	12	493b5533	OVOS-PERSONA-1§12#9	todo
+OVOS-PERSONA-1	12	fc56deeb	OVOS-PERSONA-1§12#10	todo
+OVOS-PERSONA-1	12	53333835	OVOS-PERSONA-1§12#11	todo
+OVOS-PERSONA-1	12	20ac9792	OVOS-PERSONA-1§12#12	todo
+OVOS-PIPELINE-1	3	c7a451c9	OVOS-PIPELINE-1§3#1	gap		No test loads a plugin under a `pipeline_id` holding `:`, `.` or another character outside `[A-Za-z0-9_-]`; a test must assert the plugin is not loaded.
+OVOS-PIPELINE-1	3	e3c501fd	OVOS-PIPELINE-1§3#2	gap		No test loads a plugin under a malformed `pipeline_id`; a test must assert it is refused (the SHOULD log is optional).
+OVOS-PIPELINE-1	3	397e12e6	OVOS-PIPELINE-1§3#3	gap		No test loads two plugins with one `pipeline_id`; a test must assert the second is refused and the refusal is visible to the deployer (log or error).
+OVOS-PIPELINE-1	3	61193dec	OVOS-PIPELINE-1§3#4	gap		No test loads a duplicate id; a test must assert the first plugin still answers `match` after the second is refused.
+OVOS-PIPELINE-1	4	0b767e4b	OVOS-PIPELINE-1§4#1	gap		No test sends several candidates. Every test sends one; a test must send a list whose winning candidate is not the first and assert the plugin matches it.
+OVOS-PIPELINE-1	4	3cc37eef	OVOS-PIPELINE-1§4#2	gap		No test records the `lang` a plugin receives. A test needs a recording plugin and an entry without `lang`, and must assert every plugin got the same non-empty tag.
+OVOS-PIPELINE-1	4	e005e90f	OVOS-PIPELINE-1§4#3	gap		No test uses a plugin that refines the tag; a test must assert `Match.lang` names the language matched and the plugin does not re-derive it from session evidence.
+OVOS-PIPELINE-1	4.1	9115a093	OVOS-PIPELINE-1§4.1#1	gap		No test returns or inspects `Match.lang` from a plugin; a test must assert a plugin match carries a BCP-47 `lang`.
+OVOS-PIPELINE-1	4.1	2ce84823	OVOS-PIPELINE-1§4.1#2	gap		`test_utterance_forwarded_verbatim` asserts `data.utterance == 'hello'` with one candidate, so a substitution by the first list element passes. No test uses several candidates or a plugin that omits the winner.
+OVOS-PIPELINE-1	4.1	6d8b3713	OVOS-PIPELINE-1§4.1#3	gap		`test_targeted_stop_removes_only_the_target` and `test_global_stop_empties_active_handlers` (STOP-1 suite) fail on a mutant that ignores `Match.updated_session`, but their docstrings name STOP-1 §6.2, not this clause. No test asserts the snapshot on the stages after the dispatch.
+OVOS-PIPELINE-1	4.1	86f96add	OVOS-PIPELINE-1§4.1#4	gap		No test returns a malformed `Match` (missing field, `:` in `skill_id`, empty `utterance`); a test must assert the next plugin is tried and the inbound session is unchanged.
+OVOS-PIPELINE-1	4.1	2066d358	OVOS-PIPELINE-1§4.1#5	gap		No test returns a malformed `Match`; a test must assert the orchestrator does not fill in a missing value and nothing is dispatched for it.
+OVOS-PIPELINE-1	4.2	b4161312	OVOS-PIPELINE-1§4.2#1	gap		Same near tests as §4.1#3 (STOP-1 `TestSec6Session`, docstrings name STOP-1 §6.2 only). No test asserts that an absent `updated_session` carries the inbound session unchanged.
+OVOS-PIPELINE-1	4.2	ec347af5	OVOS-PIPELINE-1§4.2#2	gap		No test returns an `updated_session` with a different `session_id`; a test must assert it is ignored and the round continues on the working session.
+OVOS-PIPELINE-1	4.2	472b603d	OVOS-PIPELINE-1§4.2#3	gap		Plugin-side rule. No test checks that a shipped plugin mutates through a fresh `updated_session` and leaves the inbound session object untouched.
+OVOS-PIPELINE-1	4.4	d028d099	OVOS-PIPELINE-1§4.4#1	gap		Deployment rule. No test reads the shipped match-phase bound and the common-query collection window and asserts bound >= window.
+OVOS-PIPELINE-1	4.4	06a14764	OVOS-PIPELINE-1§4.4#2	gap		No test uses a plugin that outlives the match bound; a test must assert a timeout is treated as a decline and the next plugin runs.
+OVOS-PIPELINE-1	4.4	c70e5d42	OVOS-PIPELINE-1§4.4#3	gap		No test uses a slow plugin whose `Match` arrives after the bound; a test must assert no dispatch, no `updated_session` commit and a single `ovos.utterance.handled`.
+OVOS-PIPELINE-1	4.5	7b27001e	OVOS-PIPELINE-1§4.5#1	gap		No suite tests the poll round correlation. A test must send a pong with a wrong `utterance_id` or `session_id` and assert it does not decide the round.
+OVOS-PIPELINE-1	4.5	86f4604d	OVOS-PIPELINE-1§4.5#2	gap		No suite tests pong validity. A test must assert a silent candidate and a pong with an absent or non-boolean `can_handle` count as `false`.
+OVOS-PIPELINE-1	4.5	f6717b57	OVOS-PIPELINE-1§4.5#3	gap		No test sends a truthy non-boolean `can_handle` (for example `1` or `'true'`) and asserts it is not read as `true`.
+OVOS-PIPELINE-1	4.5	3f9bbfa3	OVOS-PIPELINE-1§4.5#4	gap		`test_pong_from_a_skill_that_is_not_active_is_ignored` (STOP-1 suite) sends a pong from outside the candidate set and asserts it selects nothing, but its docstring names STOP-1 §4.1 only. No test sends a pong after the window closed and asserts it is ignored.
+OVOS-PIPELINE-1	4.5	cb355fa0	OVOS-PIPELINE-1§4.5#5	gap		No test blacklists a candidate skill and sends its pong; a test must assert the pong is discarded before selection.
+OVOS-PIPELINE-1	4.5	f6930a83	OVOS-PIPELINE-1§4.5#6	gap		No test blacklists an intent and sends a pong naming it; a test must assert the pong is discarded.
+OVOS-PIPELINE-1	4.5	e8c3683f	OVOS-PIPELINE-1§4.5#7	gap		No test reads the poll window setting of a poll plugin; a test must assert collection ends at one configurable window per round.
+OVOS-PIPELINE-1	4.5	9820cd30	OVOS-PIPELINE-1§4.5#8	gap		Deployment rule. No test reads the shipped stage match bound and poll window and asserts bound >= window.
+OVOS-PIPELINE-1	4.5	08509191	OVOS-PIPELINE-1§4.5#9	gap		No test makes a low-ranked candidate answer first; a test must assert selection follows the protocol ordering, not arrival order.
+OVOS-PIPELINE-1	5.1	5a1cb348	OVOS-PIPELINE-1§5.1#1	tested	test/conformance/test_pipeline1_conformance.py::TestSec5EffectivePipeline::test_unknown_stage_is_skipped_not_aborted	An unknown id listed before a loaded stage is skipped and the loaded stage still dispatches (a mutant that aborts on an unknown id fails it). The SHOULD log has no test.
+OVOS-PIPELINE-1	5.1	953a5b57	OVOS-PIPELINE-1§5.1#2	gap		`test_unknown_stage_is_skipped_not_aborted` catches an abort, but a mutant that falls back to the default pipeline on an unknown id still passes, because the default also matches `hello`. A test needs a default that cannot match.
+OVOS-PIPELINE-1	5.2	eec7f9f4	OVOS-PIPELINE-1§5.2#1	gap		No test lists a matching plugin in `blacklisted_pipelines`; a test must assert `match` is never called for it and no dispatch occurs.
+OVOS-PIPELINE-1	5.2	fbeb8608	OVOS-PIPELINE-1§5.2#2	gap		No test lists one id in both `session.pipeline` and `blacklisted_pipelines`; a test must assert the plugin is not invoked.
+OVOS-PIPELINE-1	5.2	05b851d5	OVOS-PIPELINE-1§5.2#3	gap		No test sets `blacklisted_pipelines`; a test must assert the listed plugin is skipped with no `match` call and no bus event.
+OVOS-PIPELINE-1	5.2	78b1fd20	OVOS-PIPELINE-1§5.2#4	gap		No test lists an unknown id in `blacklisted_pipelines`; a test must assert the utterance still completes and matches.
+OVOS-PIPELINE-1	5.3	4bd18c6a	OVOS-PIPELINE-1§5.3#1	gap		Field definition of the §5.3 denylist. `test_blacklisted_skill_suppresses_match` is the nearest test; it does not isolate the orchestrator tier (see the §5.3#2 row).
+OVOS-PIPELINE-1	5.3	12d9f930	OVOS-PIPELINE-1§5.3#2	gap		`test_blacklisted_skill_suppresses_match` passes when the orchestrator check is removed (mutant), because the padacioso plugin filters the skill itself. A test needs a plugin that returns the blacklisted `Match` and must assert the next plugin then runs.
+OVOS-PIPELINE-1	5.4	ca42c32f	OVOS-PIPELINE-1§5.4#1	gap		No test sets `blacklisted_intents`; a test must assert a `<skill_id>:<intent_name>` entry stops that match.
+OVOS-PIPELINE-1	5.4	c2ce68c1	OVOS-PIPELINE-1§5.4#2	gap		No test sets `blacklisted_intents`; a test must use a plugin that ignores the field and assert the orchestrator drops the `Match` and continues.
+OVOS-PIPELINE-1	5.4	3f08981b	OVOS-PIPELINE-1§5.4#3	gap		No test sends a bare `intent_name` entry in `blacklisted_intents`; a test must assert it does not deny the intent of every owner.
+OVOS-PIPELINE-1	5.5	bda8b1d1	OVOS-PIPELINE-1§5.5#1	gap		No test blacklists every requested pipeline; a test must assert `ovos.intent.unmatched` and no use of the default-session pipeline.
+OVOS-PIPELINE-1	6.1	c04096b4	OVOS-PIPELINE-1§6.1#1	gap		No test has a metadata transformer that writes `session.pipeline`; a test must assert the same utterance uses it.
+OVOS-PIPELINE-1	6.2	c117884a	OVOS-PIPELINE-1§6.2#1	gap		No test watches the order of the utterance-transformer, metadata-transformer and typed-slots stages against the first `match` call.
+OVOS-PIPELINE-1	6.2	725d8b7c	OVOS-PIPELINE-1§6.2#2	gap		No test makes the utterance-transformer chain return an empty list; a test must assert no plugin is called and `ovos.intent.unmatched` follows.
+OVOS-PIPELINE-1	6.2	2ccf9119	OVOS-PIPELINE-1§6.2#3	gap		No test has two matching stages, so the order of iteration is never seen. A test must list two stages that both match and assert the first one dispatches.
+OVOS-PIPELINE-1	6.2	13209215	OVOS-PIPELINE-1§6.2#4	gap		`test_known_stage_matches` also passes if the default pipeline is used instead of the listed id (the default also matches `hello`). A test must show the plugin of the listed id, and only it, is called.
+OVOS-PIPELINE-1	6.2	6db636d3	OVOS-PIPELINE-1§6.2#5	gap		No test with two plugins that both claim; a test must assert the first surviving `Match` dispatches and a later plugin is never called, including after a rejected first `Match`.
+OVOS-PIPELINE-1	6.2	ed31dac1	OVOS-PIPELINE-1§6.2#6	tested	test/conformance/test_pipeline1_conformance.py::TestSec93Unmatched::test_unmatched_topic_emitted test/conformance/test_pipeline1_conformance.py::TestSec95EndMarker::test_exactly_one_handled_on_no_match	A no-match utterance emits `ovos.intent.unmatched` and one end marker. No test shows it absent on a matched utterance or after a surviving-`Match` rejection.
+OVOS-PIPELINE-1	6.2	61391009	OVOS-PIPELINE-1§6.2#7	gap		No test uses a plugin that raises in `match`; a test must assert the next plugin runs and the utterance does not fail.
+OVOS-PIPELINE-1	6.2	0eec5461	OVOS-PIPELINE-1§6.2#8	gap		No test registers an intent with `required_slots` and returns a `Match` that lacks one; a test must assert the orchestrator drops it.
+OVOS-PIPELINE-1	6.2	14bd5920	OVOS-PIPELINE-1§6.2#9	gap		No test returns a `Match` with a missing required slot; a test must assert the next plugin is tried.
+OVOS-PIPELINE-1	6.2	c5fe5ddf	OVOS-PIPELINE-1§6.2#10	gap		No test returns a `Match` for a plugin-owned or reserved-name intent with no registration row; a test must assert it dispatches unchanged.
+OVOS-PIPELINE-1	6.5	6a9526c7	OVOS-PIPELINE-1§6.5#1	gap		No test runs a handler that blocks for a long time; a test must assert no timeout `ovos.intent.handler.error` is emitted for it.
+OVOS-PIPELINE-1	6.5	cc92ec70	OVOS-PIPELINE-1§6.5#2	gap		No test (in this suite) sends a second `ovos.utterance.handle` while a handler blocks; a test must assert the second lifecycle ends while the first handler still runs.
+OVOS-PIPELINE-1	6.5	93e39538	OVOS-PIPELINE-1§6.5#3	gap		No test uses a plugin that waits for a bus reply during `match`; a test must assert the reply is received and the plugin returns.
+OVOS-PIPELINE-1	7.1	26f2c88d	OVOS-PIPELINE-1§7.1#1	tested	test/conformance/test_pipeline1_conformance.py::TestSec7Dispatch::test_skill_id_stamped	The dispatch of a skill-owned match carries `context['skill_id']` equal to the skill. No test for a self-addressed plugin dispatch.
+OVOS-PIPELINE-1	7.1	0033ecab	OVOS-PIPELINE-1§7.1#2	gap		`test_pipeline_id_stamped` asserts only a truthy value; a mutant that stamps `bogus-plugin` passes it. A test must assert the exact `pipeline_id` of the plugin that matched.
+OVOS-PIPELINE-1	7.1	9c7e47cb	OVOS-PIPELINE-1§7.1#3	gap		`test_active_handlers_spec_field` and `test_activation_updates_session_active_skills` assert the skill is present after a dispatch, not that it is at the head or has `activated_at`; the dedup test calls the bus-client `Session` directly. No test of head, timestamp, eviction.
+OVOS-PIPELINE-1	7.1	da5ce2c1	OVOS-PIPELINE-1§7.1#4	gap		No test dispatches the reserved names (`converse`, `response`, `stop`, `common_query` suppress; `fallback` pushes) and asserts `active_handlers` per name, keyed on the name not the plugin.
+OVOS-PIPELINE-1	7.1	d42f5bae	OVOS-PIPELINE-1§7.1#5	gap		No test builds `active_handlers` with distinct `activated_at` values in non-head order and asserts a consumer picks the highest.
+OVOS-PIPELINE-1	7.1	3331228e	OVOS-PIPELINE-1§7.1#6	gap		No test builds `active_handlers` with equal `activated_at` and asserts a consumer picks the entry nearest the head.
+OVOS-PIPELINE-1	7.1	e623eee2	OVOS-PIPELINE-1§7.1#7	gap		No test shows a consumer using its own recency order. A test must give a list where another order differs and assert the §7.1 order wins.
+OVOS-PIPELINE-1	7.2	0f4f590d	OVOS-PIPELINE-1§7.2#1	gap		No test subscribes a shipped skill handler (ovos-workshop) to a `<skill_id>:<intent_name>` topic of another `skill_id` and sends a dispatch on it; a test must assert the handler does not run.
+OVOS-PIPELINE-1	7.3	35ccd531	OVOS-PIPELINE-1§7.3#1	gap		`test_reserved_stop_registration_not_dispatched` (strict xfail) registers through the legacy `padatious:register_intent` topic, not an INTENT-4 registration, and covers only `stop`. A test must register each reserved name via INTENT-4 and assert it is not indexed.
+OVOS-PIPELINE-1	8.1	da519d1b	OVOS-PIPELINE-1§8.1#1	tested	test/conformance/test_pipeline1_conformance.py::TestSec8HandlerTrio::test_handler_trio_topics	One `start` for the dispatch, before the dispatch topic and before `complete`. No test of "immediately": a `start` that goes out earlier in the round, before `ovos.intent.matched`, passes.
+OVOS-PIPELINE-1	8.1	28bad0cf	OVOS-PIPELINE-1§8.1#2	tested	test/conformance/test_pipeline1_conformance.py::TestSec8HandlerTrio::test_handler_trio_topics test/conformance/test_pipeline1_conformance.py::TestSec81HandlerError::test_error_topic_emitted	A normal return gets one `complete` and no `error`; a raise gets one `error` and no `complete`; each comes after the dispatch and before the end marker. No test of the timeout error (§8.3).
+OVOS-PIPELINE-1	8.2	32f289d5	OVOS-PIPELINE-1§8.2#1	gap		No test sends a shipped trio consumer (the ovos-gui status relay, the ovos-core legacy stop bridge) an `ovos.intent.handler.*` Message whose `data` holds only the §8.2 fields; a test must assert the consumer still acts on it.
+OVOS-PIPELINE-1	8.3	22749dc3	OVOS-PIPELINE-1§8.3#1	gap		No test bounds handler time or runs a handler past it; a test must assert `ovos.intent.handler.error` with a timeout `exception`, then one `ovos.utterance.handled`.
+OVOS-PIPELINE-1	8.3	9ca3fb95	OVOS-PIPELINE-1§8.3#2	gap		No test of a handler timeout; a test must assert the dispatch topic is emitted once for the match.
+OVOS-PIPELINE-1	9.1	da014ce0	OVOS-PIPELINE-1§9.1#1	gap		No test reads a shipped producer's entry message; a test must assert `lang` is absent when the producer does not know it.
+OVOS-PIPELINE-1	9.1	8abb5aba	OVOS-PIPELINE-1§9.1#2	gap		No test records the `lang` passed to each `match` call; a test must assert the same resolved tag reaches every plugin.
+OVOS-PIPELINE-1	9.1.1	1b365e6f	OVOS-PIPELINE-1§9.1.1#1	gap		No test supplies `context.utterance_id` on the entry message; a test must assert the orchestrator replaces it with its own value, once.
+OVOS-PIPELINE-1	9.1.1	05e6ee2a	OVOS-PIPELINE-1§9.1.1#2	gap		No test checks `utterance_id` on later messages; a test must assert it is unchanged on every message of the lifecycle.
+OVOS-PIPELINE-1	9.1.1	a7c27bfa	OVOS-PIPELINE-1§9.1.1#3	gap		No test sends two utterances and compares `utterance_id`; a test must assert the ids differ.
+OVOS-PIPELINE-1	9.2	46603fba	OVOS-PIPELINE-1§9.2#1	gap		No test emits `ovos.intent.matched` alone; a test must assert no handler runs because of it.
+OVOS-PIPELINE-1	9.3	fbd4d658	OVOS-PIPELINE-1§9.3#1	gap		No test watches for a new `ovos.utterance.handle` after `ovos.intent.unmatched`; a test must assert none is emitted.
+OVOS-PIPELINE-1	9.3	e31e89ed	OVOS-PIPELINE-1§9.3#2	gap		`test_unmatched_topic_emitted` asserts `ovos.intent.unmatched` is present and the exact-one test counts `ovos.utterance.handled`; no test asserts `handled` follows `unmatched` immediately.
+OVOS-PIPELINE-1	9.5	01931e59	OVOS-PIPELINE-1§9.5#1	tested	test/conformance/test_pipeline1_conformance.py::TestSec95EndMarker::test_exactly_one_handled_on_no_match test/conformance/test_pipeline1_conformance.py::TestSec95EndMarker::test_exactly_one_handled_on_stop test/conformance/test_pipeline1_conformance.py::TestSec64Cancelled::test_cancelled_terminates_once test/conformance/test_pipeline1_conformance.py::TestSec81HandlerError::test_error_still_terminates_once test/conformance/test_stop1_conformance.py::TestSec5GlobalStop::test_global_stop_terminates test/conformance/test_converse1_conformance.py::TestSec4ConverseRoundTrip::test_followup_terminates_once test/conformance/test_persona1_conformance.py::TestSec8Handler::test_handler_terminates_once	Each test counts `ovos.utterance.handled` == 1 on no-match, global stop, cancel, raising handler, converse and persona paths. No test of a handler timeout or a dropped malformed session (no end marker).
+OVOS-PIPELINE-1	9.6	8c082bf9	OVOS-PIPELINE-1§9.6#1	tested	test/conformance/test_pipeline1_conformance.py::TestSec96Speak::test_speak_topic	The speak Message comes after the dispatch and carries its whole `context.session`, its `utterance_id` and the `skill_id`. The fixture is one ovos-workshop skill; no test of a shipped skill, and no assertion on the other context keys.
+OVOS-PIPELINE-1	10	ecb8497f	OVOS-PIPELINE-1§10#1	gap		No test sends `ovos.pipeline.<pipeline_id>.intents.list` to a plugin; a test must assert every shipped plugin answers, with an empty `intents` array when nothing is loaded.
+OVOS-PIPELINE-1	10.1	3623e931	OVOS-PIPELINE-1§10.1#1	not-observable		The rule binds any consumer that wants one plugin's intents; no shipped consumer is named, so there is no artifact to test.
+OVOS-PIPELINE-1	10.2	c5797836	OVOS-PIPELINE-1§10.2#1	gap		No test sends the query; a test must assert the response is a `reply` derivation (same session, routing flipped).
+OVOS-PIPELINE-1	10.2	6a092584	OVOS-PIPELINE-1§10.2#2	not-observable		Binds a consumer that must not require extra per-intent fields; no artifact exists.
+OVOS-PIPELINE-1	10.4	364f6039	OVOS-PIPELINE-1§10.4#1	not-observable		Binds what a consumer assumes about earlier broadcasts; no artifact exists.
+OVOS-PIPELINE-1	10.4	2d0a503c	OVOS-PIPELINE-1§10.4#2	gap		No test sends the query for a plugin's own id; a test must assert exactly one answer arrives for each query.
+OVOS-PIPELINE-1	11	b518157b	OVOS-PIPELINE-1§11#1	gap		`test_entry_topic_consumed` runs with dual emit on, where the bus also delivers `ovos.utterance.handle` to a `recognizer_loop:utterance` subscriber, so a mutant that subscribes only to the legacy topic passes. A test must send the entry with `emit_legacy` off and assert `ovos.utterance.handled` follows.
+OVOS-PIPELINE-1	11	8d1ee70e	OVOS-PIPELINE-1§11#2	gap		`test_exactly_one_handled_*` count the end marker, not the lifecycle. No test counts `ovos.intent.matched` or dispatches for one entry message.
+OVOS-PIPELINE-1	11	13c4d363	OVOS-PIPELINE-1§11#3	tested	test/conformance/test_pipeline1_conformance.py::TestSec95EndMarker::test_exactly_one_handled_on_no_match test/conformance/test_pipeline1_conformance.py::TestSec95EndMarker::test_exactly_one_handled_on_stop test/conformance/test_pipeline1_conformance.py::TestSec64Cancelled::test_cancelled_terminates_once test/conformance/test_pipeline1_conformance.py::TestSec81HandlerError::test_error_still_terminates_once	Repeats §9.5: one `ovos.utterance.handled` on no-match, global stop, cancel and a raising handler. No test of the timeout path.
+OVOS-PIPELINE-1	11	81ae63d9	OVOS-PIPELINE-1§11#4	gap		No test records the `lang` of each `match` call; a test must assert one resolution and the same tag for every plugin.
+OVOS-PIPELINE-1	11	84d13f0c	OVOS-PIPELINE-1§11#5	gap		No test has a metadata transformer that changes `session.pipeline`, and none has a two-stage order. A test must assert composition after the chain and in-order first-survivor stop.
+OVOS-PIPELINE-1	11	0368ee9a	OVOS-PIPELINE-1§11#6	gap		No test returns a malformed `Match`; a test must assert the next plugin runs.
+OVOS-PIPELINE-1	11	8b89d444	OVOS-PIPELINE-1§11#7	gap		`test_blacklisted_skill_suppresses_match` passes without the orchestrator check (mutant, the plugin filters). No test of `blacklisted_intents`. A test must use a plugin that ignores both fields.
+OVOS-PIPELINE-1	11	170bece1	OVOS-PIPELINE-1§11#8	gap		No test returns a `Match` missing a required slot; a test must assert it is dropped and iteration continues.
+OVOS-PIPELINE-1	11	b20640e6	OVOS-PIPELINE-1§11#9	gap		No test sets `data.typed_slots` on an entry message; a test must assert the dispatch carries it without unregistered types and the backstops ignore it.
+OVOS-PIPELINE-1	11	697eb2ca	OVOS-PIPELINE-1§11#10	gap		No test uses a plugin that returns after the match bound; a test must assert the late `Match` is never dispatched.
+OVOS-PIPELINE-1	11	d298b91d	OVOS-PIPELINE-1§11#11	tested	test/conformance/test_pipeline1_conformance.py::TestSec5EffectivePipeline::test_unknown_stage_is_skipped_not_aborted	Same test as §5.1#1: an unknown id is skipped and the utterance still matches (mutant that aborts fails it). The default-pipeline fallback is not caught.
+OVOS-PIPELINE-1	11	f62c9730	OVOS-PIPELINE-1§11#12	tested	test/conformance/test_pipeline1_conformance.py::TestSec93Unmatched::test_unmatched_topic_emitted	A no-match utterance emits `ovos.intent.unmatched`. No test for the plugin-all-declined-after-rejection case.
+OVOS-PIPELINE-1	11	b291b7a1	OVOS-PIPELINE-1§11#13	tested	test/conformance/test_pipeline1_conformance.py::TestSec92Matched::test_matched_notification_emitted	A successful match emits `ovos.intent.matched`. No test asserts it comes before the dispatch.
+OVOS-PIPELINE-1	11	7148de17	OVOS-PIPELINE-1§11#14	tested	test/conformance/test_pipeline1_conformance.py::TestSec7Dispatch::test_dispatch_topic_shape	The dispatch is emitted on exactly `<skill_id>:<intent_name>` of the registered intent. Only a skill-owned match is covered.
+OVOS-PIPELINE-1	11	cc25cc61	OVOS-PIPELINE-1§11#15	gap		`test_skill_id_stamped` covers `skill_id`, but `test_pipeline_id_stamped` asserts only a truthy `pipeline_id` (mutant `bogus-plugin` passes). A test must assert the exact plugin id.
+OVOS-PIPELINE-1	11	16b87ca1	OVOS-PIPELINE-1§11#16	gap		No test asserts the dispatched `skill_id` is at the head of `session.active_handlers` or that a suppressed reserved name leaves it out; the session tests only check presence.
+OVOS-PIPELINE-1	11	085cc309	OVOS-PIPELINE-1§11#17	gap		No test uses a plugin that raises in `match`; a test must assert the next plugin runs and the utterance completes.
+OVOS-PIPELINE-1	11	a5e0085e	OVOS-PIPELINE-1§11#18	gap		Order and exactly one terminal event are tested (see the §8.1 rows). No test of the `error` that a timeout gives (§8.3), so this summary row stays open.
+OVOS-PIPELINE-1	11	dc00a2f8	OVOS-PIPELINE-1§11#19	gap		No test (in this suite) sends a second `ovos.utterance.handle` during a running handler; a test must assert the nested lifecycle ends while the outer handler blocks.
+OVOS-PIPELINE-1	11	d4ed9709	OVOS-PIPELINE-1§11#20	gap		No test uses a plugin that needs a bus round trip inside `match`; a test must assert the reply is serviced and the plugin returns.
+OVOS-PIPELINE-1	11	5125c6a5	OVOS-PIPELINE-1§11#21	gap		No test checks that every shipped pipeline plugin exposes a callable `match(utterances, lang, session)`.
+OVOS-PIPELINE-1	11	5d209758	OVOS-PIPELINE-1§11#22	gap		No test returns a plugin `Match` and checks all five required fields and string slot values; a test must assert each field on a shipped plugin's output.
+OVOS-PIPELINE-1	11	eca57b34	OVOS-PIPELINE-1§11#23	gap		Same rule as §3: no test loads two plugins under one `pipeline_id`; a test must assert the refusal.
+OVOS-PIPELINE-1	11	945310e4	OVOS-PIPELINE-1§11#24	gap		No test sends `ovos.pipeline.<own_pipeline_id>.intents.list` to each shipped plugin; a test must assert a §10.2 response for every query.
+OVOS-SCHEDULER-1	3.1	5aa904b2	OVOS-SCHEDULER-1§3.1#1	todo
+OVOS-SCHEDULER-1	3.1	ed3dd994	OVOS-SCHEDULER-1§3.1#2	todo
+OVOS-SCHEDULER-1	3.1	a1d01cef	OVOS-SCHEDULER-1§3.1#3	todo
+OVOS-SCHEDULER-1	3.2	52a41b0e	OVOS-SCHEDULER-1§3.2#1	todo
+OVOS-SCHEDULER-1	3.3	59ebf850	OVOS-SCHEDULER-1§3.3#1	todo
+OVOS-SCHEDULER-1	3.4.1	c4aa5d12	OVOS-SCHEDULER-1§3.4.1#1	todo
+OVOS-SCHEDULER-1	3.4.1	9afdc209	OVOS-SCHEDULER-1§3.4.1#2	todo
+OVOS-SCHEDULER-1	3.5	9db2d07a	OVOS-SCHEDULER-1§3.5#1	todo
+OVOS-SCHEDULER-1	4	7219c4ec	OVOS-SCHEDULER-1§4#1	todo
+OVOS-SCHEDULER-1	4	3ecfcf1f	OVOS-SCHEDULER-1§4#2	todo
+OVOS-SCHEDULER-1	4.2	7cf194fc	OVOS-SCHEDULER-1§4.2#1	todo
+OVOS-SCHEDULER-1	4.3	bf2069be	OVOS-SCHEDULER-1§4.3#1	todo
+OVOS-SCHEDULER-1	4.3	17f93e32	OVOS-SCHEDULER-1§4.3#2	todo
+OVOS-SCHEDULER-1	5.1	c3d51dc5	OVOS-SCHEDULER-1§5.1#1	todo
+OVOS-SCHEDULER-1	5.1	f6f94831	OVOS-SCHEDULER-1§5.1#2	todo
+OVOS-SCHEDULER-1	5.1	1b0dc473	OVOS-SCHEDULER-1§5.1#3	todo
+OVOS-SCHEDULER-1	5.1	c59d4bf1	OVOS-SCHEDULER-1§5.1#4	todo
+OVOS-SCHEDULER-1	5.1	fd9d8773	OVOS-SCHEDULER-1§5.1#5	todo
+OVOS-SCHEDULER-1	5.2	4a016d29	OVOS-SCHEDULER-1§5.2#1	todo
+OVOS-SCHEDULER-1	5.4	fe12fb99	OVOS-SCHEDULER-1§5.4#1	todo
+OVOS-SCHEDULER-1	5.4	fa98e7e0	OVOS-SCHEDULER-1§5.4#2	todo
+OVOS-SCHEDULER-1	6.1	095a8c91	OVOS-SCHEDULER-1§6.1#1	todo
+OVOS-SCHEDULER-1	6.1	f0a374dd	OVOS-SCHEDULER-1§6.1#2	todo
+OVOS-SCHEDULER-1	6.1	dd929e7b	OVOS-SCHEDULER-1§6.1#3	todo
+OVOS-SCHEDULER-1	6.2	85a5461d	OVOS-SCHEDULER-1§6.2#1	todo
+OVOS-SCHEDULER-1	6.3	fcde95c7	OVOS-SCHEDULER-1§6.3#1	todo
+OVOS-SCHEDULER-1	6.3	e72f03e4	OVOS-SCHEDULER-1§6.3#2	todo
+OVOS-SCHEDULER-1	6.3	7b81db67	OVOS-SCHEDULER-1§6.3#3	todo
+OVOS-SCHEDULER-1	6.3	0da75f0a	OVOS-SCHEDULER-1§6.3#4	todo
+OVOS-SCHEDULER-1	7.1	9555ccd9	OVOS-SCHEDULER-1§7.1#1	todo
+OVOS-SCHEDULER-1	7.2	311b254e	OVOS-SCHEDULER-1§7.2#1	todo
+OVOS-SCHEDULER-1	7.2	d29d47bd	OVOS-SCHEDULER-1§7.2#2	todo
+OVOS-SCHEDULER-1	8	437a0f61	OVOS-SCHEDULER-1§8#1	todo
+OVOS-SCHEDULER-1	8	99890ca1	OVOS-SCHEDULER-1§8#2	todo
+OVOS-SCHEDULER-1	8	a0f4b833	OVOS-SCHEDULER-1§8#3	todo
+OVOS-SCHEDULER-1	8	c2b9cf8e	OVOS-SCHEDULER-1§8#4	todo
+OVOS-SCHEDULER-1	8	bef043bf	OVOS-SCHEDULER-1§8#5	todo
+OVOS-SCHEDULER-1	8	6d54cffc	OVOS-SCHEDULER-1§8#6	todo
+OVOS-SCHEDULER-1	8	53b110a4	OVOS-SCHEDULER-1§8#7	todo
+OVOS-SCHEDULER-1	9	3a2c41f0	OVOS-SCHEDULER-1§9#1	todo
+OVOS-SCHEDULER-1	9	5b5bf01b	OVOS-SCHEDULER-1§9#2	todo
+OVOS-SCHEDULER-1	9	78d49588	OVOS-SCHEDULER-1§9#3	todo
+OVOS-SCHEDULER-1	9	9ecd6a3f	OVOS-SCHEDULER-1§9#4	todo
+OVOS-SCHEDULER-1	9	7c2f8e61	OVOS-SCHEDULER-1§9#5	todo
+OVOS-SCHEDULER-1	9	e73eeb85	OVOS-SCHEDULER-1§9#6	todo
+OVOS-SCHEDULER-1	9	8b64f3f7	OVOS-SCHEDULER-1§9#7	todo
+OVOS-SCHEDULER-1	9	08b154ca	OVOS-SCHEDULER-1§9#8	todo
+OVOS-SCHEDULER-1	9	febdc9ec	OVOS-SCHEDULER-1§9#9	todo
+OVOS-SCHEDULER-1	9	512d1aa7	OVOS-SCHEDULER-1§9#10	todo
+OVOS-SCHEDULER-1	9	a41302c9	OVOS-SCHEDULER-1§9#11	todo
+OVOS-SCHEDULER-1	9	699d2d0d	OVOS-SCHEDULER-1§9#12	todo
+OVOS-SCHEDULER-1	9	565f133a	OVOS-SCHEDULER-1§9#13	todo
+OVOS-SCHEDULER-1	9	ebf6994e	OVOS-SCHEDULER-1§9#14	todo
+OVOS-SCHEDULER-1	9	3134b04b	OVOS-SCHEDULER-1§9#15	todo
+OVOS-SCHEDULER-1	9	fc2c45a9	OVOS-SCHEDULER-1§9#16	todo
+OVOS-SESSION-1	2	00c04e61	OVOS-SESSION-1§2#1	todo
+OVOS-SESSION-1	2	c321001c	OVOS-SESSION-1§2#2	todo
+OVOS-SESSION-1	2	298ef99b	OVOS-SESSION-1§2#3	todo
+OVOS-SESSION-1	2	ff192aa5	OVOS-SESSION-1§2#4	todo
+OVOS-SESSION-1	2	012e2238	OVOS-SESSION-1§2#5	todo
+OVOS-SESSION-1	2.1	3f1c4efd	OVOS-SESSION-1§2.1#1	todo
+OVOS-SESSION-1	2.1	6d6cef3c	OVOS-SESSION-1§2.1#2	todo
+OVOS-SESSION-1	2.1	fba2249c	OVOS-SESSION-1§2.1#3	todo
+OVOS-SESSION-1	2.1	bde2dbaa	OVOS-SESSION-1§2.1#4	todo
+OVOS-SESSION-1	2.2	a14126f7	OVOS-SESSION-1§2.2#1	todo
+OVOS-SESSION-1	2.2	98dfd69c	OVOS-SESSION-1§2.2#2	todo
+OVOS-SESSION-1	2.2	8330e180	OVOS-SESSION-1§2.2#3	todo
+OVOS-SESSION-1	2.2	2b8bbe1d	OVOS-SESSION-1§2.2#4	todo
+OVOS-SESSION-1	2.4	77e03130	OVOS-SESSION-1§2.4#1	todo
+OVOS-SESSION-1	2.4	e2ce65b4	OVOS-SESSION-1§2.4#2	todo
+OVOS-SESSION-1	2.5	25ee382d	OVOS-SESSION-1§2.5#1	todo
+OVOS-SESSION-1	2.5	fc1d3496	OVOS-SESSION-1§2.5#2	todo
+OVOS-SESSION-1	2.5	39cf1706	OVOS-SESSION-1§2.5#3	todo
+OVOS-SESSION-1	2.5	d51567d0	OVOS-SESSION-1§2.5#4	todo
+OVOS-SESSION-1	2.5	b65c352e	OVOS-SESSION-1§2.5#5	todo
+OVOS-SESSION-1	3	02fac332	OVOS-SESSION-1§3#1	todo
+OVOS-SESSION-1	3	e5e5805d	OVOS-SESSION-1§3#2	todo
+OVOS-SESSION-1	3	269ef89f	OVOS-SESSION-1§3#3	todo
+OVOS-SESSION-1	3.1	54777bfe	OVOS-SESSION-1§3.1#1	todo
+OVOS-SESSION-1	3.1	54d4a1ba	OVOS-SESSION-1§3.1#2	todo
+OVOS-SESSION-1	3.1	83919f9e	OVOS-SESSION-1§3.1#3	todo
+OVOS-SESSION-1	3.2.2	ae247ad9	OVOS-SESSION-1§3.2.2#1	todo
+OVOS-SESSION-1	3.2.2	4a947412	OVOS-SESSION-1§3.2.2#2	todo
+OVOS-SESSION-1	3.2.3	85bedd5d	OVOS-SESSION-1§3.2.3#1	todo
+OVOS-SESSION-1	3.2.5	f125e672	OVOS-SESSION-1§3.2.5#1	todo
+OVOS-SESSION-1	3.2.5	d1202ee6	OVOS-SESSION-1§3.2.5#2	todo
+OVOS-SESSION-1	3.2.7	f7967f3b	OVOS-SESSION-1§3.2.7#1	todo
+OVOS-SESSION-1	3.2.7	109184b1	OVOS-SESSION-1§3.2.7#2	todo
+OVOS-SESSION-1	3.2.7	c05d001a	OVOS-SESSION-1§3.2.7#3	todo
+OVOS-SESSION-1	3.2.7	56c684db	OVOS-SESSION-1§3.2.7#4	todo
+OVOS-SESSION-1	3.2.7	a2f644be	OVOS-SESSION-1§3.2.7#5	todo
+OVOS-SESSION-1	3.2.8	c7aa6163	OVOS-SESSION-1§3.2.8#1	todo
+OVOS-SESSION-1	3.3	8c3c481d	OVOS-SESSION-1§3.3#1	todo
+OVOS-SESSION-1	3.3	e7542bc9	OVOS-SESSION-1§3.3#2	todo
+OVOS-SESSION-1	3.4	8a6b4052	OVOS-SESSION-1§3.4#1	todo
+OVOS-SESSION-1	3.4	8b4467f8	OVOS-SESSION-1§3.4#2	todo
+OVOS-SESSION-1	3.5	5633fde8	OVOS-SESSION-1§3.5#1	todo
+OVOS-SESSION-1	4	2c4078ac	OVOS-SESSION-1§4#1	todo
+OVOS-SESSION-1	4	906914a6	OVOS-SESSION-1§4#2	todo
+OVOS-SESSION-1	4.1	25881aae	OVOS-SESSION-1§4.1#1	todo
+OVOS-SESSION-1	4.1	4560f000	OVOS-SESSION-1§4.1#2	todo
+OVOS-SESSION-1	5	da59b5a3	OVOS-SESSION-1§5#1	todo
+OVOS-SESSION-1	5	5e782ea4	OVOS-SESSION-1§5#2	todo
+OVOS-SESSION-1	5	d7cc5aef	OVOS-SESSION-1§5#3	todo
+OVOS-SESSION-1	5	73bb694b	OVOS-SESSION-1§5#4	todo
+OVOS-SESSION-1	6	8e491416	OVOS-SESSION-1§6#1	todo
+OVOS-SESSION-1	6	34efe018	OVOS-SESSION-1§6#2	todo
+OVOS-SESSION-1	6	ed6929f4	OVOS-SESSION-1§6#3	todo
+OVOS-SESSION-1	6	91b8393a	OVOS-SESSION-1§6#4	todo
+OVOS-SESSION-1	6	12fa1d45	OVOS-SESSION-1§6#5	todo
+OVOS-SESSION-1	6	89887d5c	OVOS-SESSION-1§6#6	todo
+OVOS-SESSION-1	6	d68ef34e	OVOS-SESSION-1§6#7	todo
+OVOS-SESSION-1	6	ee194649	OVOS-SESSION-1§6#8	todo
+OVOS-SESSION-1	6	43fb009e	OVOS-SESSION-1§6#9	todo
+OVOS-SESSION-1	6	80905af4	OVOS-SESSION-1§6#10	todo
+OVOS-SESSION-1	6	1320b0b7	OVOS-SESSION-1§6#11	todo
+OVOS-SESSION-1	6	bbbe28db	OVOS-SESSION-1§6#12	todo
+OVOS-SESSION-1	6	6cedd61b	OVOS-SESSION-1§6#13	todo
+OVOS-SESSION-1	6	18c61c3b	OVOS-SESSION-1§6#14	todo
+OVOS-SESSION-1	6	a72cca46	OVOS-SESSION-1§6#15	todo
+OVOS-SESSION-1	6	fd94c969	OVOS-SESSION-1§6#16	todo
+OVOS-SESSION-2	2.2	69ddb43d	OVOS-SESSION-2§2.2#1	todo
+OVOS-SESSION-2	2.2	260d64e7	OVOS-SESSION-2§2.2#2	todo
+OVOS-SESSION-2	2.3	abf7932a	OVOS-SESSION-2§2.3#1	todo
+OVOS-SESSION-2	2.4	aa8730f9	OVOS-SESSION-2§2.4#1	todo
+OVOS-SESSION-2	2.5	a9405003	OVOS-SESSION-2§2.5#1	todo
+OVOS-SESSION-2	2.5	51b1e1fa	OVOS-SESSION-2§2.5#2	todo
+OVOS-SESSION-2	2.6	e8671eb6	OVOS-SESSION-2§2.6#1	todo
+OVOS-SESSION-2	2.6	39a91a26	OVOS-SESSION-2§2.6#2	todo
+OVOS-SESSION-2	2.6	18b89085	OVOS-SESSION-2§2.6#3	todo
+OVOS-SESSION-2	2.6	cfb5a36f	OVOS-SESSION-2§2.6#4	todo
+OVOS-SESSION-2	3.3	ae64e244	OVOS-SESSION-2§3.3#1	todo
+OVOS-SESSION-2	3.3	4f902d24	OVOS-SESSION-2§3.3#2	todo
+OVOS-SESSION-2	5.1	b721f5c0	OVOS-SESSION-2§5.1#1	todo
+OVOS-SESSION-2	5.1	3a59df0a	OVOS-SESSION-2§5.1#2	todo
+OVOS-SESSION-2	5.1	6c6a2706	OVOS-SESSION-2§5.1#3	todo
+OVOS-SESSION-2	6.1	26eed620	OVOS-SESSION-2§6.1#1	todo
+OVOS-SESSION-2	6.1	76eed531	OVOS-SESSION-2§6.1#2	todo
+OVOS-SESSION-2	6.2	2b90f05b	OVOS-SESSION-2§6.2#1	todo
+OVOS-SESSION-2	6.2	dbceebf7	OVOS-SESSION-2§6.2#2	todo
+OVOS-SESSION-2	6.2	cde73ed1	OVOS-SESSION-2§6.2#3	todo
+OVOS-SESSION-2	6.2	5c3aeffd	OVOS-SESSION-2§6.2#4	todo
+OVOS-SESSION-2	6.2	b56896f9	OVOS-SESSION-2§6.2#5	todo
+OVOS-SESSION-2	6.2	9455aa7b	OVOS-SESSION-2§6.2#6	todo
+OVOS-SESSION-2	6.3	ca07622b	OVOS-SESSION-2§6.3#1	todo
+OVOS-SESSION-2	6.3	0b6b779b	OVOS-SESSION-2§6.3#2	todo
+OVOS-SESSION-2	6.4	d2af3ac8	OVOS-SESSION-2§6.4#1	todo
+OVOS-SESSION-2	6.4	c41a91a4	OVOS-SESSION-2§6.4#2	todo
+OVOS-SESSION-2	6.4	8c9e9a39	OVOS-SESSION-2§6.4#3	todo
+OVOS-SESSION-2	6.5	962febe9	OVOS-SESSION-2§6.5#1	todo
+OVOS-SESSION-2	6.5	1afac19c	OVOS-SESSION-2§6.5#2	todo
+OVOS-STOP-1	2	167f1321	OVOS-STOP-1§2#1	gap		The suite tests the orchestrator side (§9, the registration is not indexed). No test asserts that a shipped skill or pipeline registers no `stop` intent.
+OVOS-STOP-1	3.1	77bdc861	OVOS-STOP-1§3.1#1	tested	test/conformance/test_stop1_conformance.py::TestSec5GlobalStop::test_global_stop_broadcast_topic	`ovos.stop` is emitted one time for one global stop. The orchestrator stops at the first stage that matches, so a second pipeline entry of the plugin does not run; no test forces two entries to run.
+OVOS-STOP-1	3.1	6fcbee1f	OVOS-STOP-1§3.1#2	tested	test/conformance/test_stop1_conformance.py::TestSec42PingPong::test_pong_reply_from_active_skill test/conformance/test_stop1_conformance.py::TestSec43PerSkillStop::test_per_skill_stop_topic	The stop goes to the positive responder when the declining skill is more recent, and to the one active skill when no pong arrives. No test has two positive responders.
+OVOS-STOP-1	3.1	a0bfe5b0	OVOS-STOP-1§3.1#3	tested	test/conformance/test_stop1_conformance.py::TestSec5GlobalStop::test_global_stop_dispatch_topic	The global stop is dispatched on `<pipeline_id>:global_stop` of the stop plugin.
+OVOS-STOP-1	3.1	658c718e	OVOS-STOP-1§3.1#4	gap		No test sends a stop utterance in a language with no stop vocabulary.
+OVOS-STOP-1	3.1	00043c83	OVOS-STOP-1§3.1#5	tested	test/conformance/test_stop1_conformance.py::TestSec43PerSkillStop::test_active_skill_does_not_global_stop test/conformance/test_stop1_conformance.py::TestSec43PerSkillStop::test_no_active_skill_goes_global	An active handler gives a targeted stop and none gives the global stop.
+OVOS-STOP-1	3.1	0e871b99	OVOS-STOP-1§3.1#6	tested	test/conformance/test_stop1_conformance.py::TestSec42PingPong::test_pong_reply_from_active_skill	The ping comes before the dispatch, and the pong content decides the target.
+OVOS-STOP-1	4.1	8f6a2ef2	OVOS-STOP-1§4.1#1	tested	test/conformance/test_stop1_conformance.py::TestSec41Candidates::test_pong_from_a_skill_that_is_not_active_is_ignored	A positive pong from a skill that is not in `active_handlers` gives that skill no stop.
+OVOS-STOP-1	4.1	ed577f37	OVOS-STOP-1§4.1#2	tested	test/conformance/test_stop1_conformance.py::TestSec42PingPong::test_pong_reply_from_active_skill	The declining skill is the most recent entry and gets no stop; the positive responder gets it.
+OVOS-STOP-1	4.1	30f196b1	OVOS-STOP-1§4.1#3	tested	test/conformance/test_stop1_conformance.py::TestSec43PerSkillStop::test_per_skill_stop_topic test/conformance/test_stop1_conformance.py::TestSec43PerSkillStop::test_active_skill_does_not_global_stop	One active handler and no pong give `<skill_id>:stop`. No test has several candidates for the recency rule.
+OVOS-STOP-1	4.1	36919d2f	OVOS-STOP-1§4.1#4	tested	test/conformance/test_stop1_conformance.py::TestSec43PerSkillStop::test_active_skill_does_not_global_stop	With an active handler and no pong, `ovos.stop` is absent.
+OVOS-STOP-1	4.1	ade7afba	OVOS-STOP-1§4.1#5	gap		No test has a `response_mode` holder in the session.
+OVOS-STOP-1	4.1	148342dd	OVOS-STOP-1§4.1#6	tested	test/conformance/test_stop1_conformance.py::TestSec6Session::test_blacklisted_skill_is_not_a_stop_target	The most recent entry is blacklisted and gets no stop; the older entry gets it.
+OVOS-STOP-1	4.1	75109463	OVOS-STOP-1§4.1#7	tested	test/conformance/test_stop1_conformance.py::TestSec41Candidates::test_own_entry_is_not_a_stop_target	The plugin's own entry is the most recent one and gets no stop; the other entry gets it.
+OVOS-STOP-1	4.1	4df9be07	OVOS-STOP-1§4.1#8	tested	test/conformance/test_stop1_conformance.py::TestSec6Session::test_no_surviving_candidate_declines	The one active skill is blacklisted: no stop of any kind, and the utterance ends as unmatched.
+OVOS-STOP-1	4.2	bc409a18	OVOS-STOP-1§4.2#1	gap		No conformance test drives a real skill that has no activity and reads its pong.
+OVOS-STOP-1	4.3	bd509413	OVOS-STOP-1§4.3#1	gap		No conformance test drives a real skill and asserts that its activity stops for the session.
+OVOS-STOP-1	4.3	40d3e0af	OVOS-STOP-1§4.3#2	gap		No conformance test sends a second stop while a skill is stopping.
+OVOS-STOP-1	4.3	73a6e277	OVOS-STOP-1§4.3#3	gap		No conformance test has activity in two sessions.
+OVOS-STOP-1	5.2	3ba03117	OVOS-STOP-1§5.2#1	gap		One test reads `active_handlers` at the global dispatch. No test reads `converse_handlers` or `response_mode` of the session that the Match commits.
+OVOS-STOP-1	5.3	684f50a8	OVOS-STOP-1§5.3#1	tested	test/conformance/test_stop1_conformance.py::TestSec5GlobalStop::test_global_stop_broadcast_topic test/conformance/test_stop1_conformance.py::TestSec43PerSkillStop::test_no_active_skill_goes_global test/conformance/test_stop1_dual_emit_off_conformance.py::test_global_stop_broadcast_topic_native_only	A stop with no active handler gives `ovos.stop`, also with the bridge off.
+OVOS-STOP-1	5.3	32050b7b	OVOS-STOP-1§5.3#2	gap		`test_audio_out_conformance.py::TestSec6StopIntegration::test_subscribes_universal_stop` asserts that the audio service subscribes to `ovos.stop`. No test asserts that the activity stops for the session.
+OVOS-STOP-1	6.1	3fc0209e	OVOS-STOP-1§6.1#1	gap		No test has a `response_mode` entry for the dispatch target.
+OVOS-STOP-1	6.2	5a410715	OVOS-STOP-1§6.2#1	tested	test/conformance/test_stop1_conformance.py::TestSec6Session::test_targeted_stop_removes_only_the_target	The session at the dispatch holds the older entry and not the target.
+OVOS-STOP-1	6.2	f72ba1f8	OVOS-STOP-1§6.2#2	tested	test/conformance/test_stop1_conformance.py::TestSec6Session::test_global_stop_empties_active_handlers	At the global dispatch `active_handlers` holds only the plugin's own entry. No test reads `converse_handlers`.
+OVOS-STOP-1	6.3	fd5452b4	OVOS-STOP-1§6.3#1	tested	test/conformance/test_stop1_conformance.py::TestSec6Session::test_blacklisted_skill_is_not_a_stop_target	The most recent entry is blacklisted and gets no stop; the older entry gets it.
+OVOS-STOP-1	6.3	234550f3	OVOS-STOP-1§6.3#2	tested	test/conformance/test_stop1_conformance.py::TestSec6Session::test_blacklisted_stop_intent_is_not_returned	`<skill_id>:stop` of the most recent entry is blacklisted and that skill gets no stop. No test blacklists `<pipeline_id>:global_stop`.
+OVOS-STOP-1	9	514509f5	OVOS-STOP-1§9#1	tested	test/conformance/test_stop1_conformance.py::TestSec43PerSkillStop::test_per_skill_stop_topic test/conformance/test_stop1_conformance.py::TestSec5GlobalStop::test_global_stop_dispatch_topic	The dispatch topics carry the intent names `stop` and `global_stop`.
+OVOS-STOP-1	9	ec212aac	OVOS-STOP-1§9#2	tested	test/conformance/test_stop1_conformance.py::TestSec42PingPong::test_pong_reply_from_active_skill test/conformance/test_stop1_conformance.py::TestSec43PerSkillStop::test_per_skill_stop_topic test/conformance/test_stop1_conformance.py::TestSec5GlobalStop::test_global_stop_dispatch_topic	The targeted stop goes to the selected skill and the global stop to the plugin's pipeline_id. No test has two positive responders.
+OVOS-STOP-1	9	4ef34a45	OVOS-STOP-1§9#3	tested	test/conformance/test_stop1_conformance.py::TestSec31Declines::test_utterance_with_no_stop_vocabulary_is_not_a_stop	An utterance with no stop vocabulary gives no stop and no ping. The unsupported-language half has no test.
+OVOS-STOP-1	9	0b3b8af3	OVOS-STOP-1§9#4	tested	test/conformance/test_stop1_conformance.py::TestSec31Declines::test_ping_is_a_reply_of_the_utterance	The ping has the source and destination of the utterance swapped, and its session.
+OVOS-STOP-1	9	fd60fb60	OVOS-STOP-1§9#5	gap		The pong test proves that a pong is read. No test delays a pong past the timeout.
+OVOS-STOP-1	9	6682ce9f	OVOS-STOP-1§9#6	tested	test/conformance/test_stop1_conformance.py::TestSec41Candidates::test_pong_from_a_skill_that_is_not_active_is_ignored	A positive pong from a skill that is not in `active_handlers` gives that skill no stop.
+OVOS-STOP-1	9	7a659560	OVOS-STOP-1§9#7	gap		No test sends a malformed, a duplicate or a late pong.
+OVOS-STOP-1	9	004c7f6c	OVOS-STOP-1§9#8	gap		No test tells a silent handler from one that answers `can_handle: false`.
+OVOS-STOP-1	9	2d73bc74	OVOS-STOP-1§9#9	tested	test/conformance/test_stop1_conformance.py::TestSec42PingPong::test_pong_reply_from_active_skill	The declining skill is the most recent entry and gets no stop; the positive responder gets it.
+OVOS-STOP-1	9	71423f0d	OVOS-STOP-1§9#10	gap		No test has two entries with one `activated_at`.
+OVOS-STOP-1	9	6a556e95	OVOS-STOP-1§9#11	tested	test/conformance/test_stop1_conformance.py::TestSec41Candidates::test_own_entry_is_not_a_stop_target test/conformance/test_stop1_conformance.py::TestSec6Session::test_blacklisted_skill_is_not_a_stop_target test/conformance/test_stop1_conformance.py::TestSec6Session::test_no_surviving_candidate_declines	The own entry and a blacklisted skill are skipped, and a session with no other candidate gives no stop.
+OVOS-STOP-1	9	6997bd02	OVOS-STOP-1§9#12	tested	test/conformance/test_stop1_conformance.py::TestSec42PingPong::test_pong_reply_from_active_skill test/conformance/test_stop1_conformance.py::TestSec43PerSkillStop::test_active_skill_does_not_global_stop	With two active skills, one gets `<skill_id>:stop` and the other does not. With one active skill, `ovos.stop` is absent.
+OVOS-STOP-1	9	cdd39b96	OVOS-STOP-1§9#13	gap		No test has a `response_mode` entry for the dispatch target.
+OVOS-STOP-1	9	06e9558d	OVOS-STOP-1§9#14	tested	test/conformance/test_stop1_conformance.py::TestSec6Session::test_targeted_stop_removes_only_the_target test/conformance/test_stop1_conformance.py::TestSec6Session::test_global_stop_empties_active_handlers	The session at the dispatch has the target removed (stop) and each skill entry removed (global stop).
+OVOS-STOP-1	9	6333a6aa	OVOS-STOP-1§9#15	gap		No test reads `converse_handlers` after a global stop.
+OVOS-STOP-1	9	ae9b25f1	OVOS-STOP-1§9#16	tested	test/conformance/test_stop1_conformance.py::TestSec43PerSkillStop::test_active_skill_does_not_global_stop test/conformance/test_stop1_conformance.py::TestSec43PerSkillStop::test_no_active_skill_goes_global test/conformance/test_stop1_conformance.py::TestSec41Candidates::test_only_own_entry_gives_the_global_stop	An active handler gives no global stop; an empty list and a list with only the plugin's entry give one.
+OVOS-STOP-1	9	33550f66	OVOS-STOP-1§9#17	tested	test/conformance/test_stop1_conformance.py::TestSec43PerSkillStop::test_per_skill_stop_topic test/conformance/test_stop1_conformance.py::TestSec43PerSkillStop::test_active_skill_does_not_global_stop	One active handler and no pong give `<skill_id>:stop` and no `ovos.stop`. No test has several candidates.
+OVOS-STOP-1	9	759fd527	OVOS-STOP-1§9#18	tested	test/conformance/test_stop1_conformance.py::TestSec6Session::test_blacklisted_skill_is_not_a_stop_target test/conformance/test_stop1_conformance.py::TestSec6Session::test_blacklisted_stop_intent_is_not_returned	A blacklisted skill and a blacklisted `<skill_id>:stop` get no stop. No test blacklists `<pipeline_id>:global_stop`.
+OVOS-STOP-1	9	8356d62a	OVOS-STOP-1§9#19	tested	test/conformance/test_stop1_conformance.py::TestSec5GlobalStop::test_global_stop_dispatch_topic test/conformance/test_stop1_conformance.py::TestSec5GlobalStop::test_global_stop_broadcast_topic test/conformance/test_stop1_dual_emit_off_conformance.py::test_global_stop_broadcast_topic_native_only	The `:global_stop` dispatch and the `ovos.stop` broadcast are both present.
+OVOS-STOP-1	9	8ee2b43e	OVOS-STOP-1§9#20	tested	test/conformance/test_stop1_conformance.py::TestSec5GlobalStop::test_global_stop_broadcast_topic	`ovos.stop` is emitted one time for one global stop. The orchestrator stops at the first stage that matches, so a second pipeline entry of the plugin does not run; no test forces two entries to run.
+OVOS-STOP-1	9	c6b59f37	OVOS-STOP-1§9#21	gap		No conformance test drives a real skill.
+OVOS-STOP-1	9	b2ad9eff	OVOS-STOP-1§9#22	gap		No conformance test drives a real skill.
+OVOS-STOP-1	9	10671bf1	OVOS-STOP-1§9#23	gap		No conformance test drives a real skill.
+OVOS-STOP-1	9	51e48b86	OVOS-STOP-1§9#24	gap		No conformance test drives a real skill.
+OVOS-STOP-1	9	e9413172	OVOS-STOP-1§9#25	gap		`test_audio_out_conformance.py::TestSec6StopIntegration::test_subscribes_universal_stop` asserts that the audio service subscribes to `ovos.stop`. No test asserts that the activity stops for the session.
+OVOS-STOP-1	9	d7df1138	OVOS-STOP-1§9#26	gap		The one test registers the reserved name through the pre-spec topic `padatious:register_intent`, not through an OVOS-INTENT-4 registration, so it can stay xfail on an orchestrator that rejects the INTENT-4 form. A test must register `stop` with an OVOS-INTENT-4 registration and assert that it is not indexed and that a WARN is logged.
+OVOS-TOOLS-1	3	b778df37	OVOS-TOOLS-1§3#1	todo
+OVOS-TOOLS-1	3	d057d53a	OVOS-TOOLS-1§3#2	todo
+OVOS-TOOLS-1	4	30dd16fc	OVOS-TOOLS-1§4#1	todo
+OVOS-TOOLS-1	4.1	4c11c7de	OVOS-TOOLS-1§4.1#1	todo
+OVOS-TOOLS-1	4.2	c1a5670f	OVOS-TOOLS-1§4.2#1	todo
+OVOS-TOOLS-1	4.2	d821e374	OVOS-TOOLS-1§4.2#2	todo
+OVOS-TOOLS-1	5	49bbf967	OVOS-TOOLS-1§5#1	todo
+OVOS-TOOLS-1	5	2334f88a	OVOS-TOOLS-1§5#2	todo
+OVOS-TRANSFORM-1	1.1	045a2102	OVOS-TRANSFORM-1§1.1#1	todo
+OVOS-TRANSFORM-1	1.3	23dc776d	OVOS-TRANSFORM-1§1.3#1	todo
+OVOS-TRANSFORM-1	1.3	0ec190da	OVOS-TRANSFORM-1§1.3#2	todo
+OVOS-TRANSFORM-1	1.3	537dcd48	OVOS-TRANSFORM-1§1.3#3	todo
+OVOS-TRANSFORM-1	2	024bce0a	OVOS-TRANSFORM-1§2#1	todo
+OVOS-TRANSFORM-1	3	28026666	OVOS-TRANSFORM-1§3#1	todo
+OVOS-TRANSFORM-1	3.0	43f9b264	OVOS-TRANSFORM-1§3.0#1	todo
+OVOS-TRANSFORM-1	3.0	3fdbd6c2	OVOS-TRANSFORM-1§3.0#2	todo
+OVOS-TRANSFORM-1	3.0	45e62ebc	OVOS-TRANSFORM-1§3.0#3	todo
+OVOS-TRANSFORM-1	3.1	5ee2b9c0	OVOS-TRANSFORM-1§3.1#1	todo
+OVOS-TRANSFORM-1	3.2	2a175936	OVOS-TRANSFORM-1§3.2#1	todo
+OVOS-TRANSFORM-1	3.2	acab5b3f	OVOS-TRANSFORM-1§3.2#2	todo
+OVOS-TRANSFORM-1	3.3	131c7f34	OVOS-TRANSFORM-1§3.3#1	todo
+OVOS-TRANSFORM-1	3.4	8f8f1918	OVOS-TRANSFORM-1§3.4#1	todo
+OVOS-TRANSFORM-1	3.4	d0411590	OVOS-TRANSFORM-1§3.4#2	todo
+OVOS-TRANSFORM-1	3.4	5db14d44	OVOS-TRANSFORM-1§3.4#3	todo
+OVOS-TRANSFORM-1	3.4	c4960f4e	OVOS-TRANSFORM-1§3.4#4	todo
+OVOS-TRANSFORM-1	3.4	5dc058bd	OVOS-TRANSFORM-1§3.4#5	todo
+OVOS-TRANSFORM-1	3.7	e9ae53bf	OVOS-TRANSFORM-1§3.7#1	todo
+OVOS-TRANSFORM-1	3.7	bf8402be	OVOS-TRANSFORM-1§3.7#2	todo
+OVOS-TRANSFORM-1	4	b445abe5	OVOS-TRANSFORM-1§4#1	todo
+OVOS-TRANSFORM-1	5.2	946652a7	OVOS-TRANSFORM-1§5.2#1	todo
+OVOS-TRANSFORM-1	5.2	70530363	OVOS-TRANSFORM-1§5.2#2	todo
+OVOS-TRANSFORM-1	5.3	a775440e	OVOS-TRANSFORM-1§5.3#1	todo
+OVOS-TRANSFORM-1	6	cb2a4e87	OVOS-TRANSFORM-1§6#1	todo
+OVOS-TRANSFORM-1	6	ffe3b8dc	OVOS-TRANSFORM-1§6#2	todo
+OVOS-TRANSFORM-1	6	668f5d91	OVOS-TRANSFORM-1§6#3	todo
+OVOS-TRANSFORM-1	6	f2b40e7d	OVOS-TRANSFORM-1§6#4	todo
+OVOS-TRANSFORM-1	7	ef76e374	OVOS-TRANSFORM-1§7#1	todo
+OVOS-TRANSFORM-1	7	9fb6191f	OVOS-TRANSFORM-1§7#2	todo
+OVOS-TRANSFORM-1	7	4a19f64f	OVOS-TRANSFORM-1§7#3	todo
+OVOS-TRANSFORM-1	7	207bf428	OVOS-TRANSFORM-1§7#4	todo
+OVOS-TRANSFORM-1	7	1f400244	OVOS-TRANSFORM-1§7#5	todo
+OVOS-TRANSFORM-1	7	0677e67f	OVOS-TRANSFORM-1§7#6	todo
+OVOS-TRANSFORM-1	7	5328f590	OVOS-TRANSFORM-1§7#7	todo
+OVOS-TRANSFORM-1	7	19877fd0	OVOS-TRANSFORM-1§7#8	todo
+OVOS-TRANSFORM-1	7.1	3e29f5f5	OVOS-TRANSFORM-1§7.1#1	todo
+OVOS-TRANSFORM-1	8.1	69f82785	OVOS-TRANSFORM-1§8.1#1	todo
+OVOS-TRANSFORM-1	8.1	49b6454b	OVOS-TRANSFORM-1§8.1#2	todo
+OVOS-TRANSFORM-1	8.1	9ceafec6	OVOS-TRANSFORM-1§8.1#3	todo
+OVOS-TRANSFORM-1	8.1	91887872	OVOS-TRANSFORM-1§8.1#4	todo
+OVOS-TRANSFORM-1	8.1	c9f35be5	OVOS-TRANSFORM-1§8.1#5	todo
+OVOS-TRANSFORM-1	8.1	0593ec4f	OVOS-TRANSFORM-1§8.1#6	todo
+OVOS-TRANSFORM-1	8.1	060530c7	OVOS-TRANSFORM-1§8.1#7	todo
+OVOS-TRANSFORM-1	8.1	2e612d70	OVOS-TRANSFORM-1§8.1#8	todo
+OVOS-TRANSFORM-1	8.1	b927eed1	OVOS-TRANSFORM-1§8.1#9	todo
+OVOS-TRANSFORM-1	8.2	b437d603	OVOS-TRANSFORM-1§8.2#1	todo
+OVOS-TRANSFORM-1	8.2	09f549db	OVOS-TRANSFORM-1§8.2#2	todo
+OVOS-TRANSFORM-1	8.2	13976ac5	OVOS-TRANSFORM-1§8.2#3	todo
+OVOS-TRANSFORM-1	8.2.1	80ccb555	OVOS-TRANSFORM-1§8.2.1#1	todo
+OVOS-TRANSFORM-1	8.2.1	3293bb36	OVOS-TRANSFORM-1§8.2.1#2	todo
+OVOS-TRANSFORM-1	8.2.1	f0ee38fc	OVOS-TRANSFORM-1§8.2.1#3	todo
+OVOS-TRANSFORM-1	9	15f0bb8e	OVOS-TRANSFORM-1§9#1	todo
+OVOS-TRANSFORM-1	9	e0e422bd	OVOS-TRANSFORM-1§9#2	todo
+OVOS-TRANSFORM-1	9	e69d95cb	OVOS-TRANSFORM-1§9#3	todo
+OVOS-TRANSFORM-1	9	dcd96a28	OVOS-TRANSFORM-1§9#4	todo
+OVOS-TRANSFORM-1	9	aa0304b0	OVOS-TRANSFORM-1§9#5	todo
+OVOS-TRANSFORM-1	9	a4667d7c	OVOS-TRANSFORM-1§9#6	todo
+OVOS-TRANSFORM-1	9	9d94eb72	OVOS-TRANSFORM-1§9#7	todo
+OVOS-TRANSFORM-1	9	e9712fce	OVOS-TRANSFORM-1§9#8	todo
+OVOS-TRANSFORM-1	9	0828c0d4	OVOS-TRANSFORM-1§9#9	todo
+OVOS-TRANSFORM-1	9	3f513737	OVOS-TRANSFORM-1§9#10	todo
+OVOS-TRANSFORM-1	9	d26fd3ed	OVOS-TRANSFORM-1§9#11	todo
+OVOS-TRANSFORM-1	9	b5662d35	OVOS-TRANSFORM-1§9#12	todo
+OVOS-TRANSFORM-1	9	ebdd311d	OVOS-TRANSFORM-1§9#13	todo
+OVOS-TRANSFORM-1	9	822e8693	OVOS-TRANSFORM-1§9#14	todo
+OVOS-TRANSFORM-1	9	393fade5	OVOS-TRANSFORM-1§9#15	todo
+OVOS-TRANSFORM-1	9	f5a27dd6	OVOS-TRANSFORM-1§9#16	todo
+OVOS-TRANSFORM-1	9	b2e57a6b	OVOS-TRANSFORM-1§9#17	todo
+OVOS-TRANSFORM-1	9	a3ecaa59	OVOS-TRANSFORM-1§9#18	todo
+OVOS-TRANSFORM-1	9	b4f6a5c2	OVOS-TRANSFORM-1§9#19	todo
+OVOS-TRANSFORM-1	9	5d8597db	OVOS-TRANSFORM-1§9#20	todo
+OVOS-TRANSFORM-1	9	d9950eb9	OVOS-TRANSFORM-1§9#21	todo
+OVOS-TRANSFORM-1	9	6a7936a6	OVOS-TRANSFORM-1§9#22	todo
+OVOS-TRANSFORM-1	9	92954d1c	OVOS-TRANSFORM-1§9#23	todo
+OVOS-TRANSFORM-1	9	7f2688e5	OVOS-TRANSFORM-1§9#24	todo
+OVOS-TRANSFORM-1	9	919641fc	OVOS-TRANSFORM-1§9#25	todo
+OVOS-TRANSFORM-1	9	a70fb2cb	OVOS-TRANSFORM-1§9#26	todo
+OVOS-TRANSFORM-1	9	630f285f	OVOS-TRANSFORM-1§9#27	todo
+OVOS-TRANSFORM-1	9	06827de0	OVOS-TRANSFORM-1§9#28	todo
+OVOS-TRANSFORM-1	10	e12d015b	OVOS-TRANSFORM-1§10#1	todo
