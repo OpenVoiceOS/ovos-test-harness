@@ -12,9 +12,9 @@ containers resolve different ``ovos-workshop`` majors, they bind different
 spellings of their own dispatch topic, and each one answers the dispatch
 addressed to it while staying silent on the other's.
 
-The two venvs come from ``build_venvs.sh``: ``venv_skill_testing`` is the
-distro testing channel's ``ovos-workshop``, ``venv_skill_new`` tracks
-``ovos-workshop`` at dev.
+The two venvs come from ``build_venvs.sh``: ``venv_skill_twin_old`` pins
+``ovos-workshop==7.0.9a1`` with ``ovos-bus-client==1.5.0``, and
+``venv_skill_new`` tracks ``ovos-workshop`` at dev.
 """
 import os
 import uuid
@@ -27,6 +27,10 @@ SKILL_A = "backcompat.vintage.a"
 SKILL_B = "backcompat.vintage.b"
 
 HANDLED_TOPIC = "backcompat.skill.handled"
+
+#: How long a second answer to one dispatch may take to land. Same bound as
+#: the duplicate-dispatch cell in test_mixed_version_matrix.py.
+DUPLICATE_WINDOW = 3.0
 
 VENV_A = os.environ.get("BACKCOMPAT_SKILL_PYTHON_OLD")
 VENV_B = os.environ.get("BACKCOMPAT_SKILL_PYTHON_NEW")
@@ -47,7 +51,7 @@ def two_vintages():
     finally:
         b.stop()
         a.stop()
-        bus.proc.terminate()
+        bus.stop()
 
 
 def dispatch_topic(skill: SkillProcess) -> str:
@@ -57,6 +61,19 @@ def dispatch_topic(skill: SkillProcess) -> str:
              and not t.endswith(".trigger")]
     assert len(bound) == 1, f"{skill.skill_id} bound {bound!r}"
     return bound[0]
+
+
+def assert_answered_once_by(handled: Capture, skill: SkillProcess):
+    """Exactly one marker for the dispatch, and it comes from ``skill``.
+
+    The first marker ends ``wait``; a second one from the other container, or
+    a repeat from the same one, is still on its way. Listen past the first
+    hit and fail the moment a second lands.
+    """
+    handled.wait_for_count(2, timeout=DUPLICATE_WINDOW)
+    answered = [m.data["skill_id"] for m in handled.messages]
+    assert answered == [skill.skill_id], (
+        f"expected one answer from {skill.skill_id}, got {answered}")
 
 
 def test_the_two_containers_are_different_vintages(two_vintages):
@@ -79,13 +96,13 @@ def test_each_container_binds_its_own_spelling(two_vintages):
         "is not crossing the boundary it claims to")
 
 
-@pytest.mark.parametrize("target,other", [("a", "b"), ("b", "a")])
-def test_a_dispatch_reaches_its_own_container_only(two_vintages, target, other):
+@pytest.mark.parametrize("target", ["a", "b"])
+def test_a_dispatch_reaches_its_own_container_only(two_vintages, target):
     """Each container answers what is addressed to it, and neither answers
     for the other. A shared bus is not a shared identity."""
     bus_server, a, b = two_vintages
     skills = {"a": a, "b": b}
-    to, notto = skills[target], skills[other]
+    to = skills[target]
 
     bus = bus_server.client()
     token = uuid.uuid4().hex
@@ -94,10 +111,7 @@ def test_a_dispatch_reaches_its_own_container_only(two_vintages, target, other):
         bus.emit(_order(dispatch_topic(to), token))
         assert handled.wait(timeout=DISPATCH_TIMEOUT), (
             f"{to.skill_id} never answered on {dispatch_topic(to)}:\n{to.log}")
-        answered = {m.data["skill_id"] for m in handled.messages}
-        assert answered == {to.skill_id}, (
-            f"expected only {to.skill_id} to answer, got {answered}")
-        assert notto.skill_id not in answered
+        assert_answered_once_by(handled, to)
     finally:
         bus.close()
 
@@ -132,7 +146,7 @@ def test_a_canonical_dispatch_still_reaches_the_old_container(two_vintages):
         assert handled.wait(timeout=DISPATCH_TIMEOUT), (
             f"{a.skill_id} never answered a canonical dispatch on "
             f"{canonical!r}, so the legacy twin did not reach it:\n{a.log}")
-        assert {m.data["skill_id"] for m in handled.messages} == {a.skill_id}
+        assert_answered_once_by(handled, a)
     finally:
         bus.close()
 

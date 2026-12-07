@@ -48,6 +48,14 @@ name: mixed-version back-compat matrix
 #   | schedule 04:00 Sun (weekly)   | boundary + channel     | 14 (everything) |
 #   | push: dev / workflow_dispatch | boundary + channel     | 14 (unchanged from before this split) |
 #
+# The `two-vintages` job is outside this table: it is not a matrix cell and
+# runs once on every trigger above (pull_request only for the paths listed
+# under `on:`). It runs test/backcompat/test_two_skill_vintages.py with two
+# skill venvs on one bus: venv_skill_twin_old (ovos-workshop 7.0.9a1,
+# ovos-bus-client 1.5.0, both pinned) and venv_skill_new (ovos-workshop at
+# dev). Both are boundary venvs, so the PR lane never reads the live distro
+# constraints.
+#
 # Channel cells stay off pull_request and nightly deliberately (design §3.2):
 # they fetch live distro constraints, so a pin bump anywhere in the fleet
 # should not turn an unrelated PR (or the nightly boundary-only run) red.
@@ -426,7 +434,7 @@ jobs:
           BACKCOMPAT_PYTHON: "3.11"
         run: |
           chmod +x test/backcompat/build_venvs.sh
-          test/backcompat/build_venvs.sh "$RUNNER_TEMP/venvs" venv_skill_testing venv_skill_new
+          test/backcompat/build_venvs.sh "$RUNNER_TEMP/venvs" venv_skill_twin_old venv_skill_new
 
       - name: Build the driver venv
         run: |
@@ -436,14 +444,14 @@ jobs:
 
       - name: Record the resolved versions
         run: |
-          for v in "$RUNNER_TEMP"/venvs/venv_skill_new "$RUNNER_TEMP"/venvs/channel/venv_skill_testing; do
-            echo "== $(basename "$v")"
-            uv pip freeze --python "$v/bin/python" | grep -E '^ovos-(workshop|bus-client|spec-tools)='
+          for v in venv_skill_twin_old venv_skill_new; do
+            echo "== $v ovos-workshop $("$RUNNER_TEMP/venvs/$v/bin/python" -c "import importlib.metadata as m; print(m.version('ovos-workshop'))")"
+            uv pip freeze --python "$RUNNER_TEMP/venvs/$v/bin/python" | grep -E '^ovos-(bus-client|spec-tools)='
           done
 
       - name: Run the two-vintage cells
         run: |
-          export BACKCOMPAT_SKILL_PYTHON_OLD="$RUNNER_TEMP/venvs/channel/venv_skill_testing/bin/python"
+          export BACKCOMPAT_SKILL_PYTHON_OLD="$RUNNER_TEMP/venvs/venv_skill_twin_old/bin/python"
           export BACKCOMPAT_SKILL_PYTHON_NEW="$RUNNER_TEMP/venvs/venv_skill_new/bin/python"
           "$RUNNER_TEMP/driver/bin/pytest" \
             test/backcompat/test_two_skill_vintages.py -v --tb=short -rxX \
