@@ -213,14 +213,16 @@ class TestSec8HandlerTrio(TestCase):
 
     def test_handler_trio_topics(self):
         """An accepted dispatch gets one ``ovos.intent.handler.start`` before
-        it, then exactly one terminal event, ``ovos.intent.handler.complete``,
-        before the end-marker (§8.1)."""
+        it, then exactly one terminal event, ``ovos.intent.handler.complete``
+        (§8.1). The end-marker follows the terminal event (§6.1, §6.4)."""
         recs = capture(_MC, utterance("hello", "p1-trio", [PADACIOSO_HIGH]), 4.0)
         seq = types(recs)
         self.assertEqual(seq.count("ovos.intent.handler.start"), 1)
         self.assertEqual(seq.count("ovos.intent.handler.complete"), 1)
         self.assertEqual(seq.count("ovos.intent.handler.error"), 0)
         self.assertLess(seq.index("ovos.intent.handler.start"),
+                        seq.index(GREET_INTENT))
+        self.assertLess(seq.index(GREET_INTENT),
                         seq.index("ovos.intent.handler.complete"))
         self.assertLess(seq.index("ovos.intent.handler.complete"),
                         seq.index("ovos.utterance.handled"))
@@ -277,6 +279,7 @@ class TestSec96Speak(TestCase):
         self.assertLess(seq.index(GREET_INTENT), seq.index("ovos.utterance.speak"))
         spoken = first(recs, "ovos.utterance.speak")
         self.assertEqual(spoken.context["session"]["session_id"], "p1-speak")
+        self.assertEqual(spoken.context["skill_id"], SKILL_ID)
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -322,7 +325,8 @@ class TestSec81HandlerError(TestCase):
     the utterance still terminates with exactly one ``ovos.utterance.handled``."""
 
     def test_error_topic_emitted(self):
-        """A raising handler emits ``ovos.intent.handler.error`` (§8.1)."""
+        """A raising handler gets exactly one terminal event,
+        ``ovos.intent.handler.error``, and no ``complete`` (§8.1)."""
         recs = capture(
             _MC,
             utterance("make it explode", "p1-err-topic", [PADACIOSO_HIGH]),
@@ -330,7 +334,10 @@ class TestSec81HandlerError(TestCase):
         )
         seq = types(recs)
         self.assertIn(BOOM_INTENT, seq)  # the raising handler was dispatched
-        self.assertIn("ovos.intent.handler.error", seq)
+        self.assertEqual(seq.count("ovos.intent.handler.error"), 1)
+        self.assertEqual(seq.count("ovos.intent.handler.complete"), 0)
+        self.assertLess(seq.index(BOOM_INTENT),
+                        seq.index("ovos.intent.handler.error"))
 
     def test_error_still_terminates_once(self):
         """Despite the handler raising, the utterance terminates with exactly one

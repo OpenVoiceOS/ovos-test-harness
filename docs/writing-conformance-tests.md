@@ -127,8 +127,8 @@ The rules:
 Do not guard a clause with a `skipif` on a feature probe (a `hasattr` on a
 class, a key in a serialized session). A probe on an internal name goes stale
 when the producer ships the feature under another name, and the test then
-skips on every run while the report stays green. An `xfail` cannot hide in
-this way: it fails the run when the clause starts to pass.
+skips on every run while the report stays green. A strict `xfail` cannot
+hide in this way: it fails the run when the clause starts to pass.
 
 ## Drivers: keep them deterministic
 

@@ -566,7 +566,9 @@ class TestSec5PerSessionOverrides(TestCase):
             wire = Session("probe", **{field: chain}).serialize()
             self.assertEqual(wire[field], chain)
             self.assertEqual(getattr(Session.deserialize(wire), field), chain)
-            self.assertIn(Session("probe").serialize().get(field), (None, []))
+            # SESSION-1 §2: a producer never sends a field as JSON null
+            default = Session("probe").serialize()
+            self.assertTrue(field not in default or default[field] == [])
 
     @pytest.mark.xfail(
         reason="OVOS-TRANSFORM-1 §5.2/§5.3 MUST: the policy channel "

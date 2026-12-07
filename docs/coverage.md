@@ -72,13 +72,13 @@ topics are emitted, so every clause is green.
 | `TestSec53BlacklistBackstop` | §5.3 | A match whose `skill_id` is in `session.blacklisted_skills` is suppressed (orchestrator backstop). Utterance still terminates. | green |
 | `TestSec95EndMarker` | §6.4, §9.5 | Exactly one `ovos.utterance.handled` per utterance on the no-match and stop terminal paths. | green |
 | `TestSec7Dispatch` | §7, §7.1 | Dispatch topic is exactly `<skill_id>:<intent_name>`. `data.utterance` forwarded verbatim. `context.skill_id` and `context.pipeline_id` stamped. | green |
-| `TestSec8HandlerTrio` | §8.1 | An accepted dispatch gets one `ovos.intent.handler.start`, then exactly one `ovos.intent.handler.complete`, before the end marker. | green |
+| `TestSec8HandlerTrio` | §8.1 | An accepted dispatch gets one `ovos.intent.handler.start` before it, then exactly one `ovos.intent.handler.complete` and no `error`. The end marker follows (§6.1, §6.4). | green |
 | `TestSec91Entry` | §9.1 | An utterance fed on `ovos.utterance.handle` runs the lifecycle to the end-marker. | green |
 | `TestSec92Matched` | §9.2 | A successful match emits `ovos.intent.matched`. | green |
 | `TestSec93Unmatched` | §9.3 | No-match emits `ovos.intent.unmatched` before the end-marker. | green |
-| `TestSec96Speak` | §9.6 | A handler that speaks emits `ovos.utterance.speak` after its dispatch, in the session of the utterance. | green |
+| `TestSec96Speak` | §9.6 | A handler that speaks emits `ovos.utterance.speak` after its dispatch, with the session and the `skill_id` of the dispatch. | green |
 | `TestSec64Cancelled` | §6.4 | A `context['canceled']` utterance emits `ovos.utterance.cancelled`, terminates once, and never dispatches. | green |
-| `TestSec81HandlerError` | §8.1 | A raising handler emits `ovos.intent.handler.error`. The utterance still terminates with exactly one end-marker. | green |
+| `TestSec81HandlerError` | §8.1 | A raising handler gets exactly one `ovos.intent.handler.error` and no `complete`. The utterance still terminates with exactly one end-marker. | green |
 
 ## OVOS-STOP-1 — `test_stop1_conformance.py`
 

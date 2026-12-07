@@ -73,7 +73,7 @@ A conformance run is read per clause, not just pass or fail overall.
 | **xfailed** | A documented conformance gap: the test asserts the spec behavior, the implementation still does the legacy thing. Expected, not a failure. Catalogued in [known-gaps.md](known-gaps.md). |
 | **xpassed** | A clause marked `xfail` now passes. The implementation caught up. **Action:** remove the `xfail` marker (once the impl branch merges) so the clause becomes a plain green requirement. |
 | **failed** | An undocumented violation: a regression of a clause the stack previously satisfied, or a genuinely broken combination. This is the signal that fails the gate. |
-| **skipped** | The clause needs a component that the stack under test does not hold (a bridge, a render adapter), or a suite needs a package that is not installed. On the full-stack run, `test/test_install_floor.py` fails when a suite skips for a missing package. |
+| **skipped** | The clause needs a component that the stack under test does not hold (a bridge, a render adapter), or a suite needs a package that is not installed. On the full-stack run, `test/test_install_floor.py` fails when `ovos_media.player` or `ovos_gui.namespace` does not import, or when an INTENT-4 plugin case is a placeholder for a package that is not installed. The suites of the solver, TRANSFORM-1 and OCP-1 plugins have no such floor. |
 
 So the healthy steady state of a run is all green except the known
 `xfail`s. A combo PR that closes a gap shows up as xpassed on the relevant
