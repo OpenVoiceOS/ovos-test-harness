@@ -89,9 +89,12 @@ git+https://github.com/OpenVoiceOS/ovos-common-query-pipeline-plugin@dev
 # Loaded as pipeline_ids "ovos-persona-pipeline-plugin-high"/"-low". A throwaway
 # echo persona is injected by the suite via pipeline_config (personas_path), so
 # no solver backend or network is required.
-#   >=0.9.0a20 carries ovos-persona#192 (PIPELINE-1 §8 done-signal for
-#   persona:* handlers), released to PyPI right after the fix merged.
-ovos-persona>=0.9.0a20
+#   >=0.9.4a1 returns a fresh session in Match.updated_session. With an
+#   earlier release the two persona_id tests of test_persona1_conformance.py
+#   (summon sets it, release clears it) pass on an orchestrator that ignores
+#   the field. The release also carries ovos-persona#192 (PIPELINE-1 §8
+#   done-signal for persona:* handlers).
+ovos-persona>=0.9.4a1
 # TRANSFORM-1 reference implementers (test_transform1_plugins_conformance.py),
 # driven at the transformer-service level:
 #   ovos-utterance-plugin-cancel — the §3.2/§8.1 utterance transformer
