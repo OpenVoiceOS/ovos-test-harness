@@ -19,7 +19,9 @@ A `strict=False` marker is the exception. It is for a cell where the installed
 stack decides the result, so the same test can fail on one stack and pass on
 another: the known-red cells of the back-compat matrix
 (`test/backcompat/conftest.py`) and each conformance test whose `reason` says
-why it is not strict. `pytest.ini` sets no `xfail_strict`, so each marker
+why it is not strict. A third place is channel mode: the root `conftest.py`
+replaces the marker of each `[xpass]` node id of the channel gap file with a
+non-strict one (see [ci.md](ci.md#known-gap-baselines)). `pytest.ini` sets no `xfail_strict`, so each marker
 states its own strictness.
 
 The framing for every gap is the same: the spec mandates X, current core
@@ -816,7 +818,8 @@ required-slot rules are noted engine-specific in that suite).
 1. Pin the implementation branch(es) that close the gap in
    `requirements.txt` ([testing-combos.md](testing-combos.md)).
 
-2. Open a PR. CI runs the suite. The closed clauses report xpassed.
+2. Open a PR. CI runs the suite. Each closed clause fails with
+   `[XPASS(strict)]` until its marker is removed in the same PR.
 
 3. After the impl branch merges and the ref is flipped to `@dev`, remove
    the `xfail` marker so the clause becomes a plain green conformance

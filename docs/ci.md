@@ -130,8 +130,7 @@ and `testing-skill/dev-core` hit the same known gap as `old-skill/new-core`
 and are `xfail(strict=True)` for the same reason; `dev-skill/stable-core` and
 `dev-skill/testing-core` are passing controls, like `new-skill/old-core`.
 
-Reading the result differs from the conformance suites in one way: an **XPASS
-is the alarm**, not a failure to ignore. `old-skill/new-core`,
+An **XPASS is the alarm**, not a failure to ignore. `old-skill/new-core`,
 `stable-skill/dev-core`, and `testing-skill/dev-core` are `xfail(strict=True)`
 while the fix is unreleased or the channel pin is old, so a green cell means
 either the fix shipped or the distro moved its pin, and the marker must come
