@@ -54,6 +54,8 @@ suite coverage against.
 | Persona Pipeline Plugin | OVOS-PERSONA-1 | `test_persona1_conformance.py` | implemented |
 | Transformer Plugins | OVOS-TRANSFORM-1 | `test_transform1_conformance.py` | implemented |
 | Scheduled Events | OVOS-SCHEDULER-1 | — | no suite |
+| Plugin Installation | OVOS-INSTALL-1 | — | no suite |
+| Agent Tools | OVOS-TOOLS-1 | — | no suite |
 
 ---
 
@@ -222,8 +224,8 @@ bus-observable and are excluded with `# not bus-observable` notes.
 | `TestSec3ClosedVocabulary.test_show_text_names_closed_vocabulary_template` / `.test_show_image_names_closed_vocabulary_template` / `.test_show_face_names_closed_vocabulary_template` | §3.1, §3.2 | A producer names only closed-vocabulary `SYSTEM_*` templates. The emitted name has the `SYSTEM_` prefix. | xfail (legacy `SYSTEM_*Frame` names) / green (prefix) |
 | `TestSec33TypingRules.test_absent_optional_keys_are_omitted_not_null` | §3.3 | A producer omits absent optional keys rather than emitting JSON `null`. | xfail (`__idle: null`, `None` content keys) |
 | `TestSec35ImageDelivery.test_local_image_resolved_to_data_uri` | §3.5 | `http(s)` image URLs pass through. A local asset is resolved to a `data:` URI, never a bare filesystem path. | green (http) / xfail (local→fs path) |
-| `TestSec41ReservedKeys` | §4.1 | Every GUI Message carries `__from` naming the producing namespace. | green |
-| `TestSec42Messages` | §4.2 | `gui.value.set` carries the flat content map + `__from`. `gui.page.show` carries `page_names`/`index` with a `SYSTEM_*` first entry. `gui.clear.namespace` carries `__from`. | green |
+| `TestSec41ProducerNamespace` | §4.1 | Every GUI Message of a producer has a context `skill_id`, and it is the producer's own identifier. | green |
+| `TestSec42Messages` | §4.2 | `gui.value.set` carries the flat content map and names its namespace in the context `skill_id`. `gui.page.show` carries `page_names`/`index` with a `SYSTEM_*` first entry. `gui.clear.namespace` names its namespace in the context `skill_id`. | green |
 | `TestSec81ProducerConformance.test_all_template_names_in_closed_vocabulary` | §8.1 | Producer-MUST roll-up: `gui.page.show` present. All template names in the closed vocabulary. | green / xfail (vocabulary) |
 | `TestSec32ServiceTemplateGate.test_non_system_page_not_dispatched_as_template` / `.test_system_page_is_loaded` | §3.2, §4.2, §8.3 | A recording adapter receives the `SYSTEM_*` page on its template hook and does not receive the non-`SYSTEM_` page there. A `SYSTEM_*` page activates its namespace. | green |
 | `TestSec41ServiceProducingNamespace.test_message_without_skill_id_loads_no_namespace` | §4.1 | A `gui.page.show` whose context names no `skill_id` loads no namespace. | green |

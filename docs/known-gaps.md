@@ -366,6 +366,13 @@ service follows the per-session routing model on the alpha channel only.
 
 No suite cites §5.4 (notifications) and §6.9.1 (ambient data), and no test asserts them. Both sections entered the spec after the suite was written.
 
+### §4.1: the diagnostic for a Message with no `skill_id` has no test
+
+§4.1 takes the producing namespace from the context `skill_id`. The suite
+asserts that a producer sets it and that the service ignores a Message with
+none. No test asserts the second half of that rule: the service MUST emit an
+observable diagnostic that names the `type` of the ignored Message.
+
 ## OVOS-BRIDGE-1
 
 The bus-observable composition primitives the bridge relies on (MSG-1

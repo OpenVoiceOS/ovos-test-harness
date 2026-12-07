@@ -42,12 +42,12 @@ Coverage map (MUST clause -> status against the installed stack):
 - §3.2/§4.2 service dispatches only ``SYSTEM_*`` as a template .... green
 - §3.3  producer omits absent optional keys, never JSON null ...... xfail (emits __idle: null + None keys)
 - §3.5  producer never places a bare filesystem path on the wire .. xfail (no _to_wire_image; green where installed)
-- §4.1  every GUI Message carries ``__from`` ...................... green
+- §4.1  every GUI Message names its namespace in the context ...... green
 - §4.1  service ignores a Message with no context ``skill_id`` .... green
 - §4.1  service never reads the namespace from ``data`` ........... xfail (``__from`` fallback window)
 - §4.2  ``gui.page.show`` first page is a ``SYSTEM_*`` template ... green
-- §4.2  ``gui.value.set`` carries the flat content map + __from ... green
-- §4.2  ``gui.clear.namespace`` carries ``__from`` ............... green
+- §4.2  ``gui.value.set`` carries the flat content map ............ green
+- §4.2  ``gui.clear.namespace`` names its namespace in the context  green
 - §4.3  service maintains a per-``session_id`` namespace stack .... green
 - §5.1  absent or empty ``session_id`` routes to ``"default"`` .... green
 - §7.2  interaction response carries the originating session_id .. not bus-observable (adapter-emitted)
@@ -277,26 +277,26 @@ class TestSec35ImageDelivery(TestCase):
 # §4 — Wire protocol
 # =============================================================================
 
-class TestSec41ReservedKeys(TestCase):
-    """§4.1: ``__from`` carries the producing namespace and every GUI Message a
-    producer emits MUST carry it; reserved ``__``-prefixed keys are protocol
-    metadata, not session data."""
+class TestSec41ProducerNamespace(TestCase):
+    """§4.1: the producing namespace of a GUI Message is the ``skill_id`` of its
+    context. A producer MUST set it to its own identifier on every GUI Message."""
 
-    def test_every_message_carries_from(self):
-        """§4.1 MUST: every GUI Message a producer emits carries ``__from``."""
+    def test_every_message_names_its_namespace_in_the_context(self):
+        """§4.1 MUST: every GUI Message a producer emits has a context
+        ``skill_id``."""
         recs = _capture_producer(lambda g: (g.__setitem__("current_temp", 22),
                                             g.show_text("hi", "T"),
                                             g.clear()))
         self.assertTrue(recs)
         for m in recs:
-            self.assertIn("__from", m.data,
-                          f"{m.msg_type} is missing the __from namespace key")
+            self.assertIn("skill_id", m.context,
+                          f"{m.msg_type} names no namespace in its context")
 
-    def test_from_equals_producing_namespace(self):
-        """§4.1: ``__from`` names the producing namespace (the skill_id)."""
+    def test_context_skill_id_is_the_producer(self):
+        """§4.1 MUST: the context ``skill_id`` is the producer's own identifier."""
         recs = _capture_producer(lambda g: g.show_text("hi", "T"))
         for m in recs:
-            self.assertEqual(m.data.get("__from"), SKILL_ID)
+            self.assertEqual(m.context.get("skill_id"), SKILL_ID)
 
 
 class TestSec42Messages(TestCase):
@@ -304,12 +304,12 @@ class TestSec42Messages(TestCase):
     message shapes."""
 
     def test_value_set_carries_flat_content_map(self):
-        """§4.2 ``gui.value.set``: ``data`` is the flat content map plus
-        ``__from``."""
+        """§4.2 ``gui.value.set``: ``data`` is the flat content map, and the
+        context ``skill_id`` names the namespace."""
         recs = _capture_producer(lambda g: (g.show_text("hi", "T")))
         vals = _first(recs, GUI_VALUE_SET)
         self.assertIsNotNone(vals, "no gui.value.set emitted")
-        self.assertIn("__from", vals.data)
+        self.assertEqual(vals.context.get("skill_id"), SKILL_ID)
         self.assertEqual(vals.data.get("text"), "hi")
 
     def test_page_show_carries_page_names_and_index(self):
@@ -321,12 +321,13 @@ class TestSec42Messages(TestCase):
         self.assertIsInstance(page.data.get("page_names"), list)
         self.assertIn("index", page.data)
 
-    def test_clear_namespace_carries_from(self):
-        """§4.2 ``gui.clear.namespace``: ``data`` carries ``__from``."""
+    def test_clear_namespace_names_its_namespace_in_the_context(self):
+        """§4.2 ``gui.clear.namespace``: the context ``skill_id`` names the
+        namespace to clear."""
         recs = _capture_producer(lambda g: g.clear())
         clear = _first(recs, GUI_CLEAR)
         self.assertIsNotNone(clear, "no gui.clear.namespace emitted")
-        self.assertIn("__from", clear.data)
+        self.assertEqual(clear.context.get("skill_id"), SKILL_ID)
 
     def test_page_show_first_entry_is_system_template(self):
         """§4.2 MUST: the first entry of ``page_names`` is a ``SYSTEM_*``
@@ -343,8 +344,8 @@ class TestSec42Messages(TestCase):
 
 class TestSec81ProducerConformance(TestCase):
     """§8.1: the producer-MUST roll-up — name only closed-vocabulary templates,
-    emit ``gui.page.show`` with a ``SYSTEM_*`` first page, include ``__from`` on
-    every message, deliver image content as URL/data URI, omit null keys."""
+    emit ``gui.page.show`` with a ``SYSTEM_*`` first page, name the namespace in
+    the context of every message, deliver image content as URL/data URI, omit null keys."""
 
     def test_page_show_present_for_template_request(self):
         """§8.1 MUST: a producer emits ``gui.page.show`` to present a
