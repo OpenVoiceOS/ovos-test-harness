@@ -954,7 +954,9 @@ class _AsyncFrameRecorder(_FrameRecorder):
 class TestSec65DefaultClientDoesNotSynthesise(TestCase):
     """SESSION-2 §2.5 / §6.5: a client on the default session that adopted no
     session from a Message puts no session on the wire: ``context.session`` is
-    absent or ``{}``. It must not fill it from its own configuration."""
+    absent or ``{}``. It must not fill it from its own configuration. The
+    client under test is not in the process that owns the default store, so
+    ``SessionManager.owns_default_session`` is ``False`` for each test."""
 
     REASON = ("OpenVoiceOS/ovos-bus-client#451: emit puts a "
               "configuration-derived default session on the wire")
@@ -962,6 +964,10 @@ class TestSec65DefaultClientDoesNotSynthesise(TestCase):
     def setUp(self):
         SessionManager.reset_default_session()
         self.addCleanup(SessionManager.reset_default_session)
+        not_owner = patch.object(SessionManager, "owns_default_session", False,
+                                 create=True)
+        not_owner.start()
+        self.addCleanup(not_owner.stop)
 
     @pytest.mark.xfail(reason=REASON, strict=True)
     def test_sync_client_emits_no_synthesised_session(self):
@@ -974,8 +980,8 @@ class TestSec65DefaultClientDoesNotSynthesise(TestCase):
         client.emit(Message("probe.topic"))
         frame = Message.deserialize(client.client.frames[0])
         self.assertEqual(frame.msg_type, "probe.topic")
-        self.assertFalse(frame.context.get("session"),
-                         f"session on the wire: {sorted(frame.context.get('session') or {})}")
+        self.assertIn(frame.context.get("session"), (None, {}),
+                      f"session on the wire: {frame.context.get('session')}")
 
     @pytest.mark.xfail(reason=REASON, strict=True)
     def test_async_client_emits_no_synthesised_session(self):
@@ -989,8 +995,8 @@ class TestSec65DefaultClientDoesNotSynthesise(TestCase):
 
         frame = Message.deserialize(asyncio.run(emit_one()))
         self.assertEqual(frame.msg_type, "probe.topic")
-        self.assertFalse(frame.context.get("session"),
-                         f"session on the wire: {sorted(frame.context.get('session') or {})}")
+        self.assertIn(frame.context.get("session"), (None, {}),
+                      f"session on the wire: {frame.context.get('session')}")
 
 
 # ─────────────────────────────────────────────────────────────────────────────
