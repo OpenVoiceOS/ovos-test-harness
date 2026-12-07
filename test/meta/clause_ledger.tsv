@@ -890,59 +890,59 @@ OVOS-SESSION-2	6.4	c41a91a4	OVOS-SESSION-2§6.4#2	todo
 OVOS-SESSION-2	6.4	8c9e9a39	OVOS-SESSION-2§6.4#3	todo
 OVOS-SESSION-2	6.5	962febe9	OVOS-SESSION-2§6.5#1	todo
 OVOS-SESSION-2	6.5	1afac19c	OVOS-SESSION-2§6.5#2	todo
-OVOS-STOP-1	2	167f1321	OVOS-STOP-1§2#1	todo
-OVOS-STOP-1	3.1	77bdc861	OVOS-STOP-1§3.1#1	todo
-OVOS-STOP-1	3.1	6fcbee1f	OVOS-STOP-1§3.1#2	todo
-OVOS-STOP-1	3.1	a0bfe5b0	OVOS-STOP-1§3.1#3	todo
-OVOS-STOP-1	3.1	658c718e	OVOS-STOP-1§3.1#4	todo
-OVOS-STOP-1	3.1	00043c83	OVOS-STOP-1§3.1#5	todo
-OVOS-STOP-1	3.1	0e871b99	OVOS-STOP-1§3.1#6	todo
-OVOS-STOP-1	4.1	8f6a2ef2	OVOS-STOP-1§4.1#1	todo
-OVOS-STOP-1	4.1	ed577f37	OVOS-STOP-1§4.1#2	todo
-OVOS-STOP-1	4.1	30f196b1	OVOS-STOP-1§4.1#3	todo
-OVOS-STOP-1	4.1	36919d2f	OVOS-STOP-1§4.1#4	todo
-OVOS-STOP-1	4.1	ade7afba	OVOS-STOP-1§4.1#5	todo
-OVOS-STOP-1	4.1	148342dd	OVOS-STOP-1§4.1#6	todo
-OVOS-STOP-1	4.1	75109463	OVOS-STOP-1§4.1#7	todo
-OVOS-STOP-1	4.1	4df9be07	OVOS-STOP-1§4.1#8	todo
-OVOS-STOP-1	4.2	bc409a18	OVOS-STOP-1§4.2#1	todo
-OVOS-STOP-1	4.3	bd509413	OVOS-STOP-1§4.3#1	todo
-OVOS-STOP-1	4.3	40d3e0af	OVOS-STOP-1§4.3#2	todo
-OVOS-STOP-1	4.3	73a6e277	OVOS-STOP-1§4.3#3	todo
-OVOS-STOP-1	5.2	3ba03117	OVOS-STOP-1§5.2#1	todo
-OVOS-STOP-1	5.3	684f50a8	OVOS-STOP-1§5.3#1	todo
-OVOS-STOP-1	5.3	32050b7b	OVOS-STOP-1§5.3#2	todo
-OVOS-STOP-1	6.1	3fc0209e	OVOS-STOP-1§6.1#1	todo
-OVOS-STOP-1	6.2	5a410715	OVOS-STOP-1§6.2#1	todo
-OVOS-STOP-1	6.2	f72ba1f8	OVOS-STOP-1§6.2#2	todo
-OVOS-STOP-1	6.3	fd5452b4	OVOS-STOP-1§6.3#1	todo
-OVOS-STOP-1	6.3	234550f3	OVOS-STOP-1§6.3#2	todo
-OVOS-STOP-1	9	514509f5	OVOS-STOP-1§9#1	todo
-OVOS-STOP-1	9	ec212aac	OVOS-STOP-1§9#2	todo
-OVOS-STOP-1	9	4ef34a45	OVOS-STOP-1§9#3	todo
-OVOS-STOP-1	9	0b3b8af3	OVOS-STOP-1§9#4	todo
-OVOS-STOP-1	9	fd60fb60	OVOS-STOP-1§9#5	todo
-OVOS-STOP-1	9	6682ce9f	OVOS-STOP-1§9#6	todo
-OVOS-STOP-1	9	7a659560	OVOS-STOP-1§9#7	todo
-OVOS-STOP-1	9	004c7f6c	OVOS-STOP-1§9#8	todo
-OVOS-STOP-1	9	2d73bc74	OVOS-STOP-1§9#9	todo
-OVOS-STOP-1	9	71423f0d	OVOS-STOP-1§9#10	todo
-OVOS-STOP-1	9	6a556e95	OVOS-STOP-1§9#11	todo
-OVOS-STOP-1	9	6997bd02	OVOS-STOP-1§9#12	todo
-OVOS-STOP-1	9	cdd39b96	OVOS-STOP-1§9#13	todo
-OVOS-STOP-1	9	06e9558d	OVOS-STOP-1§9#14	todo
-OVOS-STOP-1	9	6333a6aa	OVOS-STOP-1§9#15	todo
-OVOS-STOP-1	9	ae9b25f1	OVOS-STOP-1§9#16	todo
-OVOS-STOP-1	9	33550f66	OVOS-STOP-1§9#17	todo
-OVOS-STOP-1	9	759fd527	OVOS-STOP-1§9#18	todo
-OVOS-STOP-1	9	8356d62a	OVOS-STOP-1§9#19	todo
-OVOS-STOP-1	9	8ee2b43e	OVOS-STOP-1§9#20	todo
-OVOS-STOP-1	9	c6b59f37	OVOS-STOP-1§9#21	todo
-OVOS-STOP-1	9	b2ad9eff	OVOS-STOP-1§9#22	todo
-OVOS-STOP-1	9	10671bf1	OVOS-STOP-1§9#23	todo
-OVOS-STOP-1	9	51e48b86	OVOS-STOP-1§9#24	todo
-OVOS-STOP-1	9	e9413172	OVOS-STOP-1§9#25	todo
-OVOS-STOP-1	9	d7df1138	OVOS-STOP-1§9#26	todo
+OVOS-STOP-1	2	167f1321	OVOS-STOP-1§2#1	gap		The suite tests the orchestrator side (§9, the registration is not indexed). No test asserts that a shipped skill or pipeline registers no `stop` intent.
+OVOS-STOP-1	3.1	77bdc861	OVOS-STOP-1§3.1#1	gap		The broadcast tests assert that `ovos.stop` is present, not that it is emitted exactly one time for one global stop.
+OVOS-STOP-1	3.1	6fcbee1f	OVOS-STOP-1§3.1#2	tested	test/conformance/test_stop1_conformance.py::TestSec42PingPong::test_pong_reply_from_active_skill test/conformance/test_stop1_conformance.py::TestSec43PerSkillStop::test_per_skill_stop_topic	The dispatch goes to `<skill_id>:stop` of the positive responder, and of the one active skill when no pong arrives. No test has two positive responders.
+OVOS-STOP-1	3.1	a0bfe5b0	OVOS-STOP-1§3.1#3	gap		The dispatch test asserts a topic that ends in `:global_stop`, not that its prefix is the pipeline_id of the stop plugin.
+OVOS-STOP-1	3.1	658c718e	OVOS-STOP-1§3.1#4	gap		No test sends a stop utterance in a language with no stop vocabulary.
+OVOS-STOP-1	3.1	00043c83	OVOS-STOP-1§3.1#5	tested	test/conformance/test_stop1_conformance.py::TestSec43PerSkillStop::test_active_skill_does_not_global_stop test/conformance/test_stop1_conformance.py::TestSec43PerSkillStop::test_no_active_skill_goes_global	An active handler gives a targeted stop and none gives the global stop.
+OVOS-STOP-1	3.1	0e871b99	OVOS-STOP-1§3.1#6	tested	test/conformance/test_stop1_conformance.py::TestSec42PingPong::test_ping_broadcast_topic	The ping is emitted for a stop utterance with an active handler. The test does not assert that it comes before the dispatch.
+OVOS-STOP-1	4.1	8f6a2ef2	OVOS-STOP-1§4.1#1	gap		No test sends a pong from a skill that is not in `active_handlers`.
+OVOS-STOP-1	4.1	ed577f37	OVOS-STOP-1§4.1#2	gap		The pong test activates the positive responder last, so a pure recency rule passes it. A test needs the negative responder as the most recent entry.
+OVOS-STOP-1	4.1	30f196b1	OVOS-STOP-1§4.1#3	tested	test/conformance/test_stop1_conformance.py::TestSec43PerSkillStop::test_per_skill_stop_topic test/conformance/test_stop1_conformance.py::TestSec43PerSkillStop::test_active_skill_does_not_global_stop	One active handler and no pong give `<skill_id>:stop`. No test has several candidates for the recency rule.
+OVOS-STOP-1	4.1	36919d2f	OVOS-STOP-1§4.1#4	tested	test/conformance/test_stop1_conformance.py::TestSec43PerSkillStop::test_active_skill_does_not_global_stop	With an active handler and no pong, `ovos.stop` is absent.
+OVOS-STOP-1	4.1	ade7afba	OVOS-STOP-1§4.1#5	gap		No test has a `response_mode` holder in the session.
+OVOS-STOP-1	4.1	148342dd	OVOS-STOP-1§4.1#6	gap		No test has a blacklisted skill in `active_handlers`.
+OVOS-STOP-1	4.1	75109463	OVOS-STOP-1§4.1#7	gap		No test has the stop plugin's own entry in `active_handlers` beside another entry.
+OVOS-STOP-1	4.1	4df9be07	OVOS-STOP-1§4.1#8	gap		No test leaves the candidate set empty after the filter and asserts that the next stage runs.
+OVOS-STOP-1	4.2	bc409a18	OVOS-STOP-1§4.2#1	gap		No conformance test drives a real skill that has no activity and reads its pong.
+OVOS-STOP-1	4.3	bd509413	OVOS-STOP-1§4.3#1	gap		No conformance test drives a real skill and asserts that its activity stops for the session.
+OVOS-STOP-1	4.3	40d3e0af	OVOS-STOP-1§4.3#2	gap		No conformance test sends a second stop while a skill is stopping.
+OVOS-STOP-1	4.3	73a6e277	OVOS-STOP-1§4.3#3	gap		No conformance test has activity in two sessions.
+OVOS-STOP-1	5.2	3ba03117	OVOS-STOP-1§5.2#1	gap		No test reads the session that the `global_stop` Match commits.
+OVOS-STOP-1	5.3	684f50a8	OVOS-STOP-1§5.3#1	tested	test/conformance/test_stop1_conformance.py::TestSec5GlobalStop::test_global_stop_broadcast_topic test/conformance/test_stop1_conformance.py::TestSec43PerSkillStop::test_no_active_skill_goes_global test/conformance/test_stop1_dual_emit_off_conformance.py::test_global_stop_broadcast_topic_native_only	A stop with no active handler gives `ovos.stop`, also with the bridge off.
+OVOS-STOP-1	5.3	32050b7b	OVOS-STOP-1§5.3#2	gap		No conformance test asserts that a component with user-visible activity stops on `ovos.stop`.
+OVOS-STOP-1	6.1	3fc0209e	OVOS-STOP-1§6.1#1	gap		No test has a `response_mode` entry for the dispatch target.
+OVOS-STOP-1	6.2	5a410715	OVOS-STOP-1§6.2#1	gap		No test reads `active_handlers` after a targeted stop.
+OVOS-STOP-1	6.2	f72ba1f8	OVOS-STOP-1§6.2#2	gap		No test reads `active_handlers` and `converse_handlers` after a global stop.
+OVOS-STOP-1	6.3	fd5452b4	OVOS-STOP-1§6.3#1	gap		No test has a blacklisted skill as a stop candidate.
+OVOS-STOP-1	6.3	234550f3	OVOS-STOP-1§6.3#2	gap		No test puts `<skill_id>:stop` or `<pipeline_id>:global_stop` in `blacklisted_intents`.
+OVOS-STOP-1	9	514509f5	OVOS-STOP-1§9#1	tested	test/conformance/test_stop1_conformance.py::TestSec43PerSkillStop::test_per_skill_stop_topic test/conformance/test_stop1_conformance.py::TestSec5GlobalStop::test_global_stop_dispatch_topic	The dispatch topics carry the intent names `stop` and `global_stop`.
+OVOS-STOP-1	9	ec212aac	OVOS-STOP-1§9#2	tested	test/conformance/test_stop1_conformance.py::TestSec42PingPong::test_pong_reply_from_active_skill test/conformance/test_stop1_conformance.py::TestSec43PerSkillStop::test_per_skill_stop_topic	The targeted stop goes to the selected skill. The `global_stop` half has no test of the skill_id (§3.1).
+OVOS-STOP-1	9	4ef34a45	OVOS-STOP-1§9#3	gap		No test sends an utterance with no stop vocabulary, or an unsupported language, through the stop stage.
+OVOS-STOP-1	9	0b3b8af3	OVOS-STOP-1§9#4	gap		The ping test asserts the topic, not the routing context that `reply` gives.
+OVOS-STOP-1	9	fd60fb60	OVOS-STOP-1§9#5	gap		No test delays a pong past the timeout. The pong test does not prove that the pong was read (see §4.1, positive responders).
+OVOS-STOP-1	9	6682ce9f	OVOS-STOP-1§9#6	gap		No test sends a pong from a skill that is not in `active_handlers`.
+OVOS-STOP-1	9	7a659560	OVOS-STOP-1§9#7	gap		No test sends a malformed, a duplicate or a late pong.
+OVOS-STOP-1	9	004c7f6c	OVOS-STOP-1§9#8	gap		No test tells a silent handler from one that answers `can_handle: false`.
+OVOS-STOP-1	9	2d73bc74	OVOS-STOP-1§9#9	gap		The pong test activates the positive responder last, so a pure recency rule passes it.
+OVOS-STOP-1	9	71423f0d	OVOS-STOP-1§9#10	gap		No test has two entries with one `activated_at`.
+OVOS-STOP-1	9	6a556e95	OVOS-STOP-1§9#11	gap		No test has the plugin's own entry or a blacklisted skill in the candidate set.
+OVOS-STOP-1	9	6997bd02	OVOS-STOP-1§9#12	tested	test/conformance/test_stop1_conformance.py::TestSec42PingPong::test_pong_reply_from_active_skill	With two active skills, one gets `<skill_id>:stop` and the other does not.
+OVOS-STOP-1	9	cdd39b96	OVOS-STOP-1§9#13	gap		No test has a `response_mode` entry for the dispatch target.
+OVOS-STOP-1	9	06e9558d	OVOS-STOP-1§9#14	gap		No test reads `active_handlers` after a stop.
+OVOS-STOP-1	9	6333a6aa	OVOS-STOP-1§9#15	gap		No test reads `converse_handlers` after a global stop.
+OVOS-STOP-1	9	ae9b25f1	OVOS-STOP-1§9#16	tested	test/conformance/test_stop1_conformance.py::TestSec43PerSkillStop::test_active_skill_does_not_global_stop test/conformance/test_stop1_conformance.py::TestSec43PerSkillStop::test_no_active_skill_goes_global	An active handler gives no global stop, and an empty list gives one. No test has explicit global-stop vocabulary or a list that holds only the plugin's entry.
+OVOS-STOP-1	9	33550f66	OVOS-STOP-1§9#17	tested	test/conformance/test_stop1_conformance.py::TestSec43PerSkillStop::test_per_skill_stop_topic test/conformance/test_stop1_conformance.py::TestSec43PerSkillStop::test_active_skill_does_not_global_stop	One active handler and no pong give `<skill_id>:stop` and no `ovos.stop`. No test has several candidates.
+OVOS-STOP-1	9	759fd527	OVOS-STOP-1§9#18	gap		No test sets `blacklisted_skills` or `blacklisted_intents` for the stop stage.
+OVOS-STOP-1	9	8356d62a	OVOS-STOP-1§9#19	tested	test/conformance/test_stop1_conformance.py::TestSec5GlobalStop::test_global_stop_dispatch_topic test/conformance/test_stop1_conformance.py::TestSec5GlobalStop::test_global_stop_broadcast_topic test/conformance/test_stop1_dual_emit_off_conformance.py::test_global_stop_broadcast_topic_native_only	The `:global_stop` dispatch and the `ovos.stop` broadcast are both present.
+OVOS-STOP-1	9	8ee2b43e	OVOS-STOP-1§9#20	gap		The broadcast tests assert presence, not a count of one, and no test lists the plugin twice in `session.pipeline`.
+OVOS-STOP-1	9	c6b59f37	OVOS-STOP-1§9#21	gap		No conformance test drives a real skill.
+OVOS-STOP-1	9	b2ad9eff	OVOS-STOP-1§9#22	gap		No conformance test drives a real skill.
+OVOS-STOP-1	9	10671bf1	OVOS-STOP-1§9#23	gap		No conformance test drives a real skill.
+OVOS-STOP-1	9	51e48b86	OVOS-STOP-1§9#24	gap		No conformance test drives a real skill.
+OVOS-STOP-1	9	e9413172	OVOS-STOP-1§9#25	gap		No conformance test drives a component that is not a skill.
+OVOS-STOP-1	9	d7df1138	OVOS-STOP-1§9#26	tested	test/conformance/test_stop1_conformance.py::TestSec2ReservedName::test_reserved_stop_registration_not_dispatched	A registration that names `stop` does not become a dispatch (strict xfail: ovos-core indexes it). The WARN log has no test.
 OVOS-TOOLS-1	3	b778df37	OVOS-TOOLS-1§3#1	todo
 OVOS-TOOLS-1	3	d057d53a	OVOS-TOOLS-1§3#2	todo
 OVOS-TOOLS-1	4	30dd16fc	OVOS-TOOLS-1§4#1	todo
