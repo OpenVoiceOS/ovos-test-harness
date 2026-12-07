@@ -83,7 +83,6 @@ from unittest.mock import patch
 
 import pytest
 from ovos_bus_client.client import MessageBusClient
-from ovos_bus_client.client.async_client import AsyncMessageBusClient
 from ovos_bus_client.message import CollectionMessage, GUIMessage, Message
 from ovos_bus_client.session import Session, SessionManager, UtteranceState
 import ovos_bus_client.session as bus_client_session
@@ -986,6 +985,10 @@ class TestSec65DefaultClientDoesNotSynthesise(TestCase):
     @pytest.mark.xfail(reason=REASON, strict=True)
     def test_async_client_emits_no_synthesised_session(self):
         """§6.5: the same for ``AsyncMessageBusClient.emit``. MUST NOT."""
+        # not at module level: a release channel can pin an ovos-bus-client
+        # that has no async client, and the module must import there
+        from ovos_bus_client.client.async_client import AsyncMessageBusClient
+
         async def emit_one():
             client = AsyncMessageBusClient()
             client._ws = _AsyncFrameRecorder()
