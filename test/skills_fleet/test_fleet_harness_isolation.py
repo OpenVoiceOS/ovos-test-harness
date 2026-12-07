@@ -161,16 +161,32 @@ class _EndlessHandlerBus(_FakeBus):
 
     HANDLER_LIMIT = 10.0
 
-    def __init__(self):
+    def __init__(self, end_lag=0.0):
         super().__init__()
         self.stopped = threading.Event()
+        self.end_lag = end_lag
 
     def emit(self, message):
         self.emitted.append(message)
         if message.msg_type == "ovos.stop":
             self.stopped.set()
             return
-        self.stopped.wait(self.HANDLER_LIMIT)
+        if self.stopped.wait(self.HANDLER_LIMIT):
+            time.sleep(self.end_lag)
+
+
+class _DeafHandlerBus(_FakeBus):
+    """``emit`` of the entry turn ignores the stop message and returns
+    only when the test releases it."""
+
+    def __init__(self):
+        super().__init__()
+        self.release = threading.Event()
+
+    def emit(self, message):
+        self.emitted.append(message)
+        if message.msg_type != "ovos.stop":
+            self.release.wait(10.0)
 
 
 class TestEndlessHandler:
@@ -192,6 +208,33 @@ class TestEndlessHandler:
             "recognizer_loop:utterance", "ovos.stop"]
         assert _session_of(bus.emitted[1]) == session_id
         assert bus.stopped.is_set()
+
+    def test_capture_returns_only_after_the_stopped_handler_ended(
+            self, monkeypatch):
+        from . import test_fleet_routing as mod
+        bus = _EndlessHandlerBus(end_lag=0.3)
+        monkeypatch.setattr(mod, "_MC", type("MC", (), {"bus": bus})())
+        monkeypatch.setattr(mod, "CAPTURE_TIMEOUT", 0.5)
+
+        _, session_id = _capture("count forever")
+
+        alive = [t.name for t in threading.enumerate()
+                 if t.name == f"capture-{session_id}"]
+        assert alive == []
+
+    def test_handler_alive_after_the_stop_window_is_reported(
+            self, monkeypatch):
+        from . import test_fleet_routing as mod
+        bus = _DeafHandlerBus()
+        monkeypatch.setattr(mod, "_MC", type("MC", (), {"bus": bus})())
+        monkeypatch.setattr(mod, "CAPTURE_TIMEOUT", 0.2)
+        monkeypatch.setattr(mod, "STOP_TIMEOUT", 0.2)
+
+        try:
+            with pytest.warns(UserWarning, match=r"fleet-\d+.*deaf handler"):
+                _capture("deaf handler")
+        finally:
+            bus.release.set()
 
 
 def test_every_live_row_is_in_the_language_the_fleet_booted():

@@ -27,6 +27,7 @@ human-readable reason. See FINDINGS.md for the full triage.
 import itertools
 import threading
 import time
+import warnings
 
 import pytest
 from ovos_bus_client.message import Message
@@ -157,8 +158,9 @@ def _capture(utterance_text: str, lang: str = FLEET_LANG):
     forever" counts until its session is stopped) keeps ``emit`` from
     returning. ``emit`` therefore runs on a thread that this function joins
     for at most ``CAPTURE_TIMEOUT``. The driver does not poll while the
-    thread runs, so a handler that does end gives the same message order
-    as an in-thread ``emit``. A thread still alive at the end of the window
+    thread runs, so a handler that ends inside the window gives the same
+    message order as an in-thread ``emit``. A handler that returns after the
+    window gives a row with the messages seen so far. A thread still alive at the end of the window
     gets a ``STOP_TOPIC`` message on the row's own session and
     ``STOP_TIMEOUT`` seconds to end.
 
@@ -218,6 +220,11 @@ def _capture(utterance_text: str, lang: str = FLEET_LANG):
                                                "source": "A",
                                                "destination": "B"}))
         emitter.join(STOP_TIMEOUT)
+        if emitter.is_alive():
+            warnings.warn(
+                f"handler of session {session_id} still running "
+                f"{STOP_TIMEOUT}s after the stop message; utterance "
+                f"{utterance_text!r}")
     if emit_errors:
         raise emit_errors[0]
     return recs, session_id

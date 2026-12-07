@@ -94,12 +94,14 @@ workflow gives each test `--timeout=2400`, which covers the fleet boot that
 runs inside the first test, and gives the run `--session-timeout=17400`.
 pytest-timeout checks the session timeout after each test, so the longest
 run is the session timeout plus one test timeout, below GitHub's 360-minute
-per-job ceiling for hosted runners with the install steps included. The
-wall-clock time of a complete shard on a hosted runner is not measured.
+per-job ceiling for hosted runners with the install steps included. On a
+hosted runner (run 47850363223) the pytest time of a shard is 10 min 43 s to
+16 min 13 s, and a job takes 14.5 to 20 minutes.
 
-A full run is long, and gating every pull request on a green run here would
-block unrelated changes on an infrastructure limit nobody merging a PR can
-fix. `skills_fleet.yml` therefore runs on `workflow_dispatch` (on demand) and a
+The fleet is no pull request gate because a red row does not point at the
+pull request. The fleet installs each skill from its `dev` branch, and the
+claimant of a row differs between two boots of the same driver (21 of 241
+rows between two boots with the `dev` driver). `skills_fleet.yml` therefore runs on `workflow_dispatch` (on demand) and a
 weekly schedule instead of `pull_request` — the same pattern
 `channel_compat.yml` already uses for its own expensive full-suite run —
 and is sharded four ways (still never splitting the skill population) to

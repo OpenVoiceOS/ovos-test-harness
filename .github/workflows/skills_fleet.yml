@@ -12,13 +12,11 @@ name: skills fleet routing
 # volume manageable and reduce the post-boot row-sweep tail without
 # weakening the assertion (every shard still boots all ~31 skills).
 #
-# NOT a required pull_request check. Booting ~31 real skills is expensive by
-# construction: every new skill's intent registration re-trains the shared
-# adapt/padatious/markov containers against ALL previously-registered
-# intents, so per-skill boot cost grows with fleet size (superlinear, not a
-# fixed per-skill constant). Locally this consistently takes 20-40 minutes.
-# Gating every PR on a run this long would block unrelated changes on an
-# infra limit nobody merging a PR can fix.
+# NOT a required pull_request check. The fleet installs each skill from its
+# dev branch, and the claimant of a row differs between two boots of the same
+# driver (21 of 241 rows between two boots with the dev driver), so a red row
+# does not point at the pull request. In run 47850363223 the pytest time of a
+# shard was 10 min 43 s to 16 min 13 s, and a job took 14.5 to 20 minutes.
 # Runs on workflow_dispatch (on demand, e.g. before merging a change to
 # test/skills_fleet/ itself) and a weekly schedule instead — the same
 # pattern channel_compat.yml uses for its own expensive full-suite run.
