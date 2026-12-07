@@ -130,11 +130,14 @@ build the constrained side straight from the OVOS distro's own
 `constraints-stable.txt` / `constraints-testing.txt`, fetched fresh in
 `build_venvs.sh` rather than vendored. Those track the fleet: **when the
 distro bumps a pin past a behavior boundary, the affected cell goes red at
-that exact moment**, which is the alarm this design exists for. The two channel cells with a suffixed-only skill side, `stable-skill/dev-core`
+that exact moment**, which is the alarm this design exists for.
+
+The two channel cells with a suffixed-only skill side, `stable-skill/dev-core`
 and `testing-skill/dev-core`, carry no `xfail` marker. The distro pins an
 `ovos-workshop` below the boundary in `test_mixed_version_matrix.py`, but the
-dev core's own bus client sends a legacy twin frame for each canonical intent
-topic, and the suffixed-only skill hears that frame. The handler tests pass.
+bus client of the dev core (the emit-side rule of ovos-bus-client#271) sends a
+marked suffixed twin frame for each canonical intent topic, and the
+suffixed-only skill hears that frame. The handler tests pass.
 `test_the_channel_cells_ride_the_emitter_side_twin` fails when that
 reason stops being true. `dev-skill/stable-core` and `dev-skill/testing-core`
 are passing controls, like `new-skill/old-core`.

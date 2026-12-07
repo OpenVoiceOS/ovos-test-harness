@@ -201,12 +201,12 @@ once to see it.
 
 `test/backcompat/` does that with two venvs and a real `ovos-messagebus`
 between them. The `.github/workflows/backcompat_matrix.yml` workflow runs
-eight skill/core combinations, one matrix entry each:
+these skill/core combinations, one matrix entry each:
 
 | Combo | Skill binds | Core dispatches | Handler runs |
 |-------|-------------|-----------------|--------------|
 | old skill / old core | suffixed only | suffixed | yes |
-| old skill / new core | suffixed only | canonical | yes (the bus client sends a suffixed twin frame) |
+| old skill / new core | suffixed only | canonical | yes (the core side sends a suffixed twin frame) |
 | new skill / old core | both | suffixed | yes |
 | new skill / new core | both | canonical | yes, exactly once |
 
@@ -218,12 +218,13 @@ at build time, never vendored, so the gate tracks the fleet:
 
 | Combo | Skill binds | Core dispatches | Handler runs |
 |-------|-------------|-----------------|--------------|
-| stable skill / dev core | suffixed only (workshop floor `>=3.4.0,<3.5.0`) | canonical | yes (the bus client sends a suffixed twin frame) |
+| stable skill / dev core | suffixed only (workshop floor `>=3.4.0,<3.5.0`) | canonical | yes (the core side sends a suffixed twin frame) |
 | dev skill / stable core | both | suffixed (padatious floor `>=1.4.2,<1.5.0`) | yes |
-| testing skill / dev core | suffixed only (workshop floor `>=7.0.6,<8.0.0`) | canonical | yes (the bus client sends a suffixed twin frame) |
+| testing skill / dev core | suffixed only (workshop floor `>=7.0.6,<8.0.0`) | canonical | yes (the core side sends a suffixed twin frame) |
 | dev skill / testing core | both | suffixed (padatious floor `>=1.4.3,<2.0.0`) | yes |
 
-The dev core's bus client ([ovos-bus-client#271](https://github.com/OpenVoiceOS/ovos-bus-client/pull/271))
+The bus client of the core side (the emit-side rule of
+[ovos-bus-client#271](https://github.com/OpenVoiceOS/ovos-bus-client/pull/271))
 sends a marked suffixed twin frame for each canonical intent topic, and a
 suffixed-only skill hears it. None of the cells in these two tables carries an
 `xfail` marker. A failure in one of them is a regression.
