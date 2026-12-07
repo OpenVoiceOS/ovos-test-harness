@@ -206,7 +206,7 @@ eight skill/core combinations, one matrix entry each:
 | Combo | Skill binds | Core dispatches | Handler runs |
 |-------|-------------|-----------------|--------------|
 | old skill / old core | suffixed only | suffixed | yes |
-| old skill / new core | suffixed only | canonical | **no** — `xfail(strict)` |
+| old skill / new core | suffixed only | canonical | yes (the bus client sends a suffixed twin frame) |
 | new skill / old core | both | suffixed | yes |
 | new skill / new core | both | canonical | yes, exactly once |
 
@@ -218,27 +218,21 @@ at build time, never vendored, so the gate tracks the fleet:
 
 | Combo | Skill binds | Core dispatches | Handler runs |
 |-------|-------------|-----------------|--------------|
-| stable skill / dev core | suffixed only (workshop floor `>=3.4.0,<3.5.0`) | canonical | **no** — `xfail(strict)` |
+| stable skill / dev core | suffixed only (workshop floor `>=3.4.0,<3.5.0`) | canonical | yes (the bus client sends a suffixed twin frame) |
 | dev skill / stable core | both | suffixed (padatious floor `>=1.4.2,<1.5.0`) | yes |
-| testing skill / dev core | suffixed only (workshop floor `>=7.0.6,<8.0.0`) | canonical | **no** — `xfail(strict)` |
+| testing skill / dev core | suffixed only (workshop floor `>=7.0.6,<8.0.0`) | canonical | yes (the bus client sends a suffixed twin frame) |
 | dev skill / testing core | both | suffixed (padatious floor `>=1.4.3,<2.0.0`) | yes |
 
-Both channels currently float well below the `ovos-workshop` 9.3.2a1 /
-`ovos-padatious` 2.0.1a1 boundary, so their skill-side cells hit the same
-known gap as `old skill / new core`. The day either channel's constraints file
-bumps past that boundary, the corresponding cell goes red as an XPASS — that
-is the signal, not a regression.
+The dev core's bus client ([ovos-bus-client#271](https://github.com/OpenVoiceOS/ovos-bus-client/pull/271))
+sends a marked suffixed twin frame for each canonical intent topic, and a
+suffixed-only skill hears it. None of the cells in these two tables carries an
+`xfail` marker. A failure in one of them is a regression.
 
-Only three cells are broken today, and all three are the same gap reached two
-different ways. The other five are passing controls that prove the harness
-can see a handler fire at all, so a red cell is a real finding and not a
-broken fixture.
-
-The suite is a gate on the intent-topic compat train. When
-[ovos-bus-client#271](https://github.com/OpenVoiceOS/ovos-bus-client/pull/271)
-releases, the broken cell starts passing, `strict=True` turns that into a loud
-XPASS failure, and the marker comes off. A PR that drops the compat must flip
-these cells deliberately.
+Two more boundary cells run an old core with current matchers
+(`old-skill/old-core-new-matchers`, `new-skill/old-core-new-matchers`).
+Both carry non-strict `xfail` markers. The first also carries strict markers
+on its two handler tests. [docs/ci.md](docs/ci.md#back-compat-cells-that-carry-an-xfail-marker)
+lists the markers and says how to read an XPASS in each.
 
 `ovos-core` runs the same four cells against its own checkout. The duplication
 is intended: a breakage stays traceable to the repo that caused it.

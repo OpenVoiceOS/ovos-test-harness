@@ -585,9 +585,13 @@ only one that can observe a cross-version break at all.
 | Cell | Skill venv | Core venv | Asserts | Status |
 |------|-----------|-----------|---------|--------|
 | `old-skill/old-core` | `ovos-workshop==9.3.1a2` | `ovos-core==2.5.5a2` + `ovos-padatious==2.0.0a1` | suffixed dispatch reaches the suffixed binding | green (control) |
-| `old-skill/new-core` | `ovos-workshop==9.3.1a2` | `ovos-core@dev` + `ovos-padatious>=2.0.1a2` | canonical dispatch must reach a suffixed-only binding | **xfail(strict)** — needs [bus-client#271](https://github.com/OpenVoiceOS/ovos-bus-client/pull/271) |
+| `old-skill/new-core` | `ovos-workshop==9.3.1a2` | `ovos-core@dev` + `ovos-padatious>=2.0.1a2` | canonical dispatch must reach a suffixed-only binding | green (the bus client sends a suffixed twin frame, [bus-client#271](https://github.com/OpenVoiceOS/ovos-bus-client/pull/271)) |
 | `new-skill/old-core` | `ovos-workshop@dev` | `ovos-core==2.5.5a2` + `ovos-padatious==2.0.0a1` | suffixed dispatch reaches the dual binding | green (control; goes red on [workshop#500](https://github.com/OpenVoiceOS/ovos-workshop/pull/500)) |
 | `new-skill/new-core` | `ovos-workshop@dev` | `ovos-core@dev` + `ovos-padatious>=2.0.1a2` | canonical dispatch fires the handler exactly once | green (control + double-fire guard) |
+
+The cells `old-skill/old-core-new-matchers` and `new-skill/old-core-new-matchers`
+carry `xfail` markers. [ci.md](ci.md#back-compat-cells-that-carry-an-xfail-marker)
+lists them.
 
 Every cell also asserts its own pins: the bindings the skill venv actually
 made, and whether the core venv canonicalizes at registration. A release that
