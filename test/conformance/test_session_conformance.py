@@ -37,7 +37,14 @@ Coverage map (clause -> status against the installed stack):
 - SESSION-1 §2.1  an explicit null is treated as omitted (not deferral) . green
 - SESSION-1 §3.1  empty/absent session resolves to session_id default ... xfail (bus-client mints a random uuid)
 - SESSION-1 §3.1  per-session state keyed on session_id (A not in B) .... green
-- SESSION-2 §2.1  the bus leaves session untouched in transit .......... green
+- SESSION-2 §2.1  the bus leaves session untouched in transit (deep copy) .. green
+- SESSION-2 §2.3/§5.1  the default store carries a field across rounds .. green
+- SESSION-2 §5.1  the same with ``session: {}`` ........................ green
+- SESSION-2 §5.1  a present field replaces, an omitted one keeps, context merges .. green
+- SESSION-2 §2.2/§6.2  a named session keeps nothing between rounds .. green
+- SESSION-1 §2.4/§4 / SESSION-2 §5.1  an unknown key rides every derived Message .. green
+- SESSION-2 §6.5  MessageBusClient adds no configuration-derived session .. xfail (bus-client#451)
+- SESSION-2 §6.5  AsyncMessageBusClient adds no configuration-derived session .. xfail (bus-client#451)
 - SESSION-2 §5.1  ovos.session.sync default-session push folds field-by-field  green
 - SESSION-2 §5.1  the push folds identically via data or context carrier  green
 - SESSION-2 §5.1  a data carrier wins over a decoy context carrier ...... green
@@ -63,17 +70,20 @@ level, the same way the recency/ordering clauses above assert against the
 ``Session`` object directly; the keying and bus-statelessness clauses are
 asserted end-to-end against the orchestrator. Clauses that need a capability
 not present in this stack (the §4.1 default-materialization-on-derivation
-rule, the SESSION-1 §6 finite-number / unparseable-``session`` malformed
-path, and the SESSION-2 §5.1 orchestrator session-merge MUST — the latter
-overlapping CONTEXT-1 §5.3) are tracked in ``docs/known-gaps.md`` rather than
-encoded, because a blind strict expected-fail could XPASS on the CI stack.
+rule, and the SESSION-1 §6 finite-number / unparseable-``session``
+malformed path) are tracked in ``docs/known-gaps.md`` rather than encoded, because a blind strict expected-fail could XPASS on the CI stack.
 """
+import asyncio
+import copy
+import json
 import time
 from typing import Optional
 from unittest import TestCase
 from unittest.mock import patch
 
 import pytest
+from ovos_bus_client.client import MessageBusClient
+from ovos_bus_client.client.async_client import AsyncMessageBusClient
 from ovos_bus_client.message import CollectionMessage, GUIMessage, Message
 from ovos_bus_client.session import Session, SessionManager, UtteranceState
 import ovos_bus_client.session as bus_client_session
@@ -82,9 +92,11 @@ from ovos_utils.log import LOG
 from ovoscope import get_minicroft
 
 from ._conformance import (
+    ENTRY_TOPIC,
     PADACIOSO_HIGH,
     capture,
     reset_namespace,
+    types,
     use_spec_namespace,
     utterance,
 )
@@ -701,18 +713,21 @@ class TestSec21BusStateless(TestCase):
 
     def test_bus_leaves_session_untouched_in_transit(self):
         """A session carried on a Message the orchestrator does not consume is
-        delivered to a bus observer unchanged (§2.1)."""
+        delivered to a bus observer unchanged (§2.1): the JSON text that the
+        observer receives equals the JSON text of a deep copy taken before the
+        emit, so a bus that edits the session in place is caught."""
         sent = Session("se-bus-stateless")
         sent.lang = "pt-PT"
         sent.activate_skill("probe.skill")
         payload = sent.serialize()
+        before = json.dumps(copy.deepcopy(payload), sort_keys=True)
 
         seen = []
         def _rec(serialized):
             msg = serialized if isinstance(serialized, Message) \
                 else Message.deserialize(serialized)
             if msg.msg_type == "ovos.test.session.probe":
-                seen.append(msg.context.get("session"))
+                seen.append(json.dumps(msg.context.get("session"), sort_keys=True))
         _MC.bus.on("message", _rec)
         try:
             _MC.bus.emit(Message("ovos.test.session.probe", {},
@@ -722,8 +737,257 @@ class TestSec21BusStateless(TestCase):
             _MC.bus.remove("message", _rec)
 
         self.assertTrue(seen, "probe message was not delivered to the observer")
-        self.assertEqual(seen[-1], payload,
+        self.assertEqual(seen[-1], before,
                          "the bus mutated the session in transit")
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# SESSION-2 §2.2 / §2.3 / §5.1 / §6.2 — default store versus named sessions
+# ─────────────────────────────────────────────────────────────────────────────
+
+_UNIT_DEFAULT = Session.deserialize({"session_id": "se-default-probe"}).system_unit
+_DATE_DEFAULT = Session.deserialize({"session_id": "se-default-probe"}).date_format
+
+
+def _wire_utterance(text: str, session: Optional[dict]) -> Message:
+    """An utterance entry Message whose ``session`` carrier is exactly ``session``
+    (omitted when ``None``): nothing fills the fields the caller leaves out."""
+    context = {"source": "A", "destination": "B"}
+    if session is not None:
+        context["session"] = session
+    return Message(ENTRY_TOPIC, {"utterances": [text], "lang": "en-US"}, context)
+
+
+def _round_sessions(case, recs, session_id):
+    """The sessions on the Messages that the orchestrator derived in one round,
+    after a check that the round ran to its end-marker."""
+    case.assertIn("ovos.utterance.handled", types(recs),
+                  f"the round did not complete; saw {types(recs)}")
+    derived = [m.context["session"] for m in recs
+               if m.msg_type != ENTRY_TOPIC
+               and (m.context.get("session") or {}).get("session_id") == session_id]
+    case.assertTrue(derived, "no derived Message carried the session")
+    return derived
+
+
+class TestSec23DefaultStoreAcrossUtterances(TestCase):
+    """SESSION-2 §2.3 / §5.1 / §6.2: ovos-core keeps the default session across
+    utterances. An omitted inbound field keeps the stored value, a present one
+    replaces it, and ``intent_context`` merges entry by entry. Each round goes
+    through the orchestrator on the shared minicroft and the assertions read
+    the Messages that it derives."""
+
+    def setUp(self):
+        SessionManager.reset_default_session()
+        self.addCleanup(SessionManager.reset_default_session)
+        self.assertNotEqual(_UNIT_DEFAULT, "imperial", "control: config default")
+        self.assertNotEqual(_DATE_DEFAULT, "YMD", "control: config default")
+
+    def _first_round(self):
+        sessions = _round_sessions(self, capture(_MC, _wire_utterance(
+            "zxqw blah blah", {"session_id": "default",
+                               "pipeline": [PADACIOSO_HIGH],
+                               "system_unit": "imperial",
+                               "date_format": "YMD",
+                               "intent_context": {"kept": {"value": "here"}}}),
+            4.0), "default")
+        for sess in sessions:
+            self.assertEqual(sess["system_unit"], "imperial")
+        return sessions
+
+    def _assert_stored(self, sessions):
+        for sess in sessions:
+            self.assertEqual(sess["system_unit"], "imperial")
+            self.assertEqual(sess["date_format"], "YMD")
+            self.assertEqual(sess["pipeline"], [PADACIOSO_HIGH])
+            self.assertEqual(sess["intent_context"]["kept"]["value"], "here")
+
+    def test_omitted_session_carries_the_stored_fields(self):
+        """§5.1: an utterance with no ``session`` is a default-session
+        utterance, and the Messages of its round carry what the first round
+        stored. MUST."""
+        self._first_round()
+        recs = capture(_MC, _wire_utterance("zxqw blah blah", None), 4.0)
+        self._assert_stored(_round_sessions(self, recs, "default"))
+
+    def test_empty_session_carries_the_stored_fields(self):
+        """§5.1: ``session: {}`` is the same default-session form (SESSION-1
+        §3.1). MUST."""
+        self._first_round()
+        recs = capture(_MC, _wire_utterance("zxqw blah blah", {}), 4.0)
+        self._assert_stored(_round_sessions(self, recs, "default"))
+
+    def test_present_field_replaces_and_omitted_field_keeps(self):
+        """§5.1: a third round that sends ``system_unit`` and a new
+        ``intent_context`` entry replaces the unit, adds the entry beside the
+        stored one, and leaves ``date_format`` and ``pipeline`` as stored.
+        MUST."""
+        self._first_round()
+        capture(_MC, _wire_utterance("zxqw blah blah", None), 4.0)
+        recs = capture(_MC, _wire_utterance(
+            "zxqw blah blah", {"session_id": "default",
+                               "system_unit": "metric",
+                               "intent_context": {"added": {"value": "new"}}}),
+            4.0)
+        for sess in _round_sessions(self, recs, "default"):
+            self.assertEqual(sess["system_unit"], "metric")
+            self.assertEqual(sess["date_format"], "YMD")
+            self.assertEqual(sess["pipeline"], [PADACIOSO_HIGH])
+            self.assertEqual(sess["intent_context"]["kept"]["value"], "here")
+            self.assertEqual(sess["intent_context"]["added"]["value"], "new")
+
+
+class TestSec22NamedSessionNotStored(TestCase):
+    """SESSION-2 §2.2 / §6.2: the orchestrator keeps no state for a named
+    session between utterances. The second round fills a field that it omits
+    with the deployment default, not with the value of the first round, and
+    the id is not in the registry of the orchestrator process."""
+
+    NAMED = "se-named-not-stored"
+
+    def _round(self, carrier):
+        recs = capture(_MC, _wire_utterance("zxqw blah blah", carrier), 4.0)
+        sessions = _round_sessions(self, recs, self.NAMED)
+        self.assertNotIn(self.NAMED, SessionManager.sessions)
+        return sessions
+
+    def test_second_round_does_not_see_the_first_round_field(self):
+        """§2.2: round 1 carries ``system_unit: imperial``; round 2 on the same
+        id omits it and carries the deployment default. MUST NOT keep state."""
+        self.assertNotEqual(_UNIT_DEFAULT, "imperial", "control: config default")
+        for sess in self._round({"session_id": self.NAMED,
+                                 "pipeline": [PADACIOSO_HIGH],
+                                 "system_unit": "imperial"}):
+            self.assertEqual(sess["system_unit"], "imperial")
+        for sess in self._round({"session_id": self.NAMED,
+                                 "pipeline": [PADACIOSO_HIGH]}):
+            self.assertEqual(sess["system_unit"], _UNIT_DEFAULT)
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# SESSION-1 §2.4 / §4 / §6 and SESSION-2 §5.1 — unknown session keys ride along
+# ─────────────────────────────────────────────────────────────────────────────
+
+class TestUnknownSessionKeys(TestCase):
+    """SESSION-1 §2.4 / §4: a consumer accepts a session with a key that it does
+    not know and carries the key, unchanged, on every Message that it derives.
+    A ``null`` unknown key counts as omitted (§2.1). SESSION-2 §5.1 applies the
+    same rule to the default-session store. Each round runs through ovos-core
+    and the assertions read the Messages that it derives."""
+
+    NAMED = "se-unknown-keys"
+    VENDOR = {"a": 1}
+
+    def setUp(self):
+        SessionManager.reset_default_session()
+        self.addCleanup(SessionManager.reset_default_session)
+
+    def test_named_session_unknown_key_is_on_every_derived_message(self):
+        """SESSION-1 §2.4 / §4 / §6: the orchestrator processes a named-session
+        utterance whose carrier holds an unknown key, and the key has the same
+        value on the dispatch, on ``ovos.utterance.handled`` and on every other
+        Message of the round. MUST."""
+        msg = utterance("start parrot mode", self.NAMED, CONVERSE_PIPELINE)
+        msg.context["session"]["x_vendor"] = dict(self.VENDOR)
+        recs = capture(_MC, msg, 4.0)
+        derived = [m for m in recs if m.msg_type != ENTRY_TOPIC
+                   and (m.context.get("session") or {}).get("session_id") == self.NAMED]
+        self.assertGreaterEqual(len(derived), 3, f"saw {types(recs)}")
+        for topic in ("ovos-skill-parrot.openvoiceos:start_parrot",
+                      "ovos.utterance.speak", "ovos.utterance.handled"):
+            self.assertIn(topic, types(derived))
+        for m in derived:
+            self.assertEqual(m.context["session"].get("x_vendor"), self.VENDOR,
+                             f"the key is lost on {m.msg_type}")
+
+    def test_named_session_null_unknown_key_is_on_no_derived_message(self):
+        """SESSION-1 §2.1 / §2.4: ``null`` is treated as omitted, so a null
+        unknown key is on no derived Message, next to a non-null one that is on
+        all of them. MUST."""
+        msg = utterance("start parrot mode", self.NAMED, CONVERSE_PIPELINE)
+        msg.context["session"].update({"x_vendor": dict(self.VENDOR), "x_null": None})
+        recs = capture(_MC, msg, 4.0)
+        derived = [m.context["session"] for m in recs if m.msg_type != ENTRY_TOPIC
+                   and (m.context.get("session") or {}).get("session_id") == self.NAMED]
+        self.assertTrue(derived, f"saw {types(recs)}")
+        for sess in derived:
+            self.assertEqual(sess.get("x_vendor"), self.VENDOR)
+            self.assertNotIn("x_null", sess)
+
+    def test_default_session_unknown_key_is_stored_and_carried(self):
+        """SESSION-2 §5.1: a default-session write with an unknown top-level key
+        is accepted, and the key is on the sessions that the orchestrator
+        derives from the store in the next round, which sends no session. MUST."""
+        recs = capture(_MC, _wire_utterance(
+            "zxqw blah blah", {"session_id": "default",
+                               "pipeline": [PADACIOSO_HIGH],
+                               "x_vendor": dict(self.VENDOR)}), 4.0)
+        for sess in _round_sessions(self, recs, "default"):
+            self.assertEqual(sess.get("x_vendor"), self.VENDOR)
+        recs = capture(_MC, _wire_utterance("zxqw blah blah", None), 4.0)
+        for sess in _round_sessions(self, recs, "default"):
+            self.assertEqual(sess.get("x_vendor"), self.VENDOR)
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# SESSION-2 §2.5 / §6.5 — a default-session client does not synthesise a session
+# ─────────────────────────────────────────────────────────────────────────────
+
+class _FrameRecorder:
+    """A websocket stub that records each frame the client sends."""
+
+    def __init__(self):
+        self.frames = []
+
+    def send(self, raw):
+        self.frames.append(raw)
+
+
+class _AsyncFrameRecorder(_FrameRecorder):
+    async def send(self, raw):
+        self.frames.append(raw)
+
+
+class TestSec65DefaultClientDoesNotSynthesise(TestCase):
+    """SESSION-2 §2.5 / §6.5: a client on the default session that adopted no
+    session from a Message puts no session on the wire: ``context.session`` is
+    absent or ``{}``. It must not fill it from its own configuration."""
+
+    REASON = ("OpenVoiceOS/ovos-bus-client#451: emit puts a "
+              "configuration-derived default session on the wire")
+
+    def setUp(self):
+        SessionManager.reset_default_session()
+        self.addCleanup(SessionManager.reset_default_session)
+
+    @pytest.mark.xfail(reason=REASON, strict=True)
+    def test_sync_client_emits_no_synthesised_session(self):
+        """§6.5: ``MessageBusClient.emit`` of a Message with no session, from a
+        client that received no Message, sends no configuration-derived
+        session. MUST NOT."""
+        client = MessageBusClient()
+        client.client = _FrameRecorder()
+        client.connected_event.set()
+        client.emit(Message("probe.topic"))
+        frame = Message.deserialize(client.client.frames[0])
+        self.assertEqual(frame.msg_type, "probe.topic")
+        self.assertFalse(frame.context.get("session"),
+                         f"session on the wire: {sorted(frame.context.get('session') or {})}")
+
+    @pytest.mark.xfail(reason=REASON, strict=True)
+    def test_async_client_emits_no_synthesised_session(self):
+        """§6.5: the same for ``AsyncMessageBusClient.emit``. MUST NOT."""
+        async def emit_one():
+            client = AsyncMessageBusClient()
+            client._ws = _AsyncFrameRecorder()
+            client._connected.set()
+            await client.emit(Message("probe.topic"))
+            return client._ws.frames[0]
+
+        frame = Message.deserialize(asyncio.run(emit_one()))
+        self.assertEqual(frame.msg_type, "probe.topic")
+        self.assertFalse(frame.context.get("session"),
+                         f"session on the wire: {sorted(frame.context.get('session') or {})}")
 
 
 # ─────────────────────────────────────────────────────────────────────────────

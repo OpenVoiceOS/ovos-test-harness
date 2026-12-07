@@ -185,14 +185,10 @@ scheduler-1.md §7.3
 scheduler-1.md §8
 scheduler-1.md §9
 session-1.md §1
-session-1.md §2.3
-session-1.md §2.5
 session-1.md §3.2
 session-1.md §3.3
 session-1.md §5
 session-2.md §1
-session-2.md §2.3
-session-2.md §2.5
 session-2.md §3.2
 session-2.md §3.3
 session-2.md §4.2
@@ -200,10 +196,8 @@ session-2.md §4.3
 session-2.md §5
 session-2.md §5.2
 session-2.md §6.1
-session-2.md §6.2
 session-2.md §6.3
 session-2.md §6.4
-session-2.md §6.5
 session-2.md §7
 session-2.md §8
 stop-1.md §1
