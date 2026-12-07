@@ -45,8 +45,7 @@ class TestCorpusNamesNoRetiredIntent(unittest.TestCase):
         with open(QUARANTINE_PATH, encoding="utf-8") as f:
             quarantined = {(r["skill_id"], r["utterance"])
                            for r in map(json.loads, filter(str.strip, f))}
-        live = {(r["skill_id"], r["utterance"]) for r in load_corpus()}
+        live = {r["utterance"] for r in load_corpus()}
         for utterance in CURIOSITY_PHRASES:
-            row = (DAYS, utterance)
-            self.assertIn(row, quarantined)
-            self.assertNotIn(row, live)
+            self.assertIn((DAYS, utterance), quarantined)
+            self.assertNotIn(utterance, live)

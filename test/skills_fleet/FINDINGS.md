@@ -502,11 +502,12 @@ silently dispatched as `en-US` and read as a coverage gap of its skill.
   "curiosity year", "curiosity year aleatory", "curiosity year api". They
   were samples of the date and year trivia intents that
   `ovos-skill-number-facts` removed. They are no samples of
-  `today_in_history.intent` or `year_in_history.intent`: the first needs
-  `(about|for)` plus a day word or `{date}`, and each line of the second
-  needs `{number:year}`. The four rows with "aleatory" or "api" reach the
-  days-in-history intents only by a fuzzy padatious match with an empty
-  slot. The two bare rows match no skill on a MiniCroft that holds both
+  `today_in_history.intent` or `year_in_history.intent`: each line of the
+  first with the word "curiosity" needs `(about|for)` plus a day word or
+  `{date}`, and each line of the second needs `{number:year}`. For the four
+  rows with "aleatory" or "api", padatious still matches the phrase and
+  puts its last word in the date or year slot; the word is no date and no
+  year. The two bare rows match no skill on a MiniCroft that holds both
   skills. In the full fleet (fleet run 47850363223), "curiosity year" goes
   to `ovos-skill-alerts.openvoiceos:reschedule_alert` and "curiosity april"
   matches no skill. Not a routing verdict on either skill.
