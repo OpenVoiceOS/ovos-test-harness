@@ -130,18 +130,55 @@ build the constrained side straight from the OVOS distro's own
 `constraints-stable.txt` / `constraints-testing.txt`, fetched fresh in
 `build_venvs.sh` rather than vendored. Those track the fleet: **when the
 distro bumps a pin past a behavior boundary, the affected cell goes red at
-that exact moment**, which is the alarm this design exists for. As pinned
-today, both channels resolve an `ovos-workshop`/`ovos-padatious` floor below
-the boundaries in `test_mixed_version_matrix.py`, so `stable-skill/dev-core`
-and `testing-skill/dev-core` hit the same known gap as `old-skill/new-core`
-and are `xfail(strict=True)` for the same reason; `dev-skill/stable-core` and
-`dev-skill/testing-core` are passing controls, like `new-skill/old-core`.
+that exact moment**, which is the alarm this design exists for.
 
-An **XPASS is the alarm**, not a failure to ignore. `old-skill/new-core`,
-`stable-skill/dev-core`, and `testing-skill/dev-core` are `xfail(strict=True)`
-while the fix is unreleased or the channel pin is old, so a green cell means
-either the fix shipped or the distro moved its pin, and the marker must come
-off.
+The two channel cells with a suffixed-only skill side, `stable-skill/dev-core`
+and `testing-skill/dev-core`, have no fixed `xfail` marker. The distro pins an
+`ovos-workshop` below the boundary in `test_mixed_version_matrix.py`, but the
+bus client of the dev core (the emit-side rule of ovos-bus-client#271) sends a
+marked suffixed twin frame for each canonical intent topic, and the
+suffixed-only skill hears that frame. The handler tests pass.
+`test_the_channel_cells_ride_the_emitter_side_twin` fails when that
+reason stops being true. `dev-skill/stable-core` and `dev-skill/testing-core`
+are passing controls, like `new-skill/old-core`.
+
+The tree fixes an `xfail` marker on two cells: by the name of the cell
+(`_STILL_XFAIL_COMBOS`, the intent-handler tests) or by its axis values
+(`KNOWN_RED_CELLS`, each scenario). The table lists them, and a test keeps
+the table equal to the tree.
+
+#### Back-compat cells with a fixed `xfail` marker
+
+| Cell | Strict `xfail` | Non-strict `xfail` |
+|------|----------------|--------------------|
+| `old-skill/old-core-new-matchers` | yes | yes |
+| `new-skill/old-core-new-matchers` | no | yes |
+
+Both cells run an old core with current matchers (`KNOWN_RED_CELLS` in
+`cells.py`). `conftest.py` marks every scenario of such a cell
+`xfail(strict=False)`, except the tripwire test, which runs plain. In
+`old-skill/old-core-new-matchers`, the two handler tests also carry
+`xfail(strict=True)`. No other cell has a fixed marker.
+
+Other tests of the suite carry their own `xfail` markers, of two kinds. A
+marker with a condition, or one that a test adds at run time, follows a
+probe of the venvs of the cell (the skill side or the core side): it applies
+only in the cells where the result of the probe meets the condition, so the
+set of such cells changes when a pin moves. A marker with no condition applies in each cell where the test runs.
+Each of these tests states its reason. Read a strict XPASS of such a test
+from that reason.
+
+How to read an XPASS depends on the marker:
+
+- A scenario with a non-strict marker that passes is reported as
+  `xpassed`. The job stays green, and the XPASS is not an alarm.
+- A handler test with a strict marker that passes fails the job with
+  `[XPASS(strict)]`. Either the core pin resolves another padatious vintage,
+  or padatious changed the fold, or the core resolves a bus client that emits
+  the twin frame. Find which, then remove the marker.
+- The tripwire test fails when an old core can run current matchers. Remove
+  the `KNOWN_RED_CELLS` entry.
+- A failure of a test that carries no marker is a regression, in any cell.
 
 Without `BACKCOMPAT_COMBO` the suite skips cleanly, so a plain `pytest test/`
 is unaffected. `strategy.fail-fast` is off — one broken combination should not

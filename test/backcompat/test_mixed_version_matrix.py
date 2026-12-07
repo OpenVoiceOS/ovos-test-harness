@@ -42,25 +42,32 @@ The matrix
 combo                skill binds         core dispatches    handler runs
 ===================  ==================  =================  ============
 old skill/old core   suffixed only       suffixed           yes
-old skill/new core   suffixed only       canonical          **no**
+old skill/new core   suffixed only       canonical          yes (twin)
 new skill/old core   both                suffixed           yes
 new skill/new core   both                canonical          yes (once)
 ===================  ==================  =================  ============
 
-Only ``old skill/new core`` is broken, and it is marked
-``xfail(strict=True)``. The other three are passing controls: they prove the
-harness can see a handler fire at all, so the one red cell is a real finding
-and not a broken fixture.
+``old skill/new core`` binds the suffixed topic only and the core dispatches
+the canonical topic only, and its handler still runs. The cause is the
+emit-side rule of ``ovos-bus-client#271``: the bus client of the core side
+sends a marked suffixed twin frame for every canonical intent topic, and the
+receive-side rule canonicalizes suffixed traffic in a modern client. The
+three other cells are passing controls: they prove the harness can see a
+handler fire at all.
 
-Two channel cells reflect that same gap against the live fleet rather than a
-boundary pin: ``stable-skill/dev-core`` and ``testing-skill/dev-core`` build
-the skill side straight from the OVOS distro's own constraint files (fetched
-fresh in ``build_venvs.sh``), and both currently resolve an ovos-workshop
-below the 9.3.2a1 canonical-binding line, so they hit the identical failure
-against a dev core. ``dev-skill/stable-core`` and ``dev-skill/testing-core``
-are the passing mirror: a dev-workshop skill against either channel's
-padatious, which never canonicalizes today, so the suffixed dispatch still
-finds a bound handler.
+The two channel cells with a suffixed-only skill side, ``stable-skill/dev-core``
+and ``testing-skill/dev-core``, build the skill side straight from the OVOS
+distro's own constraint files (fetched fresh in ``build_venvs.sh``). Both
+resolve an ovos-workshop below the 9.3.2a1 canonical-binding line, and they
+pass through the emit-side twin alone. ``dev-skill/stable-core`` and
+``dev-skill/testing-core`` are the passing mirror: a dev-workshop skill
+against either channel's padatious, which never canonicalizes, so the
+suffixed dispatch finds a bound handler.
+
+The only cell whose intent-handler tests carry ``xfail(strict=True)`` is the
+one in ``_STILL_XFAIL_COMBOS``: ``old-skill/old-core-new-matchers``. Its old core
+resolves a current ``ovos-padatious`` that canonicalizes, and the client of
+that core predates ``#271``, so no twin reaches the skill.
 
 How it gets fixed, and why the fix lands where it does
 ------------------------------------------------------
