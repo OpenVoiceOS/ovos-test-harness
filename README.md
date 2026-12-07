@@ -95,8 +95,8 @@ pytest test/ -v --tb=short        # runs the full spec conformance suite
 
 Read the result this way: **passed** means the stack conforms to that clause.
 **xfailed** means a documented conformance gap (the spec mandates X, current
-core still emits the legacy Y). **xpassed** means a gap has closed, and its
-`xfail` marker should be removed. See [docs/ci.md](docs/ci.md).
+core still emits the legacy Y). A strict `xfail` marker whose clause now passes fails the
+run with `[XPASS(strict)]`: a gap has closed, and its marker must be removed. See [docs/ci.md](docs/ci.md).
 
 ## Coverage matrix
 
@@ -268,7 +268,7 @@ turns it red too, as the cue to delete the line.
 
 ```bash
 test/channel_compat/install_channel.sh stable /tmp/channel-compat
-OVOS_CHANNEL=stable pytest test/ -rxX --timeout=180 --ignore=test/backcompat
+OVOS_CHANNEL=stable pytest test/ -rsxX --timeout=180 --ignore=test/backcompat
 ```
 
 Together the three workflows read as one program: `backcompat_matrix.yml`

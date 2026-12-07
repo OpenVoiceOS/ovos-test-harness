@@ -29,6 +29,13 @@ so pip never re-resolves it (see [how-it-works.md](how-it-works.md)).
    `pip install -r requirements.txt`. This is the only install: no package,
    no `.[test]`.
 5. **Run the suite**: `pytest test/ -v --tb=short`.
+6. **Run the fleet corpus tests that need no fleet install**:
+   `test_findings_counts.py`, `test_retired_intents_not_in_corpus.py` and
+   `test_fleet_harness_isolation.py` of `test/skills_fleet`. Step 5 ignores
+   that directory. These three files read the corpus, the quarantine and the
+   harness helpers, so the installed stack is enough. The step runs even when
+   step 5 fails. `test_fleet_routing.py` boots the fleet and runs in
+   `skills_fleet.yml`.
 
 ### The 60-minute timeout
 
@@ -71,14 +78,14 @@ A conformance run is read per clause, not just pass or fail overall.
 |----------------|-------------------------|
 | **passed** | The pinned stack satisfies that spec clause. |
 | **xfailed** | A documented conformance gap: the test asserts the spec behavior, the implementation still does the legacy thing. Expected, not a failure. Catalogued in [known-gaps.md](known-gaps.md). |
-| **xpassed** | A clause marked `xfail` now passes. The implementation caught up. **Action:** remove the `xfail` marker (once the impl branch merges) so the clause becomes a plain green requirement. |
-| **failed** | An undocumented violation: a regression of a clause the stack previously satisfied, or a genuinely broken combination. This is the signal that fails the gate. |
+| **xpassed** | A clause with an `xfail(strict=False)` marker passes on this stack. Only a marker that is not strict gives this outcome. |
+| **failed** | One of two things, and both fail the gate. The first is an undocumented violation: a regression of a clause that the stack satisfied, or a broken combination. The second is a closed gap: a clause with a strict `xfail` marker passes, and pytest reports `[XPASS(strict)]`. For a closed gap, remove the marker. |
 | **skipped** | The clause needs a component that the stack under test does not hold (a bridge, a render adapter), or a suite needs a package that is not installed. On the full-stack run, `test/test_install_floor.py` fails when `ovos_media.player` or `ovos_gui.namespace` does not import, or when an INTENT-4 plugin case is a placeholder for a package that is not installed. The suites of the solver, TRANSFORM-1 and OCP-1 plugins have no such floor. |
 
 So the healthy steady state of a run is all green except the known
-`xfail`s. A combo PR that closes a gap shows up as xpassed on the relevant
-clauses, the cue to drop the markers. A red **failed** is the only true
-alarm.
+`xfail`s. A pull request that closes a gap gives **failed** with
+`[XPASS(strict)]` on the clauses that it closes, until it removes their
+markers. Each other **failed** is a defect.
 
 `pytest-json-report` is installed so a machine-readable `report.json` can be
 produced (`pytest test/ --json-report`) for downstream tooling.
@@ -130,8 +137,7 @@ and `testing-skill/dev-core` hit the same known gap as `old-skill/new-core`
 and are `xfail(strict=True)` for the same reason; `dev-skill/stable-core` and
 `dev-skill/testing-core` are passing controls, like `new-skill/old-core`.
 
-Reading the result differs from the conformance suites in one way: an **XPASS
-is the alarm**, not a failure to ignore. `old-skill/new-core`,
+An **XPASS is the alarm**, not a failure to ignore. `old-skill/new-core`,
 `stable-skill/dev-core`, and `testing-skill/dev-core` are `xfail(strict=True)`
 while the fix is unreleased or the channel pin is old, so a green cell means
 either the fix shipped or the distro moved its pin, and the marker must come
@@ -159,6 +165,27 @@ single-sourced list, filtered by what triggered the run:
 Channel cells stay off `pull_request` and the nightly run deliberately: they
 fetch live distro constraints, so an unrelated PR (or an unrelated nightly
 tick) should not go red because the fleet's own pins moved.
+
+### The `two-vintages` job
+
+The matrix cells attach one skill container to the bus at a time. The
+`two-vintages` job of the same workflow attaches two, of different vintages,
+to one real `ovos-messagebus`, and runs
+`test/backcompat/test_two_skill_vintages.py` (5 tests). The test emits a
+dispatch as a core does and asserts that exactly one container answers, the
+one addressed, and that no second answer arrives within a 3-second window.
+
+The job runs on every trigger of the workflow. On `pull_request` the path
+filter still applies. It builds two skill venvs with `build_venvs.sh`:
+
+- `venv_skill_twin_old`: `ovos-workshop==7.0.9a1` with
+  `ovos-bus-client==1.5.0`, both pinned.
+- `venv_skill_new`: `ovos-workshop` at the `dev` branch.
+
+A third venv holds the driver: `ovos-messagebus`, `ovos-bus-client`, `pytest`
+and `pytest-timeout`. Both skill venvs are boundary venvs, so the job reads no
+live distro constraints and a pin bump in the distro cannot turn a pull
+request red. The job logs the `ovos-workshop` version of each skill venv.
 
 This tiering covers the *cell* dimension only. It does not yet also select
 scenarios by which file a PR touched — [`matrix-design.md`](matrix-design.md)
@@ -255,7 +282,7 @@ Locally:
 
 ```bash
 test/channel_compat/install_channel.sh stable /tmp/channel-compat
-OVOS_CHANNEL=stable pytest test/ -rxX --timeout=180 --ignore=test/backcompat
+OVOS_CHANNEL=stable pytest test/ -rsxX --timeout=180 --ignore=test/backcompat
 ```
 
 ### Known-gap baselines
@@ -287,6 +314,9 @@ result:
   **red** — this is the channel-shaped replacement for
   `OVOS_CONFORMANCE_EXPECT_FULL`, which cannot be used here because a channel
   install is partial by construction.
+
+A suite that the gap file lists under `[modules]` shows as a SKIPPED row with
+the import error, and the step summary of the job lists these suites.
 
 Regenerate a baseline after a distro pin bump:
 
