@@ -182,6 +182,12 @@ test/conformance/test_gui1_conformance.py::TestSec32ServiceTemplateGate::test_no
 test/conformance/test_gui1_conformance.py::TestSec43Sec5PerSessionRouting::test_absent_session_routes_to_default
 test/conformance/test_gui1_conformance.py::TestSec43Sec5PerSessionRouting::test_empty_session_id_routes_to_default
 test/conformance/test_gui1_conformance.py::TestSec43Sec5PerSessionRouting::test_independent_stack_per_session
+# ovos-workshop before GUI-1 §4.1 at the pinned spec: the producer names its
+# namespace in data['__from'] and sets no context skill_id.
+test/conformance/test_gui1_conformance.py::TestSec41ProducerNamespace::test_context_skill_id_is_the_producer
+test/conformance/test_gui1_conformance.py::TestSec41ProducerNamespace::test_every_message_names_its_namespace_in_the_context
+test/conformance/test_gui1_conformance.py::TestSec42Messages::test_clear_namespace_names_its_namespace_in_the_context
+test/conformance/test_gui1_conformance.py::TestSec42Messages::test_value_set_carries_flat_content_map
 
 [xpass]
 # testing's pinned persona plugin already declines an unsupported persona_id;
