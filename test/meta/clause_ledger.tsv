@@ -510,46 +510,46 @@ OVOS-INTENT-4	12	f9ed4ccf	OVOS-INTENT-4§12#20	todo
 OVOS-INTENT-4	12	2a436ecf	OVOS-INTENT-4§12#21	todo
 OVOS-INTENT-4	12	18372d22	OVOS-INTENT-4§12#22	todo
 OVOS-INTENT-4	12	674b70ed	OVOS-INTENT-4§12#23	todo
-OVOS-MSG-1	2	b7cc7bc3	OVOS-MSG-1§2#1	todo
-OVOS-MSG-1	2	78b1ffb5	OVOS-MSG-1§2#2	todo
-OVOS-MSG-1	2	00394ae6	OVOS-MSG-1§2#3	todo
-OVOS-MSG-1	2.1	c8204baa	OVOS-MSG-1§2.1#1	todo
-OVOS-MSG-1	2.1	d75deb64	OVOS-MSG-1§2.1#2	todo
-OVOS-MSG-1	2.1	cc6a5eb2	OVOS-MSG-1§2.1#3	todo
-OVOS-MSG-1	2.1	8e0e85b9	OVOS-MSG-1§2.1#4	todo
-OVOS-MSG-1	2.1.1	61ebfb87	OVOS-MSG-1§2.1.1#1	todo
-OVOS-MSG-1	2.1.1	fff2acad	OVOS-MSG-1§2.1.1#2	todo
-OVOS-MSG-1	2.1.1	fc64fb5a	OVOS-MSG-1§2.1.1#3	todo
-OVOS-MSG-1	2.1.1	6ab01715	OVOS-MSG-1§2.1.1#4	todo
-OVOS-MSG-1	2.2	6e397c43	OVOS-MSG-1§2.2#1	todo
-OVOS-MSG-1	2.3	80d37723	OVOS-MSG-1§2.3#1	todo
-OVOS-MSG-1	3.2	23d09085	OVOS-MSG-1§3.2#1	todo
-OVOS-MSG-1	3.3	e6b3093f	OVOS-MSG-1§3.3#1	todo
-OVOS-MSG-1	3.3	4a4e86ae	OVOS-MSG-1§3.3#2	todo
-OVOS-MSG-1	3.4	5097f267	OVOS-MSG-1§3.4#1	todo
-OVOS-MSG-1	4.1	2dbaabd6	OVOS-MSG-1§4.1#1	todo
-OVOS-MSG-1	4.1	d453e570	OVOS-MSG-1§4.1#2	todo
-OVOS-MSG-1	4.1	44664984	OVOS-MSG-1§4.1#3	todo
-OVOS-MSG-1	4.1	0dfa42a7	OVOS-MSG-1§4.1#4	todo
-OVOS-MSG-1	5.3	1bd6de95	OVOS-MSG-1§5.3#1	todo
-OVOS-MSG-1	5.3	9f997901	OVOS-MSG-1§5.3#2	todo
-OVOS-MSG-1	6	7d1c3f82	OVOS-MSG-1§6#1	todo
-OVOS-MSG-1	6	9c478cfe	OVOS-MSG-1§6#2	todo
-OVOS-MSG-1	6	0327d2e4	OVOS-MSG-1§6#3	todo
-OVOS-MSG-1	6.1	7942ce4e	OVOS-MSG-1§6.1#1	todo
-OVOS-MSG-1	6.1	ebb7c7fe	OVOS-MSG-1§6.1#2	todo
-OVOS-MSG-1	7	c87f8144	OVOS-MSG-1§7#1	todo
-OVOS-MSG-1	7	167b55b7	OVOS-MSG-1§7#2	todo
-OVOS-MSG-1	7	23978866	OVOS-MSG-1§7#3	todo
-OVOS-MSG-1	7	fbc25177	OVOS-MSG-1§7#4	todo
-OVOS-MSG-1	7	5d6b5aa3	OVOS-MSG-1§7#5	todo
-OVOS-MSG-1	7	f2fb0986	OVOS-MSG-1§7#6	todo
-OVOS-MSG-1	7	0df92c0d	OVOS-MSG-1§7#7	todo
-OVOS-MSG-1	7	337db8c7	OVOS-MSG-1§7#8	todo
-OVOS-MSG-1	7	b4205d4c	OVOS-MSG-1§7#9	todo
-OVOS-MSG-1	7	f6ab8bc9	OVOS-MSG-1§7#10	todo
-OVOS-MSG-1	7	8c62b321	OVOS-MSG-1§7#11	todo
-OVOS-MSG-1	7	afb6ce8c	OVOS-MSG-1§7#12	todo
+OVOS-MSG-1	2	b7cc7bc3	OVOS-MSG-1§2#1	tested	test/conformance/test_msg1_conformance.py::TestSec2Envelope::test_absent_data_context_default_to_empty	A payload with only `type` deserializes with `data` and `context` equal to `{}`.
+OVOS-MSG-1	2	78b1ffb5	OVOS-MSG-1§2#2	tested	test/conformance/test_msg1_conformance.py::TestSec2Envelope::test_serialized_has_only_envelope_keys	The serialized Message has the three envelope keys and no other.
+OVOS-MSG-1	2	00394ae6	OVOS-MSG-1§2#3	tested	test/conformance/test_msg1_conformance.py::TestSec2Envelope::test_unknown_top_level_key_ignored test/conformance/test_msg1_conformance.py::TestSec2Envelope::test_reference_ignores_unknown_top_level_key	A payload with one more top-level key deserializes, and the key is not in the Message.
+OVOS-MSG-1	2.1	c8204baa	OVOS-MSG-1§2.1#1	gap		No test serializes a `type` with a character outside the set, for example `/` or a non-ASCII letter.
+OVOS-MSG-1	2.1	d75deb64	OVOS-MSG-1§2.1#2	tested	test/conformance/test_msg1_conformance.py::TestSec21Type::test_whitespace_in_type_is_nonconformant	A `type` with a space does not serialize.
+OVOS-MSG-1	2.1	cc6a5eb2	OVOS-MSG-1§2.1#3	gap		No test serializes a `type` that begins or ends with a separator, or holds two adjacent separators.
+OVOS-MSG-1	2.1	8e0e85b9	OVOS-MSG-1§2.1#4	not-a-clause		The item is a recommendation (lowercase for new topics). The MUST belongs to the intro of the list.
+OVOS-MSG-1	2.1.1	61ebfb87	OVOS-MSG-1§2.1.1#1	gap		The two tests of the identifier separator split strings in the test code. No test asserts that a component rejects, or never emits, a dispatch topic with two `:`.
+OVOS-MSG-1	2.1.1	fff2acad	OVOS-MSG-1§2.1.1#2	not-observable		The clause binds the authors of a specification.
+OVOS-MSG-1	2.1.1	fc64fb5a	OVOS-MSG-1§2.1.1#3	gap		No test reads the topics that a component emits and looks for a `:` outside the dispatch shapes that the specifications define.
+OVOS-MSG-1	2.1.1	6ab01715	OVOS-MSG-1§2.1.1#4	gap		No test reads the topics that the stack emits and asserts that an event, request, response or lifecycle topic holds no `:`.
+OVOS-MSG-1	2.2	6e397c43	OVOS-MSG-1§2.2#1	tested	test/conformance/test_msg1_conformance.py::TestSec22Data::test_data_key_order_not_significant	Two payloads that differ in the order of the `data` keys deserialize to equal maps. The producer half is not observable.
+OVOS-MSG-1	2.3	80d37723	OVOS-MSG-1§2.3#1	tested	test/conformance/test_msg1_conformance.py::TestSec23Context::test_unknown_context_key_tolerated	An unknown `context` key deserializes with no error and keeps its value.
+OVOS-MSG-1	3.2	23d09085	OVOS-MSG-1§3.2#1	gap		No test sends a Message whose `source` is not its producer and asserts that a consumer does not take it as the identity.
+OVOS-MSG-1	3.3	e6b3093f	OVOS-MSG-1§3.3#1	tested	test/conformance/test_msg1_producers_conformance.py::TestEnclosureAPI::test_source_message_destination_is_a_string test/conformance/test_msg1_producers_conformance.py::TestListenerContext::test_transformers_default_context_destination_is_a_string	The default context of the enclosure API and of the listener transformers has a non-empty string `destination`. No test covers the Message class or another producer.
+OVOS-MSG-1	3.3	4a4e86ae	OVOS-MSG-1§3.3#2	gap		No test delivers a Message with `destination` equal to the empty string and asserts that a consumer treats it as a broadcast.
+OVOS-MSG-1	3.4	5097f267	OVOS-MSG-1§3.4#1	tested	test/conformance/test_msg1_conformance.py::TestSec3Routing::test_source_destination_round_trip_opaque	A `source` and a `destination` with separator characters keep their exact value through serialization.
+OVOS-MSG-1	4.1	2dbaabd6	OVOS-MSG-1§4.1#1	tested	test/conformance/test_msg1_conformance.py::TestSec4Session::test_forward_preserves_session_unchanged test/conformance/test_msg1_conformance.py::TestSec4Session::test_reply_preserves_session_unchanged	`forward` and `reply` carry the session of the source Message.
+OVOS-MSG-1	4.1	d453e570	OVOS-MSG-1§4.1#2	not-a-clause		The sentence gives the reason for the MUST of the sentence before it.
+OVOS-MSG-1	4.1	44664984	OVOS-MSG-1§4.1#3	tested	test/conformance/test_msg1_conformance.py::TestSec4Session::test_forward_preserves_session_unchanged test/conformance/test_msg1_conformance.py::TestSec4Session::test_reply_preserves_session_unchanged test/conformance/test_msg1_conformance.py::TestSec4Session::test_forward_does_not_mutate_source_session	The derived Message has an equal session, and a change of the derived context does not reach the source. No test has a component at a mutation boundary.
+OVOS-MSG-1	4.1	0dfa42a7	OVOS-MSG-1§4.1#4	gap		The forward and reply tests carry the fields of a default session. No test has a session field that the component does not know, or a component at a mutation boundary.
+OVOS-MSG-1	5.3	1bd6de95	OVOS-MSG-1§5.3#1	gap		No test calls `response` on a topic that ends in `.response` or holds a `:`.
+OVOS-MSG-1	5.3	9f997901	OVOS-MSG-1§5.3#2	not-observable		The clause binds what an asking component assumes. No message shows an assumption.
+OVOS-MSG-1	6	7d1c3f82	OVOS-MSG-1§6#1	tested	test/conformance/test_msg1_conformance.py::TestSec6Serialization::test_key_order_not_relied_on	A serialization with the keys in another order deserializes to an equal Message.
+OVOS-MSG-1	6	9c478cfe	OVOS-MSG-1§6#2	tested	test/conformance/test_msg1_conformance.py::TestSec6Serialization::test_non_finite_number_rejected_on_serialize	A Message with a non-finite number in `data` does not serialize.
+OVOS-MSG-1	6	0327d2e4	OVOS-MSG-1§6#3	tested	test/conformance/test_msg1_conformance.py::TestSec6Serialization::test_unparsable_payload_treated_as_malformed	A payload that is not JSON raises on deserialization.
+OVOS-MSG-1	6.1	7942ce4e	OVOS-MSG-1§6.1#1	gap		No test sends a malformed frame to a live bus client and asserts that no handler runs and nothing is derived.
+OVOS-MSG-1	6.1	ebb7c7fe	OVOS-MSG-1§6.1#2	gap		No test sends a malformed frame to a live bus client and asserts that the connection and each subscription stay.
+OVOS-MSG-1	7	c87f8144	OVOS-MSG-1§7#1	tested	test/conformance/test_msg1_conformance.py::TestSec21Type::test_empty_type_is_nonconformant_on_serialize test/conformance/test_msg1_conformance.py::TestSec21Type::test_whitespace_in_type_is_nonconformant test/conformance/test_msg1_conformance.py::TestSec2Envelope::test_serialized_has_only_envelope_keys	An empty `type` and a `type` with a space do not serialize, and the envelope has no extra key. The character set and the empty segment have no test (§2.1).
+OVOS-MSG-1	7	167b55b7	OVOS-MSG-1§7#2	tested	test/conformance/test_msg1_conformance.py::TestSec7Conformance::test_producer_data_context_are_objects	The serialized `data` and `context` are objects.
+OVOS-MSG-1	7	23978866	OVOS-MSG-1§7#3	tested	test/conformance/test_msg1_conformance.py::TestSec52Reply::test_reply_swaps_when_both_present test/conformance/test_msg1_conformance.py::TestSec52Reply::test_reply_source_only_addresses_back test/conformance/test_msg1_conformance.py::TestSec52Reply::test_reply_destination_only_sets_source test/conformance/test_msg1_conformance.py::TestSec51Forward::test_forward_preserves_routing_keys	`reply` swaps `source` and `destination`, also when only one is set; `forward` keeps both.
+OVOS-MSG-1	7	fbc25177	OVOS-MSG-1§7#4	tested	test/conformance/test_msg1_conformance.py::TestSec4Session::test_forward_preserves_session_unchanged test/conformance/test_msg1_conformance.py::TestSec4Session::test_reply_preserves_session_unchanged	`forward` and `reply` carry the session unchanged. No test has a component at a mutation boundary of OVOS-SESSION-2 §2.6.
+OVOS-MSG-1	7	5d6b5aa3	OVOS-MSG-1§7#5	tested	test/conformance/test_msg1_conformance.py::TestSec6Serialization::test_serialized_is_single_json_object test/conformance/test_msg1_conformance.py::TestSec6Serialization::test_non_finite_number_rejected_on_serialize	The serialization is one JSON object, and a non-finite number does not serialize.
+OVOS-MSG-1	7	f2fb0986	OVOS-MSG-1§7#6	gap		One test covers a payload that is not JSON. No test deserializes a missing, non-string or empty `type`, a `type` outside §2.1, or a `data` or `context` that is not an object, and none asserts the drop of §6.1.
+OVOS-MSG-1	7	0df92c0d	OVOS-MSG-1§7#7	tested	test/conformance/test_msg1_conformance.py::TestSec2Envelope::test_unknown_top_level_key_ignored test/conformance/test_msg1_conformance.py::TestSec2Envelope::test_reference_ignores_unknown_top_level_key	A payload with one more top-level key deserializes, and the key is not in the Message.
+OVOS-MSG-1	7	337db8c7	OVOS-MSG-1§7#8	tested	test/conformance/test_msg1_conformance.py::TestSec2Envelope::test_absent_data_context_default_to_empty	A payload with only `type` deserializes with `data` and `context` equal to `{}`.
+OVOS-MSG-1	7	b4205d4c	OVOS-MSG-1§7#9	tested	test/conformance/test_msg1_conformance.py::TestSec23Context::test_unknown_context_key_tolerated test/conformance/test_msg1_conformance.py::TestSec23Context::test_empty_context_tolerated	An unknown `context` key and an empty `context` deserialize with no error.
+OVOS-MSG-1	7	f6ab8bc9	OVOS-MSG-1§7#10	tested	test/conformance/test_msg1_conformance.py::TestSec3Routing::test_source_destination_round_trip_opaque	A `source` and a `destination` with separator characters keep their exact value through serialization.
+OVOS-MSG-1	7	8c62b321	OVOS-MSG-1§7#11	tested	test/conformance/test_msg1_conformance.py::TestSec7Conformance::test_consumer_accepts_bare_type_message test/conformance/test_msg1_conformance.py::TestSec3Routing::test_absent_destination_is_broadcast	A Message with only `type`, and one with no `destination`, deserialize with no error.
+OVOS-MSG-1	7	afb6ce8c	OVOS-MSG-1§7#12	not-a-clause		A scope statement: it lists what the specification does not define.
 OVOS-OCP-1	2	b7fb59dc	OVOS-OCP-1§2#1	todo
 OVOS-OCP-1	2	de446145	OVOS-OCP-1§2#2	todo
 OVOS-OCP-1	2	b1ad9df5	OVOS-OCP-1§2#3	todo
