@@ -171,6 +171,8 @@ pipeline.
 
 `test_solvers_conformance.py` asserts the contract against the shipped reference fallback skill, and against the reference question solver for OVOS-PERSONA-1.
 
+`test_fallback_ping_wire_twin.py` checks the two names of the fallback ping: ovos-core emits the legacy name `ovos.skills.fallback.ping`, a `FallbackSkill` subscribes to the legacy name only, and the `FakeBus` of ovos-utils delivers a message on `ovos.fallback.ping` to that subscriber one time.
+
 *Fallback Pipeline Plugin Specification.* Driven by the real
 `ovos-skill-fallback-unknown` priority-100 catch-all, pinned after the
 matcher so it only runs on a no-match.
