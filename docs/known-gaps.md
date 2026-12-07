@@ -576,6 +576,14 @@ No suite cites §2.3 (resource parity across locales) and §4.5 (the `.required`
 resource), and no test asserts them. Both sections entered the spec after the
 suite was written.
 
+## OVOS-SESSION-1
+
+### Sections with no test
+
+No test asserts §2.3 (the closed set of session fields) and §2.5 (a malformed
+session carrier). The suite file is shared with OVOS-SESSION-2 and cites §2.3
+and §2.5 of that spec only. The ledger rows of SESSION-1 §2.5 are `gap`.
+
 ## OVOS-PIPELINE-1
 
 ### Sections with no test

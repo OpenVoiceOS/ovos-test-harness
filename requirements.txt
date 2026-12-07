@@ -43,7 +43,10 @@ git+https://github.com/OpenVoiceOS/ovos-workshop@dev
 # old peer (default-session field-by-field, named-session intent_context
 # only, never an unheld named session) so SESSION-2 §5.1 / §2.7 hold at a
 # current core even while the push itself is retiring.
-ovos-bus-client>=2.11.13a1
+# 2.11.44a1 is the first release whose Session.serialize keeps the unknown
+# keys of its carrier, which the unknown-session-key conformance cells need
+# (SESSION-1 §2.4, SESSION-2 §5.1).
+ovos-bus-client>=2.11.44a1
 # pipeline engines (workshop-9-compatible)
 # adapt @dev carries the None-blacklist guard (#47): the INTENT-3 e2e registers a
 # keyword intent for a session whose blacklisted_intents/blacklisted_skills are
