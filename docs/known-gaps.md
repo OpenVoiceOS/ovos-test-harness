@@ -6,16 +6,24 @@ specs mandate one behavior but the current ovos-core stack still does the
 legacy thing.
 
 Each is recorded in the suite as
-`@pytest.mark.xfail(strict=False, reason=...)`, asserting the spec behavior,
+`@pytest.mark.xfail(strict=True, reason=...)`, asserting the spec behavior,
 with a `reason` that cites the legacy topic and the spec clause.
 
-Because the markers are `strict=False`, a gap xpasses (and so flags itself
-for marker removal) the moment the implementation catches up. See
-[ci.md](ci.md#interpreting-results).
+The markers are strict: when the implementation meets the clause, the test
+passes, pytest reports the pass as a failure, and the run is red until the
+marker is removed. A red cell with the text `[XPASS(strict)]` is a closed gap,
+not a regression. `tools/xfail_count.py` prints the count of strict markers
+that apply. See [ci.md](ci.md#interpreting-results).
+
+A `strict=False` marker is the exception. It is for a cell where the installed
+stack decides the result, so the same test can fail on one stack and pass on
+another: the known-red cells of the back-compat matrix
+(`test/backcompat/conftest.py`) and each conformance test whose `reason` says
+why it is not strict. `pytest.ini` sets no `xfail_strict`, so each marker
+states its own strictness.
 
 The framing for every gap is the same: the spec mandates X, current core
-emits or consumes the legacy Y. The test asserts X, is marked `xfail`, and
-will flip to a pass when X is implemented. The harness never records Y as
+emits or consumes the legacy Y. The test asserts X and is marked `xfail`. The harness never records Y as
 conformant.
 
 These reasons are the canonical record of the gap. They are kept verbatim
