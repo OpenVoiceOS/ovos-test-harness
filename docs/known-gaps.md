@@ -200,17 +200,6 @@ CONTEXT-1 store PR:
 
 - **`reason`:** `"ovos-core consumes 'ovos.skills.fallback.register'; FALLBACK-1 §4 defines 'ovos.fallback.register'"`
 
-### §4: `session.fallback_handlers` field
-
-- **Spec mandates:** `session.fallback_handlers` orders the pool when
-  present.
-
-- **Current bus-client:** does not yet carry the field. The clause is
-  skip-guarded (probed at runtime) and runs once `ovos-bus-client`
-  populates it.
-
-- **Test:** `TestSec4Registration.test_fallback_handlers_session_field`
-
 ### §6.1: broadcast vs per-skill query
 
 - **Spec view:** the query cycle is expressed per-skill
@@ -222,25 +211,6 @@ CONTEXT-1 store PR:
   today and are therefore green. The per-skill-query shape is tracked in
   the suite's coverage map as the pending FALLBACK-1 §6.1 form, to be
   asserted when core moves to it.
-
-## OVOS-SESSION-1 / OVOS-SESSION-2 (spec session fields)
-
-The session suite asserts the legacy carriers green and the spec field
-names under a runtime probe, skipping cleanly until `ovos-bus-client`
-populates them (`feat/session-spec-fields`). `converse_handlers` is no
-longer pending — ovos-core 3.2.8a1 (#933) writes it at dispatch per
-CONVERSE-1 §3.1 — so it is not listed below. The remaining pending spec
-fields:
-
-| Spec field | Owning clause | Current legacy carrier | Test |
-|------------|---------------|------------------------|------|
-| `active_handlers` | PIPELINE-1 §7.1 | `session.active_skills` | `TestActiveHandlerRecency.test_active_handlers_spec_field` |
-| `response_mode` | CONVERSE-1 §2.2 | `session.utterance_states` (RESPONSE) | `TestResponseMode.test_response_mode_spec_field` |
-| `fallback_handlers` | FALLBACK-1 §4 | (none) | `TestFallbackHandlersField.test_fallback_handlers_spec_field` |
-
-These skip rather than xfail because the field's mere presence, not a
-behavior change, is what is missing. Once the bus-client branch is pinned
-in, they run and go green.
 
 ## OVOS-GUI-1
 
@@ -518,8 +488,8 @@ The chain semantics (§1 run-to-completion, §4 ascending-priority order), the
 per-type IO contracts (§3.2 utterance, §3.3 metadata, §3.4 intent-capture
 enrichment), error handling (§7), the `<type>_transformer_ids` stamp (§1.3),
 and cancellation (§8.1) are green against the ovos-core transformer services.
-The §5.1 preference fields are skip-guarded on bus-client field presence (see
-the SESSION-fields note above). Three behavior gaps remain.
+The §5.1 preference fields make the round trip on the wire. Three behavior
+gaps remain.
 
 ### §3.4 / §9: the identity backstop misses an in-place mutation
 
@@ -553,7 +523,7 @@ the SESSION-fields note above). Three behavior gaps remain.
 
 - **Test:** `TestSec5PerSessionOverrides.test_session_denylist_suppresses_a_transformer`
 
-- **`reason`:** `"OVOS-TRANSFORM-1 §5.2/§5.3 MUST: the policy channel blacklisted_<type>_transformers denies a transformer for the session that carries it. ovos-bus-client registers no blacklisted_<type>_transformers session field, and the runner services resolve their chain once from deployer config into the process-wide TransformersService.plugins list and never read the session off the context, so a per-session denylist carried on the wire has no effect."`
+- **`reason`:** `"OVOS-TRANSFORM-1 §5.2/§5.3 MUST: the policy channel blacklisted_<type>_transformers denies a transformer for the session that carries it. The session carries the field, but the runner services resolve their chain once from deployer config into the process-wide TransformersService.plugins list and never read the session off the context, so a per-session denylist carried on the wire has no effect."`
 
 ### §3.0: bidirectional `lang` threaded through every chain
 
@@ -838,8 +808,7 @@ required-slot rules are noted engine-specific in that suite).
 1. Pin the implementation branch(es) that close the gap in
    `requirements.txt` ([testing-combos.md](testing-combos.md)).
 
-2. Open a PR. CI runs the suite. The closed clauses report xpassed (or,
-   for skip-guarded field clauses, passed).
+2. Open a PR. CI runs the suite. The closed clauses report xpassed.
 
 3. After the impl branch merges and the ref is flipped to `@dev`, remove
    the `xfail` marker so the clause becomes a plain green conformance

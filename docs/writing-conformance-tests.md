@@ -124,22 +124,11 @@ The rules:
 4. **No `xfail` for behavior the stack already satisfies.** Those tests
    assert plainly and stay green.
 
-For pieces supplied by a still-unreleased producer (for example the
-PIPELINE-1 §8 handler trio emitted by `ovos-workshop`), prefer a `skipif`
-guarded on a feature probe
-(`hasattr(OVOSSkill, "_intent_handler_data")`) rather than an `xfail`, so the
-test skips cleanly when the producer is absent and runs when it is present:
-
-```python
-_requires_spec_workshop = pytest.mark.skipif(
-    not hasattr(OVOSSkill, "_intent_handler_data"),
-    reason="ovos-workshop spec bus-message dual-emit not installed",
-)
-```
-
-Likewise, probe `Session("probe").serialize()` for a spec session field
-before asserting on it, so SESSION-1/2 field clauses skip until
-`ovos-bus-client` carries the field rather than failing.
+Do not guard a clause with a `skipif` on a feature probe (a `hasattr` on a
+class, a key in a serialized session). A probe on an internal name goes stale
+when the producer ships the feature under another name, and the test then
+skips on every run while the report stays green. An `xfail` cannot hide in
+this way: it fails the run when the clause starts to pass.
 
 ## Drivers: keep them deterministic
 
@@ -164,7 +153,7 @@ The suites prefer drivers that are deterministic on a `FakeBus`.
 - [ ] If the implementation is behind, use `xfail(strict=False)` asserting
       the spec behavior, with a `reason` that cites the legacy topic and the
       spec clause. Never assert the legacy behavior.
-- [ ] If a producer or field may be absent, use `skipif` on a feature probe.
+- [ ] No `skipif` on a feature probe: a clause that the stack does not meet is an `xfail`.
 - [ ] Add the clause to the module's coverage-map docstring and to
       [coverage.md](coverage.md).
 
