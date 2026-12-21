@@ -295,10 +295,11 @@ introspection topic. **Not adopted.**
 Canonical topics: `ovos.scheduler.schedule`, `.cancel`, `.list`, `.fire`,
 `.missed` (each request with a `.response` counterpart).
 
-The harness has no suite for this spec, so nothing here was measured against a
-running stack. `ovos-workshop`'s scheduled-event API and the legacy
-`mycroft.scheduler.*` adapter are the surfaces a survey would start from.
-**Not surveyed.**
+The harness measures the reference scheduler of `ovos-bus-client` with
+`test_scheduler1_conformance.py` (see [coverage.md](coverage.md)). This page
+has no per-repo survey of the other repos. `ovos-workshop`'s scheduled-event
+API and the legacy `mycroft.scheduler.*` adapter are the surfaces a survey
+would start from. **Not surveyed.**
 
 ---
 

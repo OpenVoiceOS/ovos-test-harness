@@ -101,9 +101,9 @@ run with `[XPASS(strict)]`: a gap has closed, and its marker must be removed. Se
 ## Coverage matrix
 
 This is the authoritative spec-to-suite traceability record. The architecture
-`dev` branch carries 20 specs, and every one has a conformance suite.
-SESSION-1 and SESSION-2 share one suite, and INTENT-4 has two: an
-orchestrator suite and a per-plugin registration-compliance suite. Full
+`dev` branch carries 23 specs. Twenty-one have a conformance suite;
+OVOS-INSTALL-1 and OVOS-TOOLS-1 have none. SESSION-1 and SESSION-2 share one
+suite, and INTENT-4 has two: an orchestrator suite and a per-plugin registration-compliance suite. Full
 per-clause detail is in [docs/coverage.md](docs/coverage.md). Which OVOS
 repos actually adopt each spec's wire surface is a separate question,
 answered in [docs/adoption.md](docs/adoption.md).
@@ -130,6 +130,7 @@ answered in [docs/adoption.md](docs/adoption.md).
 | OVOS Common Playback (OCP) | OVOS-OCP-1 | `test_ocp1_conformance.py` | **implemented** |
 | Persona Pipeline Plugin | OVOS-PERSONA-1 | `test_persona1_conformance.py` | **implemented** |
 | Transformer Plugins | OVOS-TRANSFORM-1 | `test_transform1_conformance.py` | **implemented** |
+| Scheduled Events | OVOS-SCHEDULER-1 | `test_scheduler1_conformance.py` | **implemented** |
 
 ## Testing branch combinations
 

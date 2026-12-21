@@ -555,11 +555,35 @@ No suite cites §3.7 (typed-slots transformers), and no test asserts it. The sec
 
 ## OVOS-SCHEDULER-1
 
-The spec has no conformance suite. Every section of `scheduler-1.md` is listed
-in `test/meta/uncited-sections.txt`, including the owner-scoping rule of §6.2,
-the `misfire` handling of §4.3, the persist-before-answer ordering of §5.1 and
-the legacy `mycroft.scheduler.*` adapter of §8. Nothing here is asserted, and
-nothing about the shipped scheduler should be read as conformant until it is.
+### §3.1: the `data` cap counts UTF-8 bytes
+
+- **Spec mandates:** `data` is "at most 16384 bytes when serialized as compact
+  UTF-8 JSON".
+
+- **Current impl:** `ovos-bus-client` measures `json.dumps(data,
+  separators=(",", ":"))` with its default `ensure_ascii`. A non-ASCII
+  character counts as a six-byte `\uXXXX` escape, so a payload of 16368 UTF-8
+  bytes made of `é` is refused with `payload_too_large`.
+
+- **Test:** `TestSec31DataCap.test_the_cap_counts_utf8_bytes_not_escapes`
+
+- **`reason`:** `"ovos-bus-client measures `data` with json.dumps' default ensure_ascii, so each non-ASCII character counts as a 6-byte \\uXXXX escape and a payload of 16368 UTF-8 bytes is refused; SCHEDULER-1 §3.1 caps the compact UTF-8 serialization"`
+
+### Questions about the text, not gaps in the stack
+
+These do not carry an xfail. The suite asserts the part of the clause that has
+one reading and names the rest here.
+
+- §4.3 says `fired_late` is "the instant fired under `late`, if any". The
+  reference scheduler sends an array, empty when nothing fired late. The suite
+  accepts an instant or an array of one instant.
+- §4.2 says a request that carries no context fires with the `scheduler` key
+  alone. §3.1 makes a request with no `context["skill_id"]` `invalid_record`.
+  A request always carries at least the `skill_id`, so the fire carries it too.
+  The suite asserts the second rule.
+- §3.1 lists `late` and `skip` for `misfire`. The reference scheduler also
+  accepts `all`, which fires every missed occurrence. The suite refuses any
+  other value and does not assert on `all`.
 
 ## OVOS-INTENT-1
 

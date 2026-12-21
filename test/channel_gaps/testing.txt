@@ -40,6 +40,9 @@ test/conformance/test_intent4_plugins_conformance.py
 test/conformance/test_ocp1_conformance.py
 test/conformance/test_pipeline1_conformance.py
 test/conformance/test_stop1_conformance.py
+# this channel pins ovos-bus-client below 2.0, before the scheduler service
+# and client of SCHEDULER-1 existed, so the suite cannot import them.
+test/conformance/test_scheduler1_conformance.py
 
 [tests]
 # testing's pinned ovoscope (0.13.1) predates the lean-boot extra_pipelines=

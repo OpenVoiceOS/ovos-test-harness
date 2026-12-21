@@ -38,6 +38,9 @@ test/conformance/test_transform1_conformance.py
 # stable ships ovos-core before IntentTransformersService existed, so the
 # per-implementer transform plugin conformance suite cannot even import.
 test/conformance/test_transform1_plugins_conformance.py
+# this channel pins ovos-bus-client below 2.0, before the scheduler service
+# and client of SCHEDULER-1 existed, so the suite cannot import them.
+test/conformance/test_scheduler1_conformance.py
 
 [tests]
 # NOTE: the test_intent4_conformance.py, test_context1_conformance.py,
