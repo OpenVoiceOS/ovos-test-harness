@@ -569,21 +569,57 @@ No suite cites §3.7 (typed-slots transformers), and no test asserts it. The sec
 
 - **`reason`:** `"ovos-bus-client measures `data` with json.dumps' default ensure_ascii, so each non-ASCII character counts as a 6-byte \\uXXXX escape and a payload of 16368 UTF-8 bytes is refused; SCHEDULER-1 §3.1 caps the compact UTF-8 serialization"`
 
+### §3.1: `misfire` accepts a value outside `late` and `skip`
+
+- **Spec mandates:** `misfire` is `late` (default) or `skip`; a scheduler
+  "validate[s] every field of §3.1" (§9#1).
+
+- **Current impl:** `ovos-bus-client` accepts `misfire: "all"` and fires every
+  missed occurrence.
+
+- **Test:** `TestSec31Misfire.test_misfire_all_is_invalid_record`
+
+- **`reason`:** `"ovos-bus-client accepts misfire `all` and fires every missed occurrence; SCHEDULER-1 §3.1 lists only `late` and `skip`, and §9 requires a scheduler to validate every field of §3.1"`
+
+### §3.1: the context counts against the `data` cap
+
+- **Spec mandates:** the cap of 16384 bytes is "measured on `data`" (§3.1);
+  `payload_too_large` means `data` exceeds the cap (§4); the scheduler stores
+  what arrived (§3.5).
+
+- **Current impl:** `ovos-bus-client` also counts the message context against
+  the cap. A small `data` with a 17 kB context is refused with
+  `payload_too_large` ("context is 17057 bytes, the limit is 16384").
+
+- **Test:** `TestSec31ContextOutsideTheCap.test_a_large_context_does_not_count_against_the_data_cap`
+
+- **`reason`:** `"ovos-bus-client counts the message context against the data cap and refuses a small `data` with a 17 kB context as payload_too_large ('context is 17057 bytes'); SCHEDULER-1 §3.1 and §4 cap `data` only"`
+
+### §4.3: `fired_late` is one instant
+
+- **Spec mandates:** `fired_late` is "the instant fired under `late`, if any".
+  `missed` is the array in the same sentence.
+
+- **Current impl:** `ovos-bus-client` sends `fired_late` as an array, empty
+  when nothing fired late. Under `late` at most one occurrence fires per
+  schedule, so the array has one item.
+
+- **Test:** `TestSec43MissedReport.test_fired_late_is_the_one_instant_fired`
+
+- **`reason`:** `"ovos-bus-client sends `fired_late` as an array of instants; SCHEDULER-1 §4.3 says it is \"the instant fired under `late`\", one instant, and types `missed` as the array"`
+
+  If the array is the intended shape, the text changes first (a specification
+  change, which needs Miro's approval), and the test follows it.
+
 ### Questions about the text, not gaps in the stack
 
-These do not carry an xfail. The suite asserts the part of the clause that has
+This does not carry an xfail. The suite asserts the part of the clause that has
 one reading and names the rest here.
 
-- §4.3 says `fired_late` is "the instant fired under `late`, if any". The
-  reference scheduler sends an array, empty when nothing fired late. The suite
-  accepts an instant or an array of one instant.
 - §4.2 says a request that carries no context fires with the `scheduler` key
   alone. §3.1 makes a request with no `context["skill_id"]` `invalid_record`.
   A request always carries at least the `skill_id`, so the fire carries it too.
   The suite asserts the second rule.
-- §3.1 lists `late` and `skip` for `misfire`. The reference scheduler also
-  accepts `all`, which fires every missed occurrence. The suite refuses any
-  other value and does not assert on `all`.
 
 ## OVOS-INTENT-1
 

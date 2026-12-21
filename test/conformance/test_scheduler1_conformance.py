@@ -28,6 +28,9 @@ Coverage map (clause -> status against ovos-bus-client@dev):
 - §3.2 an instant without an offset is bad_instant ................ green
 - §3.1 the data cap of 16384 bytes ................................ green
 - §3.1 the cap counts UTF-8 bytes, not ASCII escapes ............... xfail
+- §3.1 the cap measures ``data`` only, not the context ............. xfail
+- §3.1 ``misfire`` is ``late`` or ``skip``; ``all`` is invalid ...... xfail
+- §4.3 ``fired_late`` is the one instant fired under ``late`` ....... xfail
 - §4   bad_recurrence for a malformed or empty recurrence ......... green
 - §3.3 same (skill_id, id) is one schedule; replace, never add .... green
 - §3.4.1 occurrences are anchored; a late fire does not shift them  green
@@ -209,6 +212,18 @@ def fixed_clock(monkeypatch, when):
     monkeypatch.setattr(ScheduledEventService, "now", staticmethod(lambda: when))
 
 
+def prove_the_clock_step_reaches_evaluation(r, offset):
+    """Positive control of a clock-step test: a forward step must fire an `at`.
+
+    A step test that asserts only that nothing happened passes as well when
+    the stepped clock never reaches the scheduler's evaluation.
+    """
+    r.schedule({"id": "ctl", "event": "sk.ctl", "at": iso(utc_now() + timedelta(seconds=3600))})
+    offset[0] = 7200
+    r.tick()
+    one_fire_of(r, "sk.ctl")
+
+
 # ---------------------------------------------------------------------------
 # §3.1, §3.2, §4 validation
 # ---------------------------------------------------------------------------
@@ -332,6 +347,18 @@ class TestSec31Timing:
                 (change, answer)
 
 
+class TestSec31Misfire:
+    """§3.1: ``misfire`` is ``late`` (default) or ``skip``."""
+
+    @pytest.mark.xfail(strict=True, reason=(
+        "ovos-bus-client accepts misfire `all` and fires every missed "
+        "occurrence; SCHEDULER-1 §3.1 lists only `late` and `skip`, and §9 "
+        "requires a scheduler to validate every field of §3.1"))
+    def test_misfire_all_is_invalid_record(self, rig):
+        answer = rig().schedule(past_at(600, misfire="all")).data
+        assert answer["ok"] is False and answer["error"] == "invalid_record", answer
+
+
 class TestSec32Instants:
     """§3.2: an instant is RFC 3339 with a numeric UTC offset."""
 
@@ -396,6 +423,20 @@ class TestSec31DataCap:
         assert len(json.dumps(record["data"], separators=(",", ":"),
                               ensure_ascii=False).encode("utf-8")) <= 16384
         assert rig().schedule(record).data["ok"] is True
+
+
+class TestSec31ContextOutsideTheCap:
+    """§3.1 caps ``data`` only; §3.5 has the scheduler store what arrived."""
+
+    @pytest.mark.xfail(strict=True, reason=(
+        "ovos-bus-client counts the message context against the data cap and "
+        "refuses a small `data` with a 17 kB context as payload_too_large "
+        "('context is 17057 bytes'); SCHEDULER-1 §3.1 and §4 cap `data` only"))
+    def test_a_large_context_does_not_count_against_the_data_cap(self, rig):
+        record = {"id": "a", "event": "sk.go", "at": "2031-03-29T07:30:00+01:00",
+                  "data": {"k": 1}}
+        answer = rig().schedule(record, context_of(big="x" * 17000)).data
+        assert answer["ok"] is True, answer
 
 
 class TestSec4BadRecurrence:
@@ -640,6 +681,8 @@ class TestSec343RelativeDelay:
         r.tick()
         assert r.of_type("sk.go") == []
         assert r.ids() == ["a"]
+        prove_the_clock_step_reaches_evaluation(r, offset)
+        assert r.of_type("sk.go") == [], "an `in` delay fired on a wall-clock step"
 
     def test_an_in_delay_fires_after_the_delay(self, rig):
         r = rig()
@@ -923,13 +966,23 @@ class TestSec43MissedReport:
         assert report.data["id"] == "a" and report.data["skill_id"] == "sk"
         assert dues(report) == [due]
         assert report.data["next"] is None
-        fired = report.data["fired_late"]
-        assert [instant(x) for x in (fired if isinstance(fired, list) else [fired])] \
-            == [due]
         fire = one_fire_of(r)
         assert instant(fire.context["scheduler"]["due"]) == due
         r.tick()
         assert len(r.of_type("sk.go")) == 1 and len(r.of_type(MISSED)) == 1
+
+    @pytest.mark.xfail(strict=True, reason=(
+        "ovos-bus-client sends `fired_late` as an array of instants; "
+        "SCHEDULER-1 §4.3 says it is \"the instant fired under `late`\", "
+        "one instant, and types `missed` as the array"))
+    def test_fired_late_is_the_one_instant_fired(self, rig):
+        r = rig()
+        due = utc_now() - timedelta(seconds=600)
+        r.schedule({"id": "a", "event": "sk.go", "at": iso(due)})
+        r.tick()
+        report, = r.of_type(MISSED)
+        fired = report.data.get("fired_late")
+        assert isinstance(fired, str) and instant(fired) == due, fired
 
     def test_the_report_comes_before_the_late_fire(self, rig):
         r = rig()
@@ -963,6 +1016,24 @@ class TestSec43MissedReport:
         r.tick()
         one_fire_of(r)
         assert r.of_type(MISSED) == []
+
+    def test_a_fire_exactly_at_due_plus_grace_is_on_time(self, rig, monkeypatch):
+        """A misfire is an occurrence not fired by ``due + grace_s``."""
+        r = rig()
+        due = utc_now() + timedelta(seconds=3600)
+        r.schedule({"id": "a", "event": "sk.go", "at": iso(due), "grace_s": 60})
+        fixed_clock(monkeypatch, due + timedelta(seconds=60))
+        r.tick()
+        one_fire_of(r)
+        assert r.of_type(MISSED) == []
+
+    def test_a_fire_just_after_due_plus_grace_is_missed(self, rig, monkeypatch):
+        r = rig()
+        due = utc_now() + timedelta(seconds=3600)
+        r.schedule({"id": "a", "event": "sk.go", "at": iso(due), "grace_s": 60})
+        fixed_clock(monkeypatch, due + timedelta(seconds=60, milliseconds=1))
+        r.tick()
+        assert len(r.of_type(MISSED)) == 1
 
     def test_the_grace_period_is_the_schedules_own(self, rig):
         r = rig()
@@ -1013,7 +1084,7 @@ class TestSec43Policy:
         self.recurring(r, misfire="skip")
         r.tick()
         report, = r.of_type(MISSED)
-        assert not report.data["fired_late"]
+        assert not report.data.get("fired_late")
 
     def test_the_default_policy_is_late(self, rig):
         r = rig()
@@ -1206,9 +1277,13 @@ class TestSec51FiredInstant:
         # must not fire the first occurrence again
         restarted = rig("snapshot1.json", autostart=True)
         assert wait_for(lambda: restarted.of_type(READY))
+        assert restarted.ids() == ["a"], "the restarted scheduler restored nothing"
         time.sleep(0.3)
         refired = {instant(m.context["scheduler"]["due"])
                    for m in restarted.of_type("sk.go")}
+        # the second occurrence was not yet recorded in that snapshot: it is
+        # the control that the schedule was restored and evaluated
+        assert start + timedelta(seconds=10) in refired
         assert start not in refired
 
     def test_a_fired_occurrence_is_not_fired_again_after_a_restart(self, rig):
@@ -1222,6 +1297,7 @@ class TestSec51FiredInstant:
         first.stop()
         second = rig("shared.json", autostart=True)
         assert wait_for(lambda: second.of_type(READY))
+        assert second.ids() == ["a"], "the restarted scheduler restored nothing"
         time.sleep(0.3)
         again = {m.context["scheduler"]["due"] for m in second.of_type("sk.go")}
         assert not (fired & again), "an occurrence was fired a second time"
@@ -1602,6 +1678,7 @@ class TestSec71ClockStep:
         again = [m.context["scheduler"]["due"] for m in r.of_type("sk.go")]
         assert len(again) == len(set(again)), "an occurrence fired twice"
         assert again[:3] == fired
+        prove_the_clock_step_reaches_evaluation(r, offset)
 
     def test_a_backward_step_across_a_restart_does_not_refire(self, rig, monkeypatch):
         first = rig("shared.json")
@@ -1614,11 +1691,13 @@ class TestSec71ClockStep:
         offset = [-3600]
         set_clock(monkeypatch, offset)
         second = rig("shared.json")
+        assert second.ids() == ["a"], "the restarted scheduler restored nothing"
         second.tick()
         offset[0] = 0
         second.tick()
         again = {m.context["scheduler"]["due"] for m in second.of_type("sk.go")}
         assert not (fired & again)
+        prove_the_clock_step_reaches_evaluation(second, offset)
 
 
 class TestSec72Unsynchronized:
@@ -1673,6 +1752,21 @@ class TestSec72Unsynchronized:
         assert second.of_type("sk.go") == []
         assert second.of_type(MISSED) == []
         assert "early" in second.ids()
+
+    def test_startup_replay_is_deferred_while_unsynchronized(
+            self, rig, monkeypatch, tmp_path):
+        """The replay of §5.4 runs at start-up, before any tick."""
+        first = rig("shared.json")
+        first.schedule(past_at(600))   # past due, stored, never evaluated
+        first.stop()
+        set_clock(monkeypatch, [-600])  # earlier than the last write
+        second = rig("shared.json", autostart=True)
+        assert wait_for(lambda: second.of_type(READY))
+        assert second.of_type(READY)[0].data["clock"] == "unsynchronized"
+        time.sleep(1.2)
+        assert second.of_type("sk.go") == []
+        assert second.of_type(MISSED) == []
+        assert second.ids() == ["a"]
 
     def test_on_synchronization_a_second_ready_goes_out_and_the_replay_runs(
             self, rig, monkeypatch, tmp_path):

@@ -564,6 +564,9 @@ from `context["skill_id"]`.
 | `TestSec32Instants` | §3.2 | An instant without an offset, or not RFC 3339, is `bad_instant` in `at`, `every.start` and `until`. | green |
 | `TestSec31DataCap` | §3.1 | `data` of exactly 16384 compact bytes is accepted and one byte more is `payload_too_large`. | green |
 | `TestSec31DataCap.test_the_cap_counts_utf8_bytes_not_escapes` | §3.1 | The cap counts UTF-8 bytes of the compact serialization. | **xfail** (the service counts the `\uXXXX` escape of each non-ASCII character) |
+| `TestSec31Misfire.test_misfire_all_is_invalid_record` | §3.1 | `misfire` is `late` or `skip`; any other value is `invalid_record`. | **xfail** (the service accepts `all`) |
+| `TestSec31ContextOutsideTheCap.test_a_large_context_does_not_count_against_the_data_cap` | §3.1 | The cap measures `data` only; a large context does not refuse a small `data`. | **xfail** (the service counts the context against the cap) |
+| `TestSec43MissedReport.test_fired_late_is_the_one_instant_fired` | §4.3 | `fired_late` is the one instant fired under `late`. | **xfail** (the service sends an array) |
 | `TestSec4BadRecurrence` | §4 | A malformed `every` or `local`, an unknown zone, empty `days`, and a series that ends before its first occurrence are `bad_recurrence`. | green |
 | `TestSec33Identity` | §3.3, §5.2 | The pair (`skill_id`, `id`) is one schedule: a repeat replaces, never adds; two owners may share an `id`. | green |
 | `TestSec341FixedPeriod` | §3.4.1, §5.2 | Occurrences are `start + n × seconds`; a late fire does not shift the next one; a replacement with the same period and no `start` keeps the stored `start`; a new period gets a new one. | green |
