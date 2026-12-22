@@ -35,7 +35,7 @@ Coverage map (clause -> status against the installed stack):
 - SESSION-2 §2.6  bind refuses a non-store default / an id mismatch  green
 - SESSION-1 §2.1  an omitted field resolves to the deployment default ... green
 - SESSION-1 §2.1  an explicit null is treated as omitted (not deferral) . green
-- SESSION-1 §3.1  empty/absent session resolves to session_id default ... xfail (bus-client mints a random uuid)
+- SESSION-1 §3.1  empty/absent session resolves to session_id default ... green
 - SESSION-1 §3.1  per-session state keyed on session_id (A not in B) .... green
 - SESSION-2 §2.1  the bus leaves session untouched in transit (deep copy) .. green
 - SESSION-2 §2.3/§5.1  the default store carries a field across rounds .. green
@@ -661,16 +661,8 @@ class TestSec21OmissionAndNull(TestCase):
 class TestSec31SessionIdentity(TestCase):
     """SESSION-1 §3.1: an omitted ``session_id`` (an absent ``session``, an
     empty ``session: {}``) is filled by the consumer with the reserved value
-    ``"default"`` (spec §95, §99). The installed ``ovos-bus-client`` mints a
-    fresh random uuid instead, so the clause is strict-xfailed until it fills
-    the reserved value."""
+    ``"default"`` (spec §95, §99)."""
 
-    @pytest.mark.xfail(
-        reason="ovos-bus-client Session.deserialize mints a random uuid for a "
-               "session with no session_id; SESSION-1 §3.1 fills the reserved "
-               "value 'default'",
-        strict=True,
-    )
     def test_empty_session_resolves_to_default_id(self):
         """An empty session resolves to ``session_id: 'default'`` (§3.1)."""
         self.assertEqual(Session.deserialize({}).session_id, "default")
