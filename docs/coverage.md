@@ -18,8 +18,8 @@ Status legend:
 
 ## Top-level matrix
 
-The pinned corpus (`test/meta/architecture.sha`) carries 23 specs. Twenty of
-them have a conformance suite; OVOS-SCHEDULER-1, OVOS-INSTALL-1 and
+The pinned corpus (`test/meta/architecture.sha`) carries 23 specs. Twenty-one of
+them have a conformance suite; OVOS-INSTALL-1 and
 OVOS-TOOLS-1 have none. Every spec has its own
 `## OVOS-...` detail section below, and `test/meta/` reads both the count and
 the section list off the pinned spec corpus, so a spec cannot be added upstream
@@ -53,7 +53,7 @@ suite coverage against.
 | OVOS Common Playback (OCP) | OVOS-OCP-1 | `test_ocp1_conformance.py` | implemented |
 | Persona Pipeline Plugin | OVOS-PERSONA-1 | `test_persona1_conformance.py` | implemented |
 | Transformer Plugins | OVOS-TRANSFORM-1 | `test_transform1_conformance.py` | implemented |
-| Scheduled Events | OVOS-SCHEDULER-1 | — | no suite |
+| Scheduled Events | OVOS-SCHEDULER-1 | `test_scheduler1_conformance.py` | implemented |
 | Plugin Installation | OVOS-INSTALL-1 | — | no suite |
 | Agent Tools | OVOS-TOOLS-1 | — | no suite |
 
@@ -542,13 +542,55 @@ transformers injected into each service's loaded set.
 
 ---
 
-## OVOS-SCHEDULER-1 — no suite
+## OVOS-SCHEDULER-1 — `test_scheduler1_conformance.py`
 
-*Scheduled Events.* The harness asserts nothing about this spec. It has no
-conformance suite, no cell and no clause-level status; every section is listed
-in `test/meta/uncited-sections.txt` and the spec is named in
-[known-gaps.md](known-gaps.md) so the absence is recorded rather than implied.
-Read the shipped scheduler as untested against SCHEDULER-1, not as conformant.
+*Scheduled Events.* Asserts the schedule record (§3), the bus protocol (§4),
+durability (§5), ownership (§6), time (§7) and the client library (§8) against
+`ovos_bus_client.util.scheduled_events.service.ScheduledEventService`, the
+reference scheduler, and `ovos_bus_client.apis.scheduler.SchedulerClient`, its
+client. The scheduler runs in process on a `FakeBus` with its store in a
+temporary directory; no orchestrator boots. A test that needs another instant
+patches `ScheduledEventService.now`. The clauses that bind an owner or an
+inventory holder and leave no artifact are `not-observable` in
+`test/meta/clause_ledger.tsv`, each with its reason. Needs
+`ovos-bus-client>=2.11.15a1`, the first release whose scheduler reads the owner
+from `context["skill_id"]`.
+
+| Class | Clause(s) | Asserts | Status |
+|-------|-----------|---------|--------|
+| `TestSec31Event` | §3.1, §6.1, §9.A.8 | An `event` outside `<skill_id>.<name>` (another namespace, no dot, empty name, a colon in the name, a longer skill id with the owner's as prefix) is `bad_event` and is not stored. | green |
+| `TestSec31Owner` | §3.1 | The owner is `context["skill_id"]`; a request without one is `invalid_record`; a `skill_id` in the body names nothing. | green |
+| `TestSec31Timing` | §3.1, §9.A.1 | Exactly one of `at`, `in`, `every`, `local`. `until` and `count` on a one-shot, and a field of the wrong kind, are `invalid_record`. | green |
+| `TestSec32Instants` | §3.2 | An instant without an offset, or not RFC 3339, is `bad_instant` in `at`, `every.start` and `until`. | green |
+| `TestSec31DataCap` | §3.1 | `data` of exactly 16384 compact bytes is accepted and one byte more is `payload_too_large`. | green |
+| `TestSec31DataCap.test_the_cap_counts_utf8_bytes_not_escapes` | §3.1 | The cap counts UTF-8 bytes of the compact serialization. | **xfail** (the service counts the `\uXXXX` escape of each non-ASCII character) |
+| `TestSec31Misfire.test_misfire_all_is_invalid_record` | §3.1 | `misfire` is `late` or `skip`; any other value is `invalid_record`. | **xfail** (the service accepts `all`) |
+| `TestSec31ContextOutsideTheCap.test_a_large_context_does_not_count_against_the_data_cap` | §3.1 | The cap measures `data` only; a large context does not refuse a small `data`. | **xfail** (the service counts the context against the cap) |
+| `TestSec43MissedReport.test_fired_late_is_the_one_instant_fired` | §4.3 | `fired_late` is the one instant fired under `late`. | **xfail** (the service sends an array) |
+| `TestSec4BadRecurrence` | §4 | A malformed `every` or `local`, an unknown zone, empty `days`, and a series that ends before its first occurrence are `bad_recurrence`. | green |
+| `TestSec33Identity` | §3.3, §5.2 | The pair (`skill_id`, `id`) is one schedule: a repeat replaces, never adds; two owners may share an `id`. | green |
+| `TestSec341FixedPeriod` | §3.4.1, §5.2 | Occurrences are `start + n × seconds`; a late fire does not shift the next one; a replacement with the same period and no `start` keeps the stored `start`; a new period gets a new one. | green |
+| `TestSec342WallClock` | §3.4.2, §7.3 | `local` is evaluated in its zone: across a transition, in a zone other than the device's, with `days`, in a DST gap (the first instant after it) and in an overlap (the first of the two). | green |
+| `TestSec343RelativeDelay` | §3.4.3 | An `in` delay does not move on a step of the wall clock. | green |
+| `TestSec35ContextReplay` | §3.5, §4.2 | The request message's context comes back on the fire unchanged but for the `scheduler` key, from the message and never from the body, through the store and a restart. | green |
+| `TestSec4Answers` | §4, §4.1 | Every request gets exactly one answer, derived with `response`; a refusal names a code of the table; cancel of a missing schedule is `ok` with `existed: false`; the shapes of `get` and `list`. | green |
+| `TestSec4Internal` | §4, §5.1 | A store that cannot be written is `internal`, and the running state and the file stay as they were. Skipped as root. | green |
+| `TestSec43MissedReport` | §4.3 | One `ovos.scheduler.missed` per schedule with `id`, `skill_id`, `missed` oldest first, `fired_late` and `next`, before the late fire; an occurrence inside `grace_s` is on time. | green |
+| `TestSec43Policy` | §4.3, §3.1 | `late` fires the latest missed occurrence once with its original `due`; `skip` fires none; a dropped occurrence counts against `count` and is never retried; a one-shot is deleted after its fire or its report. | green |
+| `TestSec51PersistBeforeAnswer` | §5.1, §9.A.2 | The store holds a request when its answer goes out, for `schedule`, a replacement and `cancel`. | green |
+| `TestSec53Ephemeral` | §5.3 | An `ephemeral` schedule is never written and does not survive a restart. | green |
+| `TestSec51FiredInstant` | §5.1, §9.A.9 | The due instant of a fire reaches the store before the next emission; a restart does not fire it again; the consumed count survives. | green |
+| `TestSec51Atomic` | §5.1 | A write that dies half way, or a failed replace, leaves the previous file. | green |
+| `TestSec51StoreContent` | §5.1 | The store carries the §3.1 records unchanged, and a replacement scheduler reads them. | green |
+| `TestSec54Replay` | §5.4, §9.A.4 | `ready` goes out before the replayed missed message and late fire, with `schedules`, `missed` and `clock`; recurring and one-shot schedules survive a restart. | green |
+| `TestSec62Scope` | §6.2, §9.A.8 | `get`, `cancel` and `list` act on the requester's schedules only; another owner's is `skill_id_mismatch`; `*` is not an owner; only a granted component lists or cancels across owners. | green |
+| `TestSec63AbsentOwner` | §6.3, §9.A.10 | A schedule whose owner never answers is restored, fired and kept; a listing of loaded skills removes nothing; only a privileged cancel does. | green |
+| `TestSec71ClockStep` | §7.1, §9.A.9 | A forward step makes the skipped occurrences misfires; a backward step, with or without a restart, does not fire a fired occurrence again. | green |
+| `TestSec72Unsynchronized` | §7.2, §9.A.9 | A clock before the newest recorded write is `unsynchronized` in `ready`; an empty store is synchronized; requests are accepted and persisted and evaluation waits; on synchronization a second `ready` goes out and the replay runs. | green |
+| `TestSec8Client` | §8, §9.O.2 | The client raises a refusal with its code, rejects a naive datetime or converts it in the zone it is given, registers the handler before the request, lists the component's own schedules, keeps routing keys and the session out of the body, derives its default `id` from the event, documents the orphaning risk, and owns its handler (cancel removes it, replacing leaves one). | green |
+
+`test/meta/clause_ledger.tsv` holds the status of each of the 55 clauses and
+the mutants of the scheduler that turn its tests red.
 
 ## OVOS-INSTALL-1 — no suite
 
