@@ -711,6 +711,12 @@ The statuses are:
   component.
 - `not-a-clause`: the row names a keyword and states no obligation.
 
+A row that repeats a specific MUST of another section is a clause. This
+includes a bullet of a conformance summary list and a cell of a field table.
+It gets its own status, and its note names the section that it repeats. A
+definition, a reason, a scope statement, or a pointer that only says "conform
+to" another section or specification is `not-a-clause`.
+
 ```
 python tools/clause_ledger.py sync                  # one line per clause
 python tools/clause_ledger.py check                 # format and key checks

@@ -6,10 +6,10 @@ OVOS-AUDIO-1	4.0	d3b5e4b6	OVOS-AUDIO-1§4.0#1	gap		When a raw containerless payl
 OVOS-AUDIO-1	4.1	23ed21cb	OVOS-AUDIO-1§4.1#1	gap		Send ovos.utterance.speak/ovos.audio.queue with a session_id the service does not serve; assert no playback, no ovos.audio.output.started.
 OVOS-AUDIO-1	4.1	270c9113	OVOS-AUDIO-1§4.1#2	gap		On a co-located service, send ovos.utterance.speak with a named (non-default) session_id; assert nothing is enqueued or played and no output.started.
 OVOS-AUDIO-1	4.1	3e4ac9a6	OVOS-AUDIO-1§4.1#3	gap		Need a test that inspects ovos.audio.queue messages emitted by a producer and asserts that exactly one of uri or audio is present.
-OVOS-AUDIO-1	4.1	a8589659	OVOS-AUDIO-1§4.1#4	not-a-clause		Restates the §4.0 rule that a producer of a headerless raw stream MUST set mime and sample_rate; that clause states the obligation in full.
+OVOS-AUDIO-1	4.1	a8589659	OVOS-AUDIO-1§4.1#4	gap		Restates §4.0#1 for this message type. A test must send a headerless raw stream on this topic and assert that the data carries both mime and sample_rate.
 OVOS-AUDIO-1	4.2	3e4ac9a6	OVOS-AUDIO-1§4.2#1	gap		Need a test that inspects ovos.audio.play_sound messages emitted by a producer and asserts that exactly one of uri or audio is present.
-OVOS-AUDIO-1	4.2	a8589659	OVOS-AUDIO-1§4.2#2	not-a-clause		Restates the §4.0 rule that a producer of a headerless raw stream MUST set mime and sample_rate; that clause states the obligation in full.
-OVOS-AUDIO-1	4.3	a8589659	OVOS-AUDIO-1§4.3#1	not-a-clause		Restates the §4.0 rule that a producer of a headerless raw stream MUST set mime and sample_rate; that clause states the obligation in full.
+OVOS-AUDIO-1	4.2	a8589659	OVOS-AUDIO-1§4.2#2	gap		Restates §4.0#1 for this message type. A test must send a headerless raw stream on this topic and assert that the data carries both mime and sample_rate.
+OVOS-AUDIO-1	4.3	a8589659	OVOS-AUDIO-1§4.3#1	gap		Restates §4.0#1 for this message type. A test must send a headerless raw stream on this topic and assert that the data carries both mime and sample_rate.
 OVOS-AUDIO-1	4.4	cbf57823	OVOS-AUDIO-1§4.4#1	tested	test/conformance/test_audio_out_conformance.py::TestSec44ListenFlag::test_mic_listen_after_listen_true	xfail test: speak with listen:true, wait for output.ended, assert ovos.mic.listen emitted. Ordering after output.ended is not strictly asserted.
 OVOS-AUDIO-1	5.1	16b8e316	OVOS-AUDIO-1§5.1#1	tested	test/conformance/test_audio_out_conformance.py::TestSec5LifecycleSignals::test_output_started	Asserts ovos.audio.output.started is emitted when a speak item plays; once-per-idle-to-active transition is not checked.
 OVOS-AUDIO-1	5.2	c54672ea	OVOS-AUDIO-1§5.2#1	tested	test/conformance/test_audio_out_conformance.py::TestSec5LifecycleSignals::test_output_ended	Asserts ovos.audio.output.ended is emitted after playback of a speak item completes; multi-item queue-empty timing is not checked.
@@ -32,7 +32,7 @@ OVOS-AUDIO-IN-1	5	c2bbd481	OVOS-AUDIO-IN-1§5#3	gap		On an empty or failed STT r
 OVOS-AUDIO-IN-1	5.1	18923aad	OVOS-AUDIO-IN-1§5.1#1	tested	test/conformance/test_audio_in_conformance.py::TestSec51LanguageResolution::test_language_resolution_precedence	xfail test asserts data.lang follows detected_lang > request_lang > lang from the session. The deployment-default fallback has no test.
 OVOS-AUDIO-IN-1	5.1	11e6c03a	OVOS-AUDIO-IN-1§5.1#2	tested	test/conformance/test_audio_in_conformance.py::TestSec51LanguageResolution::test_language_resolution_precedence	xfail test asserts that session.request_lang fr-FR beats session.lang en-US and loses to detected_lang on the emitted data.lang.
 OVOS-AUDIO-IN-1	5.1	cbe66dcf	OVOS-AUDIO-IN-1§5.1#3	gap		The tier-3 check uses en-US, which equals the mocked default. A test must set a non-default session.lang alone and assert that data.lang (or stt_lang) equals it.
-OVOS-AUDIO-IN-1	5.2	06bdb816	OVOS-AUDIO-IN-1§5.2#1	tested	test/conformance/test_audio_in_conformance.py::TestSec52SessionAssignment::test_session_in_context	Asserts that the utterance emission carries context.session. No test checks a handed named session is preserved, or the session on the other emissions.
+OVOS-AUDIO-IN-1	5.2	06bdb816	OVOS-AUDIO-IN-1§5.2#1	gap		`test_session_in_context` hands the service no session and asserts only that a `session` key exists, so a service that mints a new session passes. A test must hand the service a named session and assert that every emission carries that session_id.
 OVOS-AUDIO-IN-1	6.1	5ea311b3	OVOS-AUDIO-IN-1§6.1#1	tested	test/conformance/test_audio_in_conformance.py::TestSec6CaptureSignals::test_capture_start_topic	Drives _record_begin and asserts that ovos.listener.record.started is emitted.
 OVOS-AUDIO-IN-1	6.2	71018fdd	OVOS-AUDIO-IN-1§6.2#1	tested	test/conformance/test_audio_in_conformance.py::TestSec6CaptureSignals::test_capture_end_topic	Drives _record_end_signal and asserts that ovos.listener.record.ended is emitted.
 OVOS-AUDIO-IN-1	6.4	dc343ab5	OVOS-AUDIO-IN-1§6.4#1	tested	test/conformance/test_audio_in_conformance.py::TestSec6SleepAwoken::test_awoken_topic	Drives _wakeup and asserts that ovos.listener.awoken is emitted. Leaving sleep via a bus ovos.listener.wake request is not driven.
@@ -61,7 +61,7 @@ OVOS-BRIDGE-1	3.2	db843dee	OVOS-BRIDGE-1§3.2#8	gap		No bridge relay is exercise
 OVOS-BRIDGE-1	3.2	f9742c5e	OVOS-BRIDGE-1§3.2#9	gap		A test must relay messages through a bridge and assert a conformant peer on each side sees the Message unaltered by transport adaptation (type, data, context).
 OVOS-BRIDGE-1	3.3	2aa6e206	OVOS-BRIDGE-1§3.3#1	gap		Only a fresh Session object's default is checked. A test must inject an utterance with no site_id and assert no orchestrator or derived message carries an inferred site_id.
 OVOS-BRIDGE-1	3.3	8c3c481d	OVOS-BRIDGE-1§3.3#2	tested	test/conformance/test_bridge1_conformance.py::TestSec33SiteId::test_site_id_survives_orchestrator_round_unchanged test/conformance/test_bridge1_conformance.py::TestSec33SiteId::test_site_id_survives_derivation_chain	Asserts an inbound site_id is echoed unchanged after the orchestrator round and through the forward/reply/response derivations.
-OVOS-BRIDGE-1	3.3	e7542bc9	OVOS-BRIDGE-1§3.3#3	todo		
+OVOS-BRIDGE-1	3.3	e7542bc9	OVOS-BRIDGE-1§3.3#3	todo
 OVOS-BRIDGE-1	3.4	aff7faa7	OVOS-BRIDGE-1§3.4#1	gap		No bridge in the stack; the tests only check that the orchestrator echoes a session. A test must assert that bridged inbound messages carry a valid session and outbound external payloads include it.
 OVOS-BRIDGE-1	3.4.1	9a7c7458	OVOS-BRIDGE-1§3.4.1#1	gap		A test must relay a client session through a relaying-mode bridge and assert that the session on the bus equals the one the client sent, with no bridge-initiated changes.
 OVOS-BRIDGE-1	3.4.2	a11cc2d4	OVOS-BRIDGE-1§3.4.2#1	gap		The only test is a skip placeholder with no assertions. A test must connect two opaque participants via a managed-mode bridge and assert their bus messages carry distinct session_ids.
@@ -71,14 +71,14 @@ OVOS-BRIDGE-1	4.1	ace4cf9b	OVOS-BRIDGE-1§4.1#1	gap		Must assert that a governed
 OVOS-BRIDGE-1	4.2.3	61fabf0d	OVOS-BRIDGE-1§4.2.3#1	gap		Must assert that a managed-mode bridge gives two concurrent opaque clients distinct context.session.session_id values on the bus. The only related test is skipped.
 OVOS-BRIDGE-1	4.3	05d37d71	OVOS-BRIDGE-1§4.3#1	gap		Must assert that ovos.skill.deregister emitted on satellite disconnect under session_id NAT carries the hub-side session_id in context.session, not the participant-local value.
 OVOS-BRIDGE-1	5	173b2e27	OVOS-BRIDGE-1§5#1	gap		Must assert that messages addressed to a disconnected participant are not delivered after the grace period expires, e.g. on reconnect after expiry. The only related test is skipped.
-OVOS-BRIDGE-1	6	73b822c4	OVOS-BRIDGE-1§6#1	not-a-clause		Roll-up pointer to §3.1, which states the source-stamping obligation in full; judge the §3.1 clauses instead.
-OVOS-BRIDGE-1	6	1daf0ed8	OVOS-BRIDGE-1§6#2	not-a-clause		Roll-up pointer to §3.4/§3.4.1 (and §3.2 context-unchanged rule), which state session preservation in full.
-OVOS-BRIDGE-1	6	e39e3f5c	OVOS-BRIDGE-1§6#3	not-a-clause		Roll-up pointer to §3.2 'on matching a Message by any routing signal, the bridge MUST relay it', stated in full there.
+OVOS-BRIDGE-1	6	73b822c4	OVOS-BRIDGE-1§6#1	gap		Restates §3.1. No bridge in the stack. A test must inject external messages and assert that each bus Message carries a unique context.source.
+OVOS-BRIDGE-1	6	1daf0ed8	OVOS-BRIDGE-1§6#2	gap		Restates §3.4. No bridge in the stack. A test must relay a Message and assert that its session is equal on both sides.
+OVOS-BRIDGE-1	6	e39e3f5c	OVOS-BRIDGE-1§6#3	gap		Restates §3.2#7. No bridge in the stack. A test must emit Messages that match a participant by destination, session_id and site_id and assert that each one is relayed.
 OVOS-BRIDGE-1	6	8baab21a	OVOS-BRIDGE-1§6#4	gap		No bridge in stack; existing test checks orchestrator emissions only. A test must drive a bridge and assert every message it emits on the bus is a valid MSG-1 envelope.
-OVOS-BRIDGE-1	6	75c1aa3c	OVOS-BRIDGE-1§6#5	not-a-clause		Roll-up pointer to §5, which states the grace-period discard and no-indefinite-buffering obligation in full.
+OVOS-BRIDGE-1	6	75c1aa3c	OVOS-BRIDGE-1§6#5	gap		Restates §5#1. No bridge in the stack. A test must address a disconnected participant and assert that the bridge discards the Message after the grace period.
 OVOS-COMMON-QUERY-1	2.1	25e8ede9	OVOS-COMMON-QUERY-1§2.1#1	not-observable		Obligation on the deployer's configuration (match-timeout bound vs ceiling), not on a component's bus behaviour.
 OVOS-COMMON-QUERY-1	2.1	689510d4	OVOS-COMMON-QUERY-1§2.1#2	not-a-clause		Describes the latency consequence and points to §12 for positioning; it states no obligation of its own.
-OVOS-COMMON-QUERY-1	4.1	53a1671f	OVOS-COMMON-QUERY-1§4.1#1	todo		
+OVOS-COMMON-QUERY-1	4.1	53a1671f	OVOS-COMMON-QUERY-1§4.1#1	todo
 OVOS-COMMON-QUERY-1	4.2	20d5687e	OVOS-COMMON-QUERY-1§4.2#1	not-a-clause		Explanatory sentence saying gate behaviour cannot be a testable MUST; the keyword is only mentioned, no obligation stated.
 OVOS-COMMON-QUERY-1	5	58a14891	OVOS-COMMON-QUERY-1§5#1	gap		Need a test: early-start under a provisional lang that differs from the resolved one; no emitted message or Match may carry the provisional tag.
 OVOS-COMMON-QUERY-1	5	8d7111ff	OVOS-COMMON-QUERY-1§5#2	gap		Need a test: early-start under lang A, match called with lang B; the dispatch lang must equal B and the contest must re-run (fresh request/ping), not reuse the cache.
@@ -114,7 +114,7 @@ OVOS-COMMON-QUERY-1	10	1c36f048	OVOS-COMMON-QUERY-1§10#1	gap		Need a test asser
 OVOS-COMMON-QUERY-1	11	80893a92	OVOS-COMMON-QUERY-1§11#1	gap		Need a test sending ovos.common_query.request with a different skill_id and asserting the skill emits no ovos.common_query.response.
 OVOS-COMMON-QUERY-1	11	dfba4da2	OVOS-COMMON-QUERY-1§11#2	gap		Need a test that sends ovos.common_query.request to a skill and asserts it emits no ovos.utterance.speak (only the plugin handler speaks).
 OVOS-COMMON-QUERY-1	14	4643c4f4	OVOS-COMMON-QUERY-1§14#1	gap		Need a test that sees ping/request/response traffic complete before the common_query dispatch, or before fallback on no winner. No test checks blocking-match ordering.
-OVOS-COMMON-QUERY-1	14	44f34206	OVOS-COMMON-QUERY-1§14#2	tested	test/conformance/test_common_query1_conformance.py::TestSec6Poll::test_ping_rebroadcast_per_utterance test/conformance/test_common_query1_conformance.py::TestSec6Poll::test_ping_broadcast	Asserts ovos.common_query.ping is broadcast (per utterance, xfail; and at boot). The bounded poll window and pong collection are untested.
+OVOS-COMMON-QUERY-1	14	44f34206	OVOS-COMMON-QUERY-1§14#2	tested	test/conformance/test_common_query1_conformance.py::TestSec6Poll::test_ping_rebroadcast_per_utterance test/conformance/test_common_query1_conformance.py::TestSec6Poll::test_ping_broadcast test/conformance/test_common_query1_conformance.py::TestSec6Poll::test_pong_claim	Asserts that ovos.common_query.ping is broadcast (at boot, and per utterance as an xfail) and that the plugin records the skill that answers with a pong. The bounded poll window is untested.
 OVOS-COMMON-QUERY-1	14	4f28ce4f	OVOS-COMMON-QUERY-1§14#3	gap		Need to inject a pong/response with a foreign utterance_id or session_id and assert it is ignored; also stamping utterance_id on out-of-band queries.
 OVOS-COMMON-QUERY-1	14	7088f0a9	OVOS-COMMON-QUERY-1§14#4	gap		Need to inject a response whose skill_id was never requested and assert its answer is not selected or spoken.
 OVOS-COMMON-QUERY-1	14	94b90da8	OVOS-COMMON-QUERY-1§14#5	gap		Existing test checks the obsolete <skill_id>:common_query topic. Need: ovos.common_query.request sent once per claimant with data.skill_id, and a bounded collection window.
@@ -155,11 +155,11 @@ OVOS-CONTEXT-1	6	cf7153a0	OVOS-CONTEXT-1§6#4	gap		A test must seed a dead entry
 OVOS-CONTEXT-1	6.1	757fb707	OVOS-CONTEXT-1§6.1#1	tested	test/conformance/test_context1_conformance.py::TestSec61ExcludesContext::test_excludes_context_blocks_when_entry_live test/conformance/test_context1_conformance.py::TestSec61ExcludesContext::test_excludes_context_permits_when_entry_absent	Asserts a live private excluded key blocks the intent and its absence permits it. Untested: shared-scope branch and any-of-several keys.
 OVOS-CONTEXT-1	6.1	cf7153a0	OVOS-CONTEXT-1§6.1#2	gap		A test must seed a dead entry (turns_remaining 0 or expired) at the excluded key and assert the intent still dispatches.
 OVOS-CONTEXT-1	6.1	8868ff18	OVOS-CONTEXT-1§6.1#3	not-observable		Obligation on the intent author not to list one key in both lists; the spec sets no engine-side rejection that a test could observe.
-OVOS-CONTEXT-1	7	f08318a4	OVOS-CONTEXT-1§7#1	tested	test/conformance/test_context1_conformance.py::TestSec7ContextSuppliedSlot::test_context_value_fills_unfilled_slot	xfail; asserts the dispatch carries person=Bob from the shared entry. The registered intent declares no {person} slot, and the before-matching candidate part is untested.
+OVOS-CONTEXT-1	7	f08318a4	OVOS-CONTEXT-1§7#1	gap		No test. `test_context_value_fills_unfilled_slot` is a strict xfail on an intent with no `person` slot, so it cannot pass on a conforming engine. A test must register an intent with a `{person}` slot, set a live `person` entry, send an utterance without it and assert `slots.person`.
 OVOS-CONTEXT-1	7	641a891e	OVOS-CONTEXT-1§7#2	gap		Needs a test where both a live context entry and the utterance fill slot k, asserting Match.slots[k] holds the utterance-produced value.
 OVOS-CONTEXT-1	8	9d6b110c	OVOS-CONTEXT-1§8#1	gap		Needs a test asserting that entries in the orchestrator-echoed session carry only value/expires_at/turns_remaining, with no scope/origin fields; the carrier tests use the Session class only.
 OVOS-CONTEXT-1	8	f3fe4015	OVOS-CONTEXT-1§8#2	tested	test/conformance/test_context1_conformance.py::TestSec8ReadOnlyCarrier::test_ordinary_message_intent_context_carried_through	Asserts an intent_context entry on an ordinary utterance is echoed with its value unchanged. No test checks that out-of-pathway writes are refused.
-OVOS-CONTEXT-1	8	e9e0db60	OVOS-CONTEXT-1§8#3	tested	test/conformance/test_context1_conformance.py::TestSec53SessionSyncMerge::test_sync_sets_entry test/conformance/test_context1_conformance.py::TestSec53SessionSyncMerge::test_sync_null_deletes_entry	xfail; assert that a sync entry object sets its key and a null entry deletes its key. The absent-keys-unchanged part is untested in this suite.
+OVOS-CONTEXT-1	8	e9e0db60	OVOS-CONTEXT-1§8#3	gap		No test runs the orchestrator merge at handler completion. `test_default_session_push_merges_intent_context_entry_by_entry` calls only the ovos-bus-client `SessionManager`, and the `ovos.session.sync` xfail tests cannot pass on a conforming core (SESSION-2 defines no push topic).
 OVOS-CONTEXT-1	8	70cd337a	OVOS-CONTEXT-1§8#4	tested	test/conformance/test_context1_conformance.py::TestSec4Decay::test_turns_remaining_decremented_after_round test/conformance/test_context1_conformance.py::TestSec4Decay::test_dead_entry_pruned_before_match	Asserts turns_remaining 2 reads back as 1 after one round and a turns_remaining 0 entry is gone; no test shows the prune happens before the first matcher runs.
 OVOS-CONTEXT-1	8	50afb12a	OVOS-CONTEXT-1§8#5	gap		Test must have a handler write an entry with turns_remaining 1 and assert it is not decremented in that dispatch and is live (e.g. satisfies a gate) on the next utterance.
 OVOS-CONTEXT-1	8	1251b102	OVOS-CONTEXT-1§8#6	gap		Test must send a dead entry (turns_remaining 0 or past expires_at) at a requires_context gate key and assert the gated intent does not match, proving plugins see the pruned snapshot.
@@ -194,7 +194,7 @@ OVOS-CONVERSE-1	4.2	37e66732	OVOS-CONVERSE-1§4.2#2	gap		No test asserts that th
 OVOS-CONVERSE-1	4.2	7aa05edd	OVOS-CONVERSE-1§4.2#3	gap		No test asserts that a `can_handle: true` pong is followed by full handling on the spec dispatch `<skill_id>:converse`. The suite asserts the parrot echo after the legacy `converse:skill` only.
 OVOS-CONVERSE-1	4.2	78a34da0	OVOS-CONVERSE-1§4.2#4	gap		No test sends a ping the handler declines and asserts that no `ovos.utterance.speak` and no context change follow.
 OVOS-CONVERSE-1	4.3	d3b26393	OVOS-CONVERSE-1§4.3#1	gap		No test asserts that the user-facing work happens on the dispatch of `<skill_id>:converse` and not on the poll. The suite names the legacy `converse:skill` only.
-OVOS-CONVERSE-1	4.4	b91a74d7	OVOS-CONVERSE-1§4.4#1	gap		No test collects every `ovos.converse.pong` of the shipped skills and asserts that none carries `error_code: \"timeout\"`.
+OVOS-CONVERSE-1	4.4	b91a74d7	OVOS-CONVERSE-1§4.4#1	gap		No test collects every `ovos.converse.pong` of the shipped skills and asserts that none carries `error_code: "timeout"`.
 OVOS-CONVERSE-1	4.4	eb7d1981	OVOS-CONVERSE-1§4.4#2	gap		No test sends a pong with an unknown `error_code` and asserts that the plugin treats it as a plain decline.
 OVOS-CONVERSE-1	5.1	4b42702c	OVOS-CONVERSE-1§5.1#1	gap		No test drives a handler that enters response mode and asserts that its `ovos.utterance.speak` is a `forward` of the dispatch and carries `session.response_mode`.
 OVOS-CONVERSE-1	5.1	1b0687b2	OVOS-CONVERSE-1§5.1#2	gap		No test asserts `listen: true` on the `ovos.utterance.speak` that a handler emits when it enters response mode.
@@ -247,7 +247,7 @@ OVOS-FALLBACK-1	10	9054476c	OVOS-FALLBACK-1§10#15	gap		The tests assert the pre
 OVOS-FALLBACK-1	10	1e621d0e	OVOS-FALLBACK-1§10#16	gap		A test reads the shipped match-timeout bound of each fallback stage and its collection ceiling, and asserts that the bound is not below the ceiling.
 OVOS-FALLBACK-1	10	ff3444c1	OVOS-FALLBACK-1§10#17	gap		A test configures a higher poll ceiling for one stage, sends a pong after the default ceiling, and asserts that the skill is selected. ovos-core has a fixed ceiling of 0.5 s.
 OVOS-GUI-1	2.3	2ba79e5e	OVOS-GUI-1§2.3#1	tested	test/conformance/test_gui1_conformance.py::TestSec2VoiceFirst::test_producer_emits_without_any_adapter	Asserts the producer helper emits its gui.* protocol on a bare bus with no display; the no-blocking-on-GUI-event part has no test.
-OVOS-GUI-1	2.3	035f9d0e	OVOS-GUI-1§2.3#2	todo		
+OVOS-GUI-1	2.3	035f9d0e	OVOS-GUI-1§2.3#2	todo
 OVOS-GUI-1	3.1	fd8587fb	OVOS-GUI-1§3.1#1	tested	test/conformance/test_gui1_conformance.py::TestSec81ProducerConformance::test_all_template_names_in_closed_vocabulary test/conformance/test_gui1_conformance.py::TestSec3ClosedVocabulary::test_show_text_names_closed_vocabulary_template test/conformance/test_gui1_conformance.py::TestSec3ClosedVocabulary::test_show_image_names_closed_vocabulary_template test/conformance/test_gui1_conformance.py::TestSec3ClosedVocabulary::test_show_face_names_closed_vocabulary_template	Asserts producer page_names are in the closed catalogue (xfail); the render-backend half (no reliance on outside names) has no test.
 OVOS-GUI-1	3.2	f9bf6849	OVOS-GUI-1§3.2#1	tested	test/conformance/test_gui1_conformance.py::TestSec32ServiceTemplateGate::test_non_system_page_not_dispatched_as_template	Asserts a non-SYSTEM_ page never reaches the adapter's template hook while a SYSTEM_text page does.
 OVOS-GUI-1	3.2	1f158f29	OVOS-GUI-1§3.2#2	gap		A test must hand an adapter an uncatalogued SYSTEM_ template and assert it raises nothing and treats it as a no-op or degrades.
@@ -273,12 +273,12 @@ OVOS-GUI-1	4.2	83df041a	OVOS-GUI-1§4.2#4	gap		Need a test: after gui.page.show 
 OVOS-GUI-1	4.2	d594d29f	OVOS-GUI-1§4.2#5	gap		Need a test driving an adapter before it has the index and page_count of a namespace and asserting it emits no gui.page.focus on the bus for that namespace.
 OVOS-GUI-1	5.3	b0b0633b	OVOS-GUI-1§5.3#1	gap		Need a test emitting each §5.3 topic on the core bus and asserting every recording adapter gets a status event with event_name equal to the topic and data unchanged.
 OVOS-GUI-1	5.3	820936fa	OVOS-GUI-1§5.3#2	gap		Need a test delivering an unknown status event to an adapter's status hook and asserting it raises nothing and keeps working.
-OVOS-GUI-1	6.1	c99252e7	OVOS-GUI-1§6.1#1	todo		
+OVOS-GUI-1	6.1	c99252e7	OVOS-GUI-1§6.1#1	todo
 OVOS-GUI-1	6.2	b690ced4	OVOS-GUI-1§6.2#1	gap		Need a test timing adapter construction from outside and asserting it returns promptly, without blocking work, within a bound.
 OVOS-GUI-1	6.2	5cbe4f30	OVOS-GUI-1§6.2#2	gap		Need a test constructing a server-running adapter and asserting the constructor returns promptly while its server or loop runs on a background thread.
 OVOS-GUI-1	6.3	31a8865a	OVOS-GUI-1§6.3#1	gap		Test must connect adapter clients on two session_ids, dispatch a per-session event, and assert only the matching session's clients (default not a wildcard) receive it.
 OVOS-GUI-1	6.4	564416a4	OVOS-GUI-1§6.4#1	gap		Test must drive an adapter's handlers/hooks with failing inputs and assert no exception escapes and GUI-service state is unchanged; the suite marks §6.4 not bus-observable.
-OVOS-GUI-1	6.4	1ad21073	OVOS-GUI-1§6.4#2	todo		
+OVOS-GUI-1	6.4	1ad21073	OVOS-GUI-1§6.4#2	todo
 OVOS-GUI-1	6.5	96e5b14c	OVOS-GUI-1§6.5#1	gap		Test must send an adapter a template it cannot render (e.g. SYSTEM_video_player to a text adapter) and assert the handler returns without raising.
 OVOS-GUI-1	6.5	bafb747a	OVOS-GUI-1§6.5#2	not-observable		A producer's assumption about rendering is internal reasoning with no wire effect; headless operation is covered separately by §2.3.
 OVOS-GUI-1	6.6	44171197	OVOS-GUI-1§6.6#1	gap		Test must make an adapter handler or hook hit an error (bad data, failing client) and assert no exception escapes to the caller.
@@ -306,7 +306,7 @@ OVOS-GUI-1	8.3	527888e5	OVOS-GUI-1§8.3#2	tested	test/conformance/test_gui1_conf
 OVOS-GUI-1	8.3	0e63193a	OVOS-GUI-1§8.3#3	gap		Must assert that a gui.page.show for SYSTEM_media_player from an arbitrary non-media namespace still reaches the adapter template hook.
 OVOS-GUI-1	8.3	e771caa0	OVOS-GUI-1§8.3#4	gap		Must send gui.value.set with a key set to null after setting it, and assert the session update and state no longer contain the key.
 OVOS-GUI-1	8.3	eee0c0e4	OVOS-GUI-1§8.3#5	gap		Must send gui.value.replace and assert old keys are gone, null values are not stored, the stack is unchanged, and exactly one session update is delivered.
-OVOS-GUI-1	8.3	5a8e923c	OVOS-GUI-1§8.3#6	tested	test/conformance/test_gui1_conformance.py::TestSec43Sec5PerSessionRouting::test_independent_stack_per_session test/conformance/test_gui1_conformance.py::TestSec43Sec5PerSessionRouting::test_absent_session_routes_to_default test/conformance/test_gui1_conformance.py::TestSec43Sec5PerSessionRouting::test_empty_session_id_routes_to_default	Asserts separate per-session stacks and that an absent or empty session_id lands on the \"default\" stack.
+OVOS-GUI-1	8.3	5a8e923c	OVOS-GUI-1§8.3#6	tested	test/conformance/test_gui1_conformance.py::TestSec43Sec5PerSessionRouting::test_independent_stack_per_session test/conformance/test_gui1_conformance.py::TestSec43Sec5PerSessionRouting::test_absent_session_routes_to_default test/conformance/test_gui1_conformance.py::TestSec43Sec5PerSessionRouting::test_empty_session_id_routes_to_default	Asserts separate per-session stacks and that an absent or empty session_id lands on the "default" stack.
 OVOS-GUI-1	8.3	be6c19a9	OVOS-GUI-1§8.3#7	gap		Show an uncatalogued SYSTEM_ name (e.g. SYSTEM_foo); assert a logged diagnostic naming it and that the active entry is still dispatched to the adapter.
 OVOS-GUI-1	8.3	cdcc91f1	OVOS-GUI-1§8.3#8	gap		Install two recording adapters; assert both receive every template event, session-data update and lifecycle hook. Existing tests use a single adapter.
 OVOS-GUI-1	8.3	ef72fb32	OVOS-GUI-1§8.3#9	gap		With a recording adapter, empty one session's stack; assert on_idle is called once with that session_id and not while any session's stack is non-empty.
@@ -319,7 +319,7 @@ OVOS-GUI-1	8.4	a97cac9d	OVOS-GUI-1§8.4#2	gap		A test must time adapter construc
 OVOS-GUI-1	8.4	8811f447	OVOS-GUI-1§8.4#3	gap		A test must call each adapter handler and hook with malformed input or a failing backend and assert that no exception propagates to the caller.
 OVOS-GUI-1	8.4	4172c3bd	OVOS-GUI-1§8.4#4	gap		A test must assert handlers and hooks return promptly under a slow backend, and that GUI-service state is unchanged after dispatching to the adapter.
 OVOS-GUI-1	8.4	b8c5f6ec	OVOS-GUI-1§8.4#5	gap		No adapter test. A test must call adapter hooks with a stubbed query surface returning None/empty and assert no exception, and must assert rendering follows the delivered data map.
-OVOS-GUI-1	8.4	8810d0e1	OVOS-GUI-1§8.4#6	gap		No test. A test must connect clients on different session_ids (including \"default\") and assert a per-session event reaches only clients whose session_id matches.
+OVOS-GUI-1	8.4	8810d0e1	OVOS-GUI-1§8.4#6	gap		No test. A test must connect clients on different session_ids (including "default") and assert a per-session event reaches only clients whose session_id matches.
 OVOS-GUI-1	8.4	929f35ba	OVOS-GUI-1§8.4#7	gap		No test. A test must dispatch an unrenderable or unknown SYSTEM_ template to each adapter and assert the hook returns without raising.
 OVOS-GUI-1	8.4	40317a40	OVOS-GUI-1§8.4#8	gap		No test. A test must assert an adapter emits no gui.page.focus on the bus for a namespace before it has received a template event carrying index and page_count.
 OVOS-GUI-1	8.4	a465c3db	OVOS-GUI-1§8.4#9	gap		No test. A test must deliver an unknown status event_name to each adapter's status hook and assert it does not raise and is ignored.
@@ -327,29 +327,29 @@ OVOS-GUI-1	8.4	1db7e8cc	OVOS-GUI-1§8.4#10	not-observable		Releasing per-namespa
 OVOS-GUI-1	8.4	dabde4a6	OVOS-GUI-1§8.4#11	gap		Only test skips. Need: drive an adapter's interaction; assert one gui.interaction on the bus with namespace/event/data, originating session_id in context, §3.4 reply names/payloads.
 OVOS-GUI-1	8.4	3b30f3ae	OVOS-GUI-1§8.4#12	gap		No adapter test. Must assert an adapter given a bare filesystem path or a non-image data: URI in an image key refuses to render it and emits a report.
 OVOS-GUI-1	8.6	69182203	OVOS-GUI-1§8.6#1	not-a-clause		Scope statement listing non-goals; it binds how the document is read and puts no obligation on any component.
-OVOS-INSTALL-1	2.1	43d2cb2c	OVOS-INSTALL-1§2.1#1	todo		
-OVOS-INSTALL-1	2.2	509f81bb	OVOS-INSTALL-1§2.2#1	todo		
-OVOS-INSTALL-1	2.2	64cafb9a	OVOS-INSTALL-1§2.2#2	todo		
-OVOS-INSTALL-1	2.3	2060a3d3	OVOS-INSTALL-1§2.3#1	todo		
-OVOS-INSTALL-1	3	1ae2b389	OVOS-INSTALL-1§3#1	todo		
-OVOS-INSTALL-1	4.1	24c653e7	OVOS-INSTALL-1§4.1#1	todo		
-OVOS-INSTALL-1	4.2	37b7dc36	OVOS-INSTALL-1§4.2#1	todo		
-OVOS-INSTALL-1	5	325f64e4	OVOS-INSTALL-1§5#1	todo		
-OVOS-INSTALL-1	6	d29e7355	OVOS-INSTALL-1§6#1	todo		
-OVOS-INSTALL-1	6	ff498e42	OVOS-INSTALL-1§6#2	todo		
-OVOS-INSTALL-1	7.1	50faad5f	OVOS-INSTALL-1§7.1#1	todo		
-OVOS-INSTALL-1	7.1	a3076685	OVOS-INSTALL-1§7.1#2	todo		
-OVOS-INSTALL-1	7.1	872cd1fc	OVOS-INSTALL-1§7.1#3	todo		
-OVOS-INSTALL-1	7.1	bd02531f	OVOS-INSTALL-1§7.1#4	todo		
-OVOS-INSTALL-1	7.1	7be0c660	OVOS-INSTALL-1§7.1#5	todo		
-OVOS-INSTALL-1	7.1	33202cd7	OVOS-INSTALL-1§7.1#6	todo		
-OVOS-INSTALL-1	7.3	a319b08d	OVOS-INSTALL-1§7.3#1	todo		
-OVOS-INSTALL-1	7.3	732c5e04	OVOS-INSTALL-1§7.3#2	todo		
-OVOS-INSTALL-1	7.3	0734b1a2	OVOS-INSTALL-1§7.3#3	todo		
-OVOS-INSTALL-1	8	4d87f1ae	OVOS-INSTALL-1§8#1	todo		
-OVOS-INTENT-1	2	a74a38ca	OVOS-INTENT-1§2#1	todo		
-OVOS-INTENT-1	2	be19989d	OVOS-INTENT-1§2#2	todo		
-OVOS-INTENT-1	2	932ca138	OVOS-INTENT-1§2#3	todo		
+OVOS-INSTALL-1	2.1	43d2cb2c	OVOS-INSTALL-1§2.1#1	todo
+OVOS-INSTALL-1	2.2	509f81bb	OVOS-INSTALL-1§2.2#1	todo
+OVOS-INSTALL-1	2.2	64cafb9a	OVOS-INSTALL-1§2.2#2	todo
+OVOS-INSTALL-1	2.3	2060a3d3	OVOS-INSTALL-1§2.3#1	todo
+OVOS-INSTALL-1	3	1ae2b389	OVOS-INSTALL-1§3#1	todo
+OVOS-INSTALL-1	4.1	24c653e7	OVOS-INSTALL-1§4.1#1	todo
+OVOS-INSTALL-1	4.2	37b7dc36	OVOS-INSTALL-1§4.2#1	todo
+OVOS-INSTALL-1	5	325f64e4	OVOS-INSTALL-1§5#1	todo
+OVOS-INSTALL-1	6	d29e7355	OVOS-INSTALL-1§6#1	todo
+OVOS-INSTALL-1	6	ff498e42	OVOS-INSTALL-1§6#2	todo
+OVOS-INSTALL-1	7.1	50faad5f	OVOS-INSTALL-1§7.1#1	todo
+OVOS-INSTALL-1	7.1	a3076685	OVOS-INSTALL-1§7.1#2	todo
+OVOS-INSTALL-1	7.1	872cd1fc	OVOS-INSTALL-1§7.1#3	todo
+OVOS-INSTALL-1	7.1	bd02531f	OVOS-INSTALL-1§7.1#4	todo
+OVOS-INSTALL-1	7.1	7be0c660	OVOS-INSTALL-1§7.1#5	todo
+OVOS-INSTALL-1	7.1	33202cd7	OVOS-INSTALL-1§7.1#6	todo
+OVOS-INSTALL-1	7.3	a319b08d	OVOS-INSTALL-1§7.3#1	todo
+OVOS-INSTALL-1	7.3	732c5e04	OVOS-INSTALL-1§7.3#2	todo
+OVOS-INSTALL-1	7.3	0734b1a2	OVOS-INSTALL-1§7.3#3	todo
+OVOS-INSTALL-1	8	4d87f1ae	OVOS-INSTALL-1§8#1	todo
+OVOS-INTENT-1	2	a74a38ca	OVOS-INTENT-1§2#1	todo
+OVOS-INTENT-1	2	be19989d	OVOS-INTENT-1§2#2	todo
+OVOS-INTENT-1	2	932ca138	OVOS-INTENT-1§2#3	todo
 OVOS-INTENT-1	2	4cdfc63e	OVOS-INTENT-1§2#4	not-observable		Obligation on the human template author; tool-side verification of normalized form is a separate clause (§6.2 item 2).
 OVOS-INTENT-1	3.4	25d09a30	OVOS-INTENT-1§3.4#1	tested	test/conformance/test_intent1_conformance.py::TestSec3_4NamedSlots::test_slot_name_charset_lowercase_only test/conformance/test_intent1_conformance.py::TestSec3_4NamedSlots::test_slot_name_must_not_begin_with_digit test/conformance/test_intent1_conformance.py::TestSec3_4NamedSlots::test_slot_name_no_whitespace	Asserts expand rejects {Item}, {1item} and {two words}. Not tested: the name after a type prefix, or the {{name}} form.
 OVOS-INTENT-1	3.4	2215dde9	OVOS-INTENT-1§3.4#2	gap		Needs a test that a loader accepts {type:name} and treats it as {name}, e.g. expand('remind me at {date:when}') yields 'remind me at {when}'.
@@ -384,7 +384,7 @@ OVOS-INTENT-1	6.2	d77373ca	OVOS-INTENT-1§6.2#5	tested	test/conformance/test_int
 OVOS-INTENT-1	6.2	94156434	OVOS-INTENT-1§6.2#6	gap		Need to register an .intent with {type:name} and assert the engine matches it as {name}, and that Match.slots[name] holds the surface string, not the normalized value.
 OVOS-INTENT-1	7	631d00bc	OVOS-INTENT-1§7#1	tested	test/conformance/test_intent1_conformance.py::TestSec4Expansion::test_worked_example_exact test/conformance/test_intent1_conformance.py::TestSec3_7VocabularyReference::test_reference_expands_to_alternatives test/conformance/test_intent1_conformance.py::TestSec4Expansion::test_slots_never_expanded test/conformance/test_intent1_conformance.py::TestSec3_6Malformed::test_unbalanced_paren_rejected test/conformance/test_intent1_conformance.py::TestSec3_6Malformed::test_adjacent_slots_rejected_in_expanded_sample test/conformance/test_intent1_conformance.py::TestSec3_5Nesting::test_nested_optional_and_alternatives	Asserts exact sample sets, vocab resolution, opaque slots and rejection of malformed forms. Untested: pipe outside a group, and the invalid-vs-undefined reference distinction.
 OVOS-INTENT-1	7	e3cb48e3	OVOS-INTENT-1§7#2	gap		No test uses a type prefix. A test must assert that expand('remind me {date:when}') equals expand('remind me {when}'), that an unknown type is accepted and emitted bare, and that it warns.
-OVOS-INTENT-1	7	9628afb9	OVOS-INTENT-1§7#3	not-a-clause		Role summary that only points to obligations stated in full in §2, §6.2, §5.1-§5.2 and §5.4; it adds no obligation of its own.
+OVOS-INTENT-1	7	9628afb9	OVOS-INTENT-1§7#3	gap		Restates §2, §5.1, §5.4 and §6.2. `test_known_phrasing_matches_and_fills_slot` shows only the match-time fill of `{name}`. A test must give an engine a raw template and a value set, and assert that each expanded form matches and that a value outside the set still matches.
 OVOS-INTENT-1	7	4e938c71	OVOS-INTENT-1§7#4	gap		A test must register an intent with a {type:name} slot, send an utterance with no typed-slot map, and assert that it matches and that Match.slots[name] is the surface string.
 OVOS-INTENT-1	7	937b4d50	OVOS-INTENT-1§7#5	tested	test/conformance/test_intent1_conformance.py::TestSec5_5SlotConsistency::test_dialog_mixed_slot_sets_rejected test/conformance/test_intent1_conformance.py::TestSec5_1DialogFill::test_unfilled_slot_must_not_render test/conformance/test_intent1_conformance.py::TestSec5_1DialogFill::test_filled_slot_renders	Tests assert mixed slot sets are rejected, unfilled slots raise, and caller values are filled. Untested: bare-name comparison ({when} beside {date:when}) and reading .dialog files.
 OVOS-INTENT-2	2	f50a268e	OVOS-INTENT-2§2#1	not-observable		Obligation on the skill author's file tree; the observable loader consequence (treat as malformed) is clause §2#2, tested separately.
@@ -397,8 +397,8 @@ OVOS-INTENT-2	2.3	ec276094	OVOS-INTENT-2§2.3#4	gap		A test must build two local
 OVOS-INTENT-2	2.3	b16dad6f	OVOS-INTENT-2§2.3#5	gap		A test must run the parity tool and assert it reports missing pairs by (role, base name) and slot-set differences by intent name, kept apart from malformed-file errors.
 OVOS-INTENT-2	3	6f6c45bc	OVOS-INTENT-2§3#1	tested	test/conformance/test_intent2_conformance.py::TestSec3CommonReader::test_bom_discarded	Asserts that a .voc with a leading UTF-8 BOM loads as ['yes'], so the BOM is discarded. UTF-8 decoding of non-ASCII content has no explicit test.
 OVOS-INTENT-2	3	15b8e1f0	OVOS-INTENT-2§3#2	tested	test/conformance/test_intent2_conformance.py::TestSec3CommonReader::test_crlf_accepted test/conformance/test_intent2_conformance.py::TestSec3CommonReader::test_blank_and_comment_lines_skipped	Asserts that a CRLF-terminated .voc loads as the two lines yes/yeah. The LF case is exercised by the reader test on an LF file.
-OVOS-INTENT-2	4.2	642a053a	OVOS-INTENT-2§4.2#1	gap		A test must render a dialog with a slot left unfilled and assert that no speak message carrying the raw {slot} phrase is emitted on the bus.
-OVOS-INTENT-2	4.2	848f497e	OVOS-INTENT-2§4.2#2	not-observable		An authoring obligation on the dialog file content. The spec defines no loader or tool behaviour that would expose a violation.
+OVOS-INTENT-2	4.2	642a053a	OVOS-INTENT-2§4.2#1	tested	test/conformance/test_intent1_conformance.py::TestSec5_1DialogFill::test_unfilled_slot_must_not_render	Asserts that render raises UnfilledSlot and gives no phrase to speak. The clause has the text of OVOS-INTENT-1§5.1#1. Untested: that a caller supplies every value.
+OVOS-INTENT-2	4.2	848f497e	OVOS-INTENT-2§4.2#2	not-observable		Obligation on the author of the file. The rejection by a tool is OVOS-INTENT-1§5.5#4, which `test_dialog_mixed_slot_sets_rejected` tests.
 OVOS-INTENT-2	4.3	bc570471	OVOS-INTENT-2§4.3#1	gap		Need a test that a skill whose intent has an untyped {slot} with no .entity file loads/validates without MalformedResource; the tool reports a corpus gap only.
 OVOS-INTENT-2	4.3	5a3e4ebf	OVOS-INTENT-2§4.3#2	not-a-clause		Defines the slot-value exclusion role of an entity-paired .blacklist; the binding obligation is stated in full by the next clause (§4.3#3).
 OVOS-INTENT-2	4.3	da32123f	OVOS-INTENT-2§4.3#3	gap		Need a test that with person.blacklist (he/she/they) the utterance 'how tall is he' matches with {person} left unresolved in the intent match data.
@@ -428,13 +428,13 @@ OVOS-INTENT-3	5.3	2a62e8ab	OVOS-INTENT-3§5.3#3	gap		Register an intent whose re
 OVOS-INTENT-3	5.3	e29c83fc	OVOS-INTENT-3§5.3#4	gap		Need a test registering a template intent whose required_slots names a slot no template declares and asserting the tool rejects it at registration.
 OVOS-INTENT-3	5.6	d50871da	OVOS-INTENT-3§5.6#1	not-a-clause		Defines the .required artifact; the engine obligation that a keyword must occur is stated in full by §5.6#2.
 OVOS-INTENT-3	5.6	dd6763cd	OVOS-INTENT-3§5.6#2	gap		Need an e2e test: register a template intent with a paired .required, send a matching utterance with no required keyword, and assert the intent is not dispatched.
-OVOS-INTENT-3	6.2	bff74e03	OVOS-INTENT-3§6.2#1	todo		
+OVOS-INTENT-3	6.2	bff74e03	OVOS-INTENT-3§6.2#1	todo
 OVOS-INTENT-3	6.2	5b1e094b	OVOS-INTENT-3§6.2#2	gap		Need a test sending a template registration to a keyword-only engine (or vice versa) and asserting an explicit rejection, not silent ignore.
 OVOS-INTENT-3	7.1	e3dc95d8	OVOS-INTENT-3§7.1#1	not-observable		Obligation on skill authors' handler code (what it assumes); recovery is skill logic outside the bus contract of the platform.
 OVOS-INTENT-3	8	27eeeb81	OVOS-INTENT-3§8#1	gap		Run a skill and capture its registrations on the bus; assert each carries exactly one method and that no intent has two registrations of the same method.
 OVOS-INTENT-3	8	65ca119c	OVOS-INTENT-3§8#2	gap		Capture a skill's registrations and assert each carries a skill_id, a lang and an intent name unique within the skill. The §3 tests only compare string literals.
 OVOS-INTENT-3	8	ad03d92c	OVOS-INTENT-3§8#3	not-a-clause		Pointer: it defers to §4, §5, OVOS-INTENT-1 and OVOS-INTENT-2, whose clauses state these obligations in full.
-OVOS-INTENT-3	8	45ee4221	OVOS-INTENT-3§8#4	todo		
+OVOS-INTENT-3	8	45ee4221	OVOS-INTENT-3§8#4	todo
 OVOS-INTENT-3	8	b8765f8b	OVOS-INTENT-3§8#5	not-observable		Obligation on the skill author's handler code; §7.1 calls the recovery behaviour skill logic and out of scope.
 OVOS-INTENT-3	8	6df8d935	OVOS-INTENT-3§8#6	gap		Assert each loaded engine declares the methods it accepts and accepts registrations of at least one. The e2e adapt tests only incidentally use keyword registrations.
 OVOS-INTENT-3	8	36debcb0	OVOS-INTENT-3§8#7	gap		Register an intent of a method the engine does not accept (e.g. template on a keyword-only engine); assert an explicit rejection on the bus, not silent acceptance.
@@ -445,7 +445,7 @@ OVOS-INTENT-3	8	de515cb3	OVOS-INTENT-3§8#11	gap		The existing test registers a 
 OVOS-INTENT-3	8	95683629	OVOS-INTENT-3§8#12	tested	test/conformance/test_intent3_conformance.py::TestE2ETemplateGeneralizes::test_known_phrasing_matches_and_fills_slot test/conformance/test_intent3_conformance.py::TestE2EKeywordConstraints::test_all_constraints_satisfied_matches	Asserts a match is dispatched under the qualified intent name. The slot-map contents of the result are not asserted.
 OVOS-INTENT-4	3.1	4dbcba13	OVOS-INTENT-4§3.1#1	gap		Needs a skill-side test: capture every Message a loaded skill emits (registrations, ad-hoc topics) and assert context.skill_id equals its own skill_id.
 OVOS-INTENT-4	3.1	9d9439ac	OVOS-INTENT-4§3.1#2	not-observable		How an observer internally attributes traffic to a skill has no bus surface. The suite's harness exposes no observer attribution output to assert on.
-OVOS-INTENT-4	3.1	31a3cfbe	OVOS-INTENT-4§3.1#3	not-observable		The obligation is a WARN log entry in the orchestrator. It produces no bus emission, and the suite treats log-only obligations as not bus-observable.
+OVOS-INTENT-4	3.1	31a3cfbe	OVOS-INTENT-4§3.1#3	gap		No test. A test must emit a Message whose `context.skill_id` differs from the `<skill_id>` of its dispatch, capture the orchestrator log and assert one WARN record.
 OVOS-INTENT-4	3.2	0c4a217f	OVOS-INTENT-4§3.2#1	gap		Every test sends the same skill_id in payload and context. Need: payload skill_id A, context skill_id B; assert the action applies to A, B is unaffected, and nothing is rejected.
 OVOS-INTENT-4	3.2	fb95539d	OVOS-INTENT-4§3.2#2	gap		All tests stamp context.skill_id. Need: a spec-topic registration with no context.skill_id; assert the intent still becomes matchable or listed.
 OVOS-INTENT-4	3.2	9c48500f	OVOS-INTENT-4§3.2#3	gap		Need: register an intent, then emit a deregister/disable with no payload skill_id but with context.skill_id; assert the intent still matches (context not used). WARN log not observable.
@@ -480,7 +480,7 @@ OVOS-INTENT-4	7.2	526cc669	OVOS-INTENT-4§7.2#1	gap		Needs an empty or missing-s
 OVOS-INTENT-4	7.2	53febd3c	OVOS-INTENT-4§7.2#2	gap		Needs a captured plugin log on a malformed entity registration; assert a WARN entry with skill_id, entity_name, lang and a one-line reason.
 OVOS-INTENT-4	7.2	3246a268	OVOS-INTENT-4§7.2#3	gap		Needs an entity registration without lang; assert it is not indexed under any substituted language and a WARN log names the missing field.
 OVOS-INTENT-4	7.2	46b4145a	OVOS-INTENT-4§7.2#4	gap		Needs a test: entity registration mixing one unparsable/empty entry with valid ones is not rejected; a valid entry still resolves as slot value. WARN log not bus-observable.
-OVOS-INTENT-4	8.4	d93edad3	OVOS-INTENT-4§8.4#1	todo		
+OVOS-INTENT-4	8.4	d93edad3	OVOS-INTENT-4§8.4#1	todo
 OVOS-INTENT-4	8.5	fd56a8cd	OVOS-INTENT-4§8.5#1	gap		Needs a test: disable under session A, then the intent still matches under session B; existing disable test only checks default-session suppression.
 OVOS-INTENT-4	8.6	c9a27c6f	OVOS-INTENT-4§8.6#1	gap		Needs a test: ovos.skill.loaded with an unknown capability name is still indexed; ovos.skills.list lists the skill without error. No ovos.skill.loaded test exists.
 OVOS-INTENT-4	10	904541e9	OVOS-INTENT-4§10#1	not-observable		Design obligation on how a consumer sources its state; relying on a heard broadcast vs querying has no distinct external bus signature.
@@ -559,18 +559,18 @@ OVOS-OCP-1	3.2	8240fcb5	OVOS-OCP-1§3.2#1	gap		A test must assert media.state an
 OVOS-OCP-1	3.3	98859cbb	OVOS-OCP-1§3.3#1	gap		test_loop_and_shuffle_tracked only checks that a loop_state attribute exists and shuffle is a bool; a test must drive repeat set/track/unset and observe NONE/REPEAT/REPEAT_TRACK.
 OVOS-OCP-1	3.3	673d01e1	OVOS-OCP-1§3.3#2	gap		Must inject a forged ovos.common_play.player.state report from another source and assert the player's status/state is unchanged. The idempotence test asserts a different obligation.
 OVOS-OCP-1	3.4	2610780c	OVOS-OCP-1§3.4#1	gap		Must pause a playing track and assert that no ovos.common_play.track.state report carries a paused value; only PlayerState/MediaState change.
-OVOS-OCP-1	3.4	e73eff9a	OVOS-OCP-1§3.4#2	todo		
+OVOS-OCP-1	3.4	e73eff9a	OVOS-OCP-1§3.4#2	todo
 OVOS-OCP-1	4	b1ce8689	OVOS-OCP-1§4#1	gap		Must assert that every ovos.common_play.* message the player emits carries context.session with the inbound session_id; no test inspects message context.
 OVOS-OCP-1	4.1	91558078	OVOS-OCP-1§4.1#1	gap		Existing tests check that player/extractor traffic is namespaced. A test must drive a non-player component (e.g. an OCP skill) and assert it emits no playback-mutating ovos.common_play.* message.
-OVOS-OCP-1	4.2	3718c2ca	OVOS-OCP-1§4.2#1	tested	test/conformance/test_ocp1_plugins_conformance.py::TestOCP1Extractor_ovos_ocp_pipeline::test_search_bracket_emitted	Asserts the extractor emits search.start, and before search.end. It does not assert that search.start precedes the ovos.common_play.query provider poll.
-OVOS-OCP-1	4.2	329d742c	OVOS-OCP-1§4.2#2	tested	test/conformance/test_ocp1_plugins_conformance.py::TestOCP1Extractor_ovos_ocp_pipeline::test_search_bracket_emitted	Asserts search.end is emitted after search.start. It does not assert that search.end follows result aggregation, i.e. comes after the query poll and replies.
+OVOS-OCP-1	4.2	3718c2ca	OVOS-OCP-1§4.2#1	gap		`test_search_bracket_emitted` asserts search.start before search.end only. A test must assert that search.start comes before the first ovos.common_play.query.
+OVOS-OCP-1	4.2	329d742c	OVOS-OCP-1§4.2#2	gap		`test_search_bracket_emitted` asserts search.end after search.start only. A test must assert that search.end comes after the ovos.common_play.query poll and its last response.
 OVOS-OCP-1	4.2.1	08e8ba27	OVOS-OCP-1§4.2.1#1	gap		Send play with a playlist where media sits at index k (matched by uri); assert status playlist_position == k and that next advances to entry k+1.
 OVOS-OCP-1	4.3	6d901203	OVOS-OCP-1§4.3#1	gap		Play, then send a plain pause, then uncork; assert the player stays PAUSED and emits no PLAYING player.state.
 OVOS-OCP-1	4.3.1	d0ae2407	OVOS-OCP-1§4.3.1#1	gap		Play a skill-internal entry from skill X, send pause/next/seek; assert the player emits ovos.common_play.X.pause/next/seek on the bus.
 OVOS-OCP-1	4.3.1	560cb610	OVOS-OCP-1§4.3.1#2	gap		Drive a skill's OCP handlers; assert the skill never emits ovos.common_play.{its skill_id}.{verb} messages itself.
 OVOS-OCP-1	4.3.1	9c2526e9	OVOS-OCP-1§4.3.1#3	gap		Need: announce a skill without can_seek, play skill-internal media, send seek; assert no ovos.common_play.{skill_id}.seek is emitted and the MPRIS export reports CanSeek false.
 OVOS-OCP-1	4.4	2b87bba4	OVOS-OCP-1§4.4#1	tested	test/conformance/test_ocp1_conformance.py::TestSec44StateReports::test_player_state_announced_on_transition test/conformance/test_ocp1_conformance.py::TestSec44StateReports::test_media_state_announced_on_media_change test/conformance/test_ocp1_conformance.py::TestSec44StateReports::test_player_state_payload_carries_state	Asserts player.state is announced on play and media.state on end-of-media. No test covers the track.state announcement.
-OVOS-OCP-1	4.4	5fb681e7	OVOS-OCP-1§4.4#2	todo		
+OVOS-OCP-1	4.4	5fb681e7	OVOS-OCP-1§4.4#2	todo
 OVOS-OCP-1	4.4.1	e0a35ab7	OVOS-OCP-1§4.4.1#1	not-observable		The keyword binds how a consumer interprets playback_type/media_type, an internal decision with no bus effect. The player-side field presence is stated without a keyword.
 OVOS-OCP-1	4.4.2	642ed839	OVOS-OCP-1§4.4.2#1	gap		Need: send ovos.common_play.like with a uri, then query ovos.common_play.likes and assert the entry is present; send unlike and assert it is removed.
 OVOS-OCP-1	4.4.3	f96c0775	OVOS-OCP-1§4.4.3#1	gap		Need: like an entry, then query ovos.common_play.collection with name 'liked songs'; assert empty entries, while ovos.common_play.likes returns the entry.
@@ -578,7 +578,7 @@ OVOS-OCP-1	4.4.3	887a4b3d	OVOS-OCP-1§4.4.3#2	gap		Test must send ovos.common_pl
 OVOS-OCP-1	4.5	142f45a9	OVOS-OCP-1§4.5#1	gap		Test must send a play request whose media carries a status value and assert the player behaves exactly as without it (plays, same state reports).
 OVOS-OCP-1	4.5	a8782b74	OVOS-OCP-1§4.5#2	gap		Test must send a play request whose media entry carries unknown extra fields and assert the player accepts it and plays it normally.
 OVOS-OCP-1	4.5.1	d4e4c1c2	OVOS-OCP-1§4.5.1#1	gap		Test must play a nested playlist entry and assert the player plays its leaves in depth-first order (e.g. via status playlist_size/position).
-OVOS-OCP-1	4.5.1	3a45513b	OVOS-OCP-1§4.5.1#2	todo		
+OVOS-OCP-1	4.5.1	3a45513b	OVOS-OCP-1§4.5.1#2	todo
 OVOS-OCP-1	4.5.2	79d0047a	OVOS-OCP-1§4.5.2#1	not-observable		Forbids an internal assumption by consumers; whether a consumer assumes a stable leaf position is not visible on the bus.
 OVOS-OCP-1	4.6	c21f1ab3	OVOS-OCP-1§4.6#1	not-observable		Binds what implementers assume about MediaState encoding. An assumption cannot be seen on the bus apart from the symbolic-transport clauses stated elsewhere.
 OVOS-OCP-1	4.6	e8277154	OVOS-OCP-1§4.6#2	not-observable		Binds what implementers assume about TrackState numeric codes. An internal assumption with no bus-visible obligation of its own.
@@ -592,12 +592,12 @@ OVOS-OCP-1	6.2	4f51e105	OVOS-OCP-1§6.2#1	gap		No test. With Role B enabled, a t
 OVOS-OCP-1	6.3	65a84e50	OVOS-OCP-1§6.3#1	gap		No test. With own playback and an external MPRIS player both present, a test must assert one control request (e.g. pause) acts on exactly one player.
 OVOS-OCP-1	7	ba8def88	OVOS-OCP-1§7#1	gap		test_stop_cascade_stops_playback sends the §4.3 common_play.stop, not a stop-pipeline dispatch or global stop. Must assert STOPPED via those triggers, scoped to inbound session_id.
 OVOS-OCP-1	7	52ba394c	OVOS-OCP-1§7#2	gap		No test. A test must play in sessions A and B, broadcast a global stop for A, and assert B's playback stays PLAYING.
-OVOS-OCP-1	8	9c9caae4	OVOS-OCP-1§8#1	not-a-clause		Conformance summary bullet restating the one-player-per-session and isolation obligations stated in full in §2 and §5.
-OVOS-OCP-1	8	33d0dcea	OVOS-OCP-1§8#2	not-a-clause		Conformance summary bullet pointing to the request-class distinction and external-control obligations stated in §2, §4.3 and §6.2.
-OVOS-OCP-1	8	3af7b8b3	OVOS-OCP-1§8#3	not-a-clause		Conformance summary bullet restating the single-writer rule of §3.3 and the state-report obligation of §4.4.
-OVOS-OCP-1	8	64b30060	OVOS-OCP-1§8#4	not-a-clause		Conformance summary bullet restating the §4.3 rule that control requests are no-ops with absent media.
-OVOS-OCP-1	8	22e2c311	OVOS-OCP-1§8#5	not-a-clause		Conformance summary bullet pointing to the delegation and can_seek obligations stated in full in §4.3.1.
-OVOS-OCP-1	8	f2941e6c	OVOS-OCP-1§8#6	not-a-clause		Conformance summary bullet restating the §7 obligation to scope a stop to the inbound session.
+OVOS-OCP-1	8	9c9caae4	OVOS-OCP-1§8#1	gap		Restates §2#1 and §5#1. A test must play in two sessions, pause one and assert that the other still reports PLAYING.
+OVOS-OCP-1	8	33d0dcea	OVOS-OCP-1§8#2	gap		Restates §2#2, §2#3 and §2#4. A test must assert that a play request acquires media, that a control request does not, and that a control request acts on a bridged external player.
+OVOS-OCP-1	8	3af7b8b3	OVOS-OCP-1§8#3	tested	test/conformance/test_ocp1_conformance.py::TestSec44StateReports::test_player_state_announced_on_transition test/conformance/test_ocp1_conformance.py::TestSec44StateReports::test_media_state_announced_on_media_change test/conformance/test_ocp1_conformance.py::TestSec44StateReports::test_player_state_payload_carries_state	Restates §3.3#2 and §4.4#1. Asserts that player.state and media.state are announced. Untested: the track.state report and the single-writer rule.
+OVOS-OCP-1	8	64b30060	OVOS-OCP-1§8#4	tested	test/conformance/test_ocp1_conformance.py::TestSec43ControlRequests::test_stop_is_noop_with_no_media test/conformance/test_ocp1_conformance.py::TestSec43ControlRequests::test_next_is_noop_with_no_media test/conformance/test_ocp1_conformance.py::TestSec43ControlRequests::test_pause_is_noop_with_no_media	Asserts that stop and next with no media leave the player STOPPED. The same for pause is a strict xfail. The other control requests are untested.
+OVOS-OCP-1	8	22e2c311	OVOS-OCP-1§8#5	gap		Restates §4.3.1#1 and §4.3.1#3. A test must play skill-rendered media, send pause and seek, and assert the ovos.common_play.{skill_id} verbs, with no seek when the skill declares no can_seek.
+OVOS-OCP-1	8	f2941e6c	OVOS-OCP-1§8#6	gap		Restates §7#1 and §7#2. A test must play in two sessions, stop one and assert that the other still reports PLAYING.
 OVOS-OCP-1	8	2c293ab0	OVOS-OCP-1§8#7	gap		Test must emit ovos.common_play.play with a media entry lacking uri and assert the backend is never invoked and player state stays STOPPED.
 OVOS-OCP-1	8	11d7910a	OVOS-OCP-1§8#8	gap		Test must make the backend fail to load the resolved media and assert ovos.common_play.media.state announces INVALID_MEDIA.
 OVOS-OCP-1	8	f0ce9d20	OVOS-OCP-1§8#9	gap		Test must simulate the backend dying mid-track and assert ovos.common_play.player.state reports STOPPED (code 0).
@@ -627,7 +627,7 @@ OVOS-PERSONA-1	12	c6ad7989	OVOS-PERSONA-1§12#4	tested	test/conformance/test_per
 OVOS-PERSONA-1	12	95e313ef	OVOS-PERSONA-1§12#5	gap		Must assert that the fallback entry alone claims a neutral utterance when persona_id is absent or empty. Only the decline-on-unsupported part has a test (an xfail one).
 OVOS-PERSONA-1	12	d2d2d733	OVOS-PERSONA-1§12#6	tested	test/conformance/test_persona1_conformance.py::TestSec4NoPersonaMode::test_unsupported_persona_id_declines	xfail test sets an unsupported persona_id and asserts no persona:* dispatch fires on either persona stage.
 OVOS-PERSONA-1	12	62015829	OVOS-PERSONA-1§12#7	tested	test/conformance/test_solvers_conformance.py::TestPersona1Solver_ovos_solver_failure_plugin::test_active_persona_claims test/conformance/test_persona1_conformance.py::TestSec7MatchContract::test_active_persona_claims_neutral_utterance test/conformance/test_persona1_conformance.py::TestSec3PersonaIdField::test_active_persona_id_is_claimed	With a supported persona_id set, a neutral non-command utterance is claimed (persona:query dispatched). Only one utterance is sampled.
-OVOS-PERSONA-1	12	430de129	OVOS-PERSONA-1§12#8	tested	test/conformance/test_persona1_conformance.py::TestSec7MatchContract::test_match_lang_is_resolved	Asserts the persona:query dispatch payload carries lang en-US, the resolved language of the match.
+OVOS-PERSONA-1	12	430de129	OVOS-PERSONA-1§12#8	gap		`test_match_lang_is_resolved` reads `data.lang` of the dispatch, which ovos-core writes from its own language variable, so a plugin that never sets `Match.lang` passes. A test must call the plugin `match` and assert `Match.lang`.
 OVOS-PERSONA-1	12	493b5533	OVOS-PERSONA-1§12#9	tested	test/conformance/test_persona1_conformance.py::TestSec8Handler::test_handler_speaks_response test/conformance/test_solvers_conformance.py::TestPersona1Solver_ovos_solver_failure_plugin::test_active_persona_speaks test/conformance/test_persona1_conformance.py::TestSec5Summon::test_summon_speaks_confirmation	A speak follows the persona:* dispatch, which only happens if the plugin subscribed to its own dispatch topic. This is indirect evidence.
 OVOS-PERSONA-1	12	fc56deeb	OVOS-PERSONA-1§12#10	gap		Must assert the ovos.utterance.speak context (session, routing) is derived from the persona dispatch Message per MSG-1 §5. Tests only check the speak topic appears.
 OVOS-PERSONA-1	12	53333835	OVOS-PERSONA-1§12#11	gap		Use a slow solver, emit a stop for the session during generation, and assert the handler completes promptly and emits no further speak for that session.
@@ -694,7 +694,7 @@ OVOS-PIPELINE-1	7.1	3331228e	OVOS-PIPELINE-1§7.1#6	gap		No test builds `active_
 OVOS-PIPELINE-1	7.1	e623eee2	OVOS-PIPELINE-1§7.1#7	gap		No test shows a consumer using its own recency order. A test must give a list where another order differs and assert the §7.1 order wins.
 OVOS-PIPELINE-1	7.2	0f4f590d	OVOS-PIPELINE-1§7.2#1	gap		No test subscribes a shipped skill handler (ovos-workshop) to a `<skill_id>:<intent_name>` topic of another `skill_id` and sends a dispatch on it; a test must assert the handler does not run.
 OVOS-PIPELINE-1	7.3	35ccd531	OVOS-PIPELINE-1§7.3#1	gap		`test_reserved_stop_registration_not_dispatched` (strict xfail) registers through the legacy `padatious:register_intent` topic, not an INTENT-4 registration, and covers only `stop`. A test must register each reserved name via INTENT-4 and assert it is not indexed.
-OVOS-PIPELINE-1	8.1	da519d1b	OVOS-PIPELINE-1§8.1#1	tested	test/conformance/test_pipeline1_conformance.py::TestSec8HandlerTrio::test_handler_trio_topics	One `start` for the dispatch, before the dispatch topic and before `complete`. No test of \"immediately\": a `start` that goes out earlier in the round, before `ovos.intent.matched`, passes.
+OVOS-PIPELINE-1	8.1	da519d1b	OVOS-PIPELINE-1§8.1#1	tested	test/conformance/test_pipeline1_conformance.py::TestSec8HandlerTrio::test_handler_trio_topics	One `start` for the dispatch, before the dispatch topic and before `complete`. No test of "immediately": a `start` that goes out earlier in the round, before `ovos.intent.matched`, passes.
 OVOS-PIPELINE-1	8.1	28bad0cf	OVOS-PIPELINE-1§8.1#2	tested	test/conformance/test_pipeline1_conformance.py::TestSec8HandlerTrio::test_handler_trio_topics test/conformance/test_pipeline1_conformance.py::TestSec81HandlerError::test_error_topic_emitted	A normal return gets one `complete` and no `error`; a raise gets one `error` and no `complete`; each comes after the dispatch and before the end marker. No test of the timeout error (§8.3).
 OVOS-PIPELINE-1	8.2	32f289d5	OVOS-PIPELINE-1§8.2#1	gap		No test sends a shipped trio consumer (the ovos-gui status relay, the ovos-core legacy stop bridge) an `ovos.intent.handler.*` Message whose `data` holds only the §8.2 fields; a test must assert the consumer still acts on it.
 OVOS-PIPELINE-1	8.3	22749dc3	OVOS-PIPELINE-1§8.3#1	gap		No test bounds handler time or runs a handler past it; a test must assert `ovos.intent.handler.error` with a timeout `exception`, then one `ovos.utterance.handled`.
@@ -739,7 +739,7 @@ OVOS-PIPELINE-1	11	5125c6a5	OVOS-PIPELINE-1§11#21	gap		No test checks that ever
 OVOS-PIPELINE-1	11	5d209758	OVOS-PIPELINE-1§11#22	gap		No test returns a plugin `Match` and checks all five required fields and string slot values; a test must assert each field on a shipped plugin's output.
 OVOS-PIPELINE-1	11	eca57b34	OVOS-PIPELINE-1§11#23	gap		Same rule as §3: no test loads two plugins under one `pipeline_id`; a test must assert the refusal.
 OVOS-PIPELINE-1	11	945310e4	OVOS-PIPELINE-1§11#24	gap		No test sends `ovos.pipeline.<own_pipeline_id>.intents.list` to each shipped plugin; a test must assert a §10.2 response for every query.
-OVOS-SCHEDULER-1	3.1	5aa904b2	OVOS-SCHEDULER-1§3.1#1	not-a-clause		Field-table restatement that points to §6.1, which states the <skill_id>.<name> rule and the bad_event rejection in full.
+OVOS-SCHEDULER-1	3.1	5aa904b2	OVOS-SCHEDULER-1§3.1#1	gap		Restates §6.1#1. No suite exists. A test must schedule an event outside `<skill_id>.<name>` and expect ok false with error bad_event.
 OVOS-SCHEDULER-1	3.1	ed3dd994	OVOS-SCHEDULER-1§3.1#2	gap		No scheduler suite exists. A test must send a schedule request without context skill_id and expect ok false, error invalid_record. It must also check that the response skill_id equals the context's.
 OVOS-SCHEDULER-1	3.1	a1d01cef	OVOS-SCHEDULER-1§3.1#3	gap		No suite exists. A test must send records with zero, or with two, of at/in/every/local and expect ok false with invalid_record.
 OVOS-SCHEDULER-1	3.2	52a41b0e	OVOS-SCHEDULER-1§3.2#1	gap		No suite exists. A test must send an at instant without a UTC offset and expect ok false with error bad_instant.
@@ -766,10 +766,10 @@ OVOS-SCHEDULER-1	6.1	dd929e7b	OVOS-SCHEDULER-1§6.1#3	gap		A test must schedule 
 OVOS-SCHEDULER-1	6.2	85a5461d	OVOS-SCHEDULER-1§6.2#1	gap		No suite exists. A test must give the scheduler an authenticated identity, send a request whose context skill_id differs, and assert ok false with skill_id_mismatch.
 OVOS-SCHEDULER-1	6.3	fcde95c7	OVOS-SCHEDULER-1§6.3#1	gap		No suite exists. A test must assert that a schedule of a stopped owner and one of a never-installed owner are both kept and fired alike, with no cancel or hold.
 OVOS-SCHEDULER-1	6.3	e72f03e4	OVOS-SCHEDULER-1§6.3#2	gap		No suite exists. A test must schedule under a skill_id with no loaded skill and assert the event fires, survives restart, and stays in get/list with no self-initiated removal.
-OVOS-SCHEDULER-1	6.3	7b81db67	OVOS-SCHEDULER-1§6.3#3	todo		
-OVOS-SCHEDULER-1	6.3	0da75f0a	OVOS-SCHEDULER-1§6.3#4	todo		
+OVOS-SCHEDULER-1	6.3	7b81db67	OVOS-SCHEDULER-1§6.3#3	todo
+OVOS-SCHEDULER-1	6.3	0da75f0a	OVOS-SCHEDULER-1§6.3#4	todo
 OVOS-SCHEDULER-1	7.1	9555ccd9	OVOS-SCHEDULER-1§7.1#1	gap		No suite exists. A test must step the wall clock forward past occurrences and assert they are reported via ovos.scheduler.missed; after a backward step, moved occurrences are waited for.
-OVOS-SCHEDULER-1	7.2	311b254e	OVOS-SCHEDULER-1§7.2#1	gap		No suite exists. A test must restart the scheduler with the wall clock set before its last store write and assert ovos.scheduler.ready carries clock \"unsynchronized\".
+OVOS-SCHEDULER-1	7.2	311b254e	OVOS-SCHEDULER-1§7.2#1	gap		No suite exists. A test must restart the scheduler with the wall clock set before its last store write and assert ovos.scheduler.ready carries clock "unsynchronized".
 OVOS-SCHEDULER-1	7.2	d29d47bd	OVOS-SCHEDULER-1§7.2#2	gap		No suite exists. With the clock unsynchronized, a test must assert schedule requests get ok:true, survive a restart, and are not fired until the clock syncs.
 OVOS-SCHEDULER-1	8	437a0f61	OVOS-SCHEDULER-1§8#1	gap		No suite exists. A test must assert the client library waits for each *.response and raises an error to its caller when the response has ok:false.
 OVOS-SCHEDULER-1	8	99890ca1	OVOS-SCHEDULER-1§8#2	gap		No suite exists. A test must assert the library rejects a naive datetime for at, or converts it only with an explicitly configured zone; aware datetimes must be sent with offset.
@@ -778,9 +778,9 @@ OVOS-SCHEDULER-1	8	c2b9cf8e	OVOS-SCHEDULER-1§8#4	gap		No suite exists. A test m
 OVOS-SCHEDULER-1	8	bef043bf	OVOS-SCHEDULER-1§8#5	gap		No suite exists. A test must call the library's schedule and assert the emitted ovos.scheduler.schedule data has no session, source or destination keys.
 OVOS-SCHEDULER-1	8	6d54cffc	OVOS-SCHEDULER-1§8#6	not-observable		The MUST is a documentation obligation on the library. The id-derivation part is only a SHOULD. Neither can be seen on the bus.
 OVOS-SCHEDULER-1	8	53b110a4	OVOS-SCHEDULER-1§8#7	gap		No suite exists. After cancel, emitting the event must not invoke the handler; after a replacement, one emission must invoke the handler exactly once.
-OVOS-SCHEDULER-1	9	3a2c41f0	OVOS-SCHEDULER-1§9#1	not-a-clause		Conformance summary that points to the validation and single-response obligations stated in full in §3.1 and §4.
-OVOS-SCHEDULER-1	9	5b5bf01b	OVOS-SCHEDULER-1§9#2	not-a-clause		Conformance summary restating the write-ahead and atomic persistence obligations of §5.1.
-OVOS-SCHEDULER-1	9	78d49588	OVOS-SCHEDULER-1§9#3	not-a-clause		Conformance summary restating the replacement and anchor-retention obligations of §3.4.1 and §5.2.
+OVOS-SCHEDULER-1	9	3a2c41f0	OVOS-SCHEDULER-1§9#1	gap		Restates §3.1 and §4. No suite exists. A test must send an invalid value for each field and assert exactly one response with an error code of §4.
+OVOS-SCHEDULER-1	9	5b5bf01b	OVOS-SCHEDULER-1§9#2	gap		Restates §5.1. No suite exists. A test must read the store when the response goes out, and after a fire, and assert that the change is there.
+OVOS-SCHEDULER-1	9	78d49588	OVOS-SCHEDULER-1§9#3	gap		Restates §3.4.1 and §5.2. No suite exists. A test must schedule one identity twice with the same period and assert one record that keeps its start.
 OVOS-SCHEDULER-1	9	9ecd6a3f	OVOS-SCHEDULER-1§9#4	gap		No scheduler suite. A test must restart the scheduler, check ovos.scheduler.ready carries schedules/missed/clock, and precedes every late fire and missed message.
 OVOS-SCHEDULER-1	9	7c2f8e61	OVOS-SCHEDULER-1§9#5	gap		No test. It must schedule with a custom context, restart, and assert the fired event's context equals the request context plus only the scheduler key.
 OVOS-SCHEDULER-1	9	e73eeb85	OVOS-SCHEDULER-1§9#6	gap		No test. It must cause missed occurrences and assert one ovos.scheduler.missed per schedule with ordered missed list; late vs skip consumption must count against count.
@@ -788,21 +788,21 @@ OVOS-SCHEDULER-1	9	8b64f3f7	OVOS-SCHEDULER-1§9#7	gap		No test. It must assert a
 OVOS-SCHEDULER-1	9	08b154ca	OVOS-SCHEDULER-1§9#8	gap		No test. It must assert bad_event for an event outside <skill_id>.<name>, and skill_id_mismatch for requests naming another owner's schedule.
 OVOS-SCHEDULER-1	9	febdc9ec	OVOS-SCHEDULER-1§9#9	gap		No test. It must step the clock back and assert no refire at or before last fire; with an unsynchronized clock it must assert requests are accepted and replayed on sync.
 OVOS-SCHEDULER-1	9	512d1aa7	OVOS-SCHEDULER-1§9#10	gap		Needs a test that schedules for a skill_id that is never loaded and checks it still fires, survives restart, and is never cancelled; only a privileged cancel removes it.
-OVOS-SCHEDULER-1	9	a41302c9	OVOS-SCHEDULER-1§9#11	todo		
-OVOS-SCHEDULER-1	9	699d2d0d	OVOS-SCHEDULER-1§9#12	todo		
+OVOS-SCHEDULER-1	9	a41302c9	OVOS-SCHEDULER-1§9#11	todo
+OVOS-SCHEDULER-1	9	699d2d0d	OVOS-SCHEDULER-1§9#12	todo
 OVOS-SCHEDULER-1	9	565f133a	OVOS-SCHEDULER-1§9#13	gap		Needs a test that delivers the same fired event twice with the same (id, due) and checks the owner acts only once, e.g. a single user notification.
 OVOS-SCHEDULER-1	9	ebf6994e	OVOS-SCHEDULER-1§9#14	not-observable		What the owner tells the user after a missed occurrence is left to its own discretion, so no fixed outcome exists that a test could check from outside.
 OVOS-SCHEDULER-1	9	3134b04b	OVOS-SCHEDULER-1§9#15	not-observable		Which state the owner needs at fire time is internal to the owner, so a misplaced key in the context cannot be recognised from outside.
 OVOS-SCHEDULER-1	9	fc2c45a9	OVOS-SCHEDULER-1§9#16	not-observable		Owner-side design duty: whether a schedule is process-bound is the author's judgment about its meaning, so no generic bus or outside check can detect a violation.
 OVOS-SESSION-1	2	00c04e61	OVOS-SESSION-1§2#1	gap		No test serializes a populated and a default `Session` and asserts that no field, at any depth outside `intent_context` tombstones, is JSON `null`. `test_session_carries_override_fields` (TRANSFORM-1) checks the six `*_transformers` of one default session in an inline comment only.
 OVOS-SESSION-1	2	c321001c	OVOS-SESSION-1§2#2	tested	test/conformance/test_session_conformance.py::TestLocationTimezoneContract::test_session_zone_overrides_the_configured_zone	The configured zone is Chicago, the Message carries Lisbon in `context.session.location`, and the test asserts that `SessionManager.get` gives Lisbon and not the configured zone (a mutant that drops a present `location` fails it). Only `location` is tried; every other field has no test that names this clause.
-OVOS-SESSION-1	2	298ef99b	OVOS-SESSION-1§2#3	tested	test/conformance/test_session_conformance.py::TestSec21OmissionAndNull::test_explicit_null_treated_as_omitted	`Session.deserialize({\"lang\": None})` gives the same `lang` as an omitted field (a mutant that rejects `null` fails it). Only `lang` is tried, and the SHOULD-log part and every other field have no test.
+OVOS-SESSION-1	2	298ef99b	OVOS-SESSION-1§2#3	tested	test/conformance/test_session_conformance.py::TestSec21OmissionAndNull::test_explicit_null_treated_as_omitted	`Session.deserialize({"lang": None})` gives the same `lang` as an omitted field (a mutant that rejects `null` fails it). Only `lang` is tried, and the SHOULD-log part and every other field have no test.
 OVOS-SESSION-1	2	ff192aa5	OVOS-SESSION-1§2#4	tested	test/conformance/test_session_conformance.py::TestSec21OmissionAndNull::test_explicit_null_treated_as_omitted	The same test asserts that `Session.deserialize` does not raise on an explicit `null` `lang`. No test sends a Message with a `null` field through the orchestrator, and only `lang` is tried.
-OVOS-SESSION-1	2	012e2238	OVOS-SESSION-1§2#5	gap		No test deserializes a wrong-typed value (for example `lang: 5`, `pipeline: \"x\"`) and asserts that it resolves as omitted, that the Message is not rejected and that a WARN names the field and the type received.
+OVOS-SESSION-1	2	012e2238	OVOS-SESSION-1§2#5	gap		No test deserializes a wrong-typed value (for example `lang: 5`, `pipeline: "x"`) and asserts that it resolves as omitted, that the Message is not rejected and that a WARN names the field and the type received.
 OVOS-SESSION-1	2.1	3f1c4efd	OVOS-SESSION-1§2.1#1	gap		No test asserts that a producer defers only by omission: that a default `Session.serialize()` carries no `null` and no sentinel value for an unset field. `test_omitted_field_resolves_to_default` tests the consumer side only.
 OVOS-SESSION-1	2.1	6d6cef3c	OVOS-SESSION-1§2.1#2	gap		No test asserts that an omitted field equals the configured deployment default. `test_omitted_field_resolves_to_default` asserts only that `lang` is truthy, so a mutant that fills a wrong default `lang` passes. A test must set a configured `lang` and `pipeline` and compare.
 OVOS-SESSION-1	2.1	fba2249c	OVOS-SESSION-1§2.1#3	gap		No test configures a deployment value for a state record (`active_handlers`, `converse_handlers`, `response_mode`, `intent_context`) and asserts that an omitted record resolves to `[]`, `{}` or no holder, not to that value.
-OVOS-SESSION-1	2.1	bde2dbaa	OVOS-SESSION-1§2.1#4	gap		No test sends an utterance with no `session` and with `session: {}` and asserts that the orchestrator processes both like `session_id: \"default\"` (same dispatch, no rejection, no untrusted-origin treatment).
+OVOS-SESSION-1	2.1	bde2dbaa	OVOS-SESSION-1§2.1#4	gap		No test sends an utterance with no `session` and with `session: {}` and asserts that the orchestrator processes both like `session_id: "default"` (same dispatch, no rejection, no untrusted-origin treatment).
 OVOS-SESSION-1	2.2	a14126f7	OVOS-SESSION-1§2.2#1	not-observable		The clause binds the author of a specification that claims a field (naming rule). No component artifact shows it.
 OVOS-SESSION-1	2.2	98dfd69c	OVOS-SESSION-1§2.2#2	not-observable		The clause binds the author of a specification that claims a field (wire-type declaration). No component artifact shows it.
 OVOS-SESSION-1	2.2	8330e180	OVOS-SESSION-1§2.2#3	gap		No test omits every claimed field and asserts that the orchestrator does not reject the Message (the consumer sentence). The author duty to state a default is not observable.
@@ -819,7 +819,7 @@ OVOS-SESSION-1	3	e5e5805d	OVOS-SESSION-1§3#2	gap		No test sets each `session` f
 OVOS-SESSION-1	3	269ef89f	OVOS-SESSION-1§3#3	gap		No test names this clause. Owner suites exercise single fields (PIPELINE-1, CONVERSE-1, FALLBACK-1); none asserts that a recognized field is interpreted per its owner for every field of the table.
 OVOS-SESSION-1	3.1	54777bfe	OVOS-SESSION-1§3.1#1	gap		`test_state_for_session_a_not_visible_to_b` is the nearest, but a mutant that makes `SessionManager.get` return the default session for every id left it green, because state rides each Message. A test must assert two Messages with one `session_id` share state and two ids do not.
 OVOS-SESSION-1	3.1	54d4a1ba	OVOS-SESSION-1§3.1#2	gap		No test sends opaque ids (`a:b/c`, `Default`, `default `, a uuid) and asserts that only the exact string `default` selects the device-local session and that the others stay distinct.
-OVOS-SESSION-1	3.1	83919f9e	OVOS-SESSION-1§3.1#3	gap		No test asserts that an absent `session`, `session: {}` and `session_id: \"default\"` give the same policy outcome. The strict xfail `test_empty_session_resolves_to_default_id` covers only the `{}` identifier and stays red (random uuid).
+OVOS-SESSION-1	3.1	83919f9e	OVOS-SESSION-1§3.1#3	gap		No test asserts that an absent `session`, `session: {}` and `session_id: "default"` give the same policy outcome. The strict xfail `test_empty_session_resolves_to_default_id` covers only the `{}` identifier and stays red (random uuid).
 OVOS-SESSION-1	3.2.2	ae247ad9	OVOS-SESSION-1§3.2.2#1	gap		No test builds a `Session` with `lang` inside `secondary_langs` and asserts that the producer never emits it (or that the constructor refuses it).
 OVOS-SESSION-1	3.2.2	4a947412	OVOS-SESSION-1§3.2.2#2	gap		No test builds a `Session` with a duplicate in `secondary_langs` and asserts that the emitted array has no duplicate.
 OVOS-SESSION-1	3.2.3	85bedd5d	OVOS-SESSION-1§3.2.3#1	gap		No test renders with an unservable `output_lang` and no fallback, and asserts that the rendered Message `data.lang` names the language actually used.
@@ -862,7 +862,7 @@ OVOS-SESSION-1	6	a72cca46	OVOS-SESSION-1§6#15	not-observable		The clause binds 
 OVOS-SESSION-1	6	fd94c969	OVOS-SESSION-1§6#16	not-a-clause		The sentence lists what is outside this specification (non-goals). It is a scope statement.
 OVOS-SESSION-2	2.2	69ddb43d	OVOS-SESSION-2§2.2#1	tested	test/conformance/test_session_conformance.py::TestSec22NamedSessionNotStored::test_second_round_does_not_see_the_first_round_field	Mutant in ovos-core: `_validate_session` keeps the fields of a named session between rounds; the test fails (`imperial != metric`). Second mutant: the orchestrator stores the named session in `SessionManager.sessions`; the test fails on the registry assertion.
 OVOS-SESSION-2	2.2	260d64e7	OVOS-SESSION-2§2.2#2	not-observable		The clause binds what a component does with its own utterance-scoped cache (continue without it, never read it as durable state). No artifact shows it.
-OVOS-SESSION-2	2.3	abf7932a	OVOS-SESSION-2§2.3#1	tested	test/conformance/test_session_conformance.py::TestSec23DefaultStoreAcrossUtterances::test_omitted_session_carries_the_stored_fields test/conformance/test_session_conformance.py::TestSec23DefaultStoreAcrossUtterances::test_empty_session_carries_the_stored_fields test/conformance/test_session_conformance.py::TestSec23DefaultStoreAcrossUtterances::test_present_field_replaces_and_omitted_field_keeps	Mutant in ovos-core: `_validate_session` replaces the default session with a fresh `Session(\"default\")` after `fold_inbound`; the three tests fail. Not tested: the store reset on session expiry.
+OVOS-SESSION-2	2.3	abf7932a	OVOS-SESSION-2§2.3#1	tested	test/conformance/test_session_conformance.py::TestSec23DefaultStoreAcrossUtterances::test_omitted_session_carries_the_stored_fields test/conformance/test_session_conformance.py::TestSec23DefaultStoreAcrossUtterances::test_empty_session_carries_the_stored_fields test/conformance/test_session_conformance.py::TestSec23DefaultStoreAcrossUtterances::test_present_field_replaces_and_omitted_field_keeps	Mutant in ovos-core: `_validate_session` replaces the default session with a fresh `Session("default")` after `fold_inbound`; the three tests fail. Not tested: the store reset on session expiry.
 OVOS-SESSION-2	2.4	aa8730f9	OVOS-SESSION-2§2.4#1	not-observable		The clause binds a plugin that keeps internal cross-utterance state: its own correctness must not depend on others knowing it. No artifact shows the dependence.
 OVOS-SESSION-2	2.5	a9405003	OVOS-SESSION-2§2.5#1	gap		No test drives a client that uses a named `session_id` and asserts it holds the state itself: a second Message from the client carries the state the client built earlier, with no orchestrator store. A test can use `MessageBusClient(session=...)` and read `emit` output.
 OVOS-SESSION-2	2.5	51b1e1fa	OVOS-SESSION-2§2.5#2	tested	test/conformance/test_session_conformance.py::TestSec65DefaultClientDoesNotSynthesise::test_sync_client_emits_no_synthesised_session test/conformance/test_session_conformance.py::TestSec65DefaultClientDoesNotSynthesise::test_async_client_emits_no_synthesised_session	Strict xfail (OpenVoiceOS/ovos-bus-client#451): the frame of `emit` carries a config-derived session. Mutant in ovos-bus-client: `emit` of both clients adds no session; both tests XPASS, so the test turns green on a conforming client. Not tested: a client that adopted a session from a Message it acted on.
@@ -943,16 +943,16 @@ OVOS-STOP-1	9	10671bf1	OVOS-STOP-1§9#23	gap		No conformance test drives a real 
 OVOS-STOP-1	9	51e48b86	OVOS-STOP-1§9#24	gap		No conformance test drives a real skill.
 OVOS-STOP-1	9	e9413172	OVOS-STOP-1§9#25	gap		`test_audio_out_conformance.py::TestSec6StopIntegration::test_subscribes_universal_stop` asserts that the audio service subscribes to `ovos.stop`. No test asserts that the activity stops for the session.
 OVOS-STOP-1	9	d7df1138	OVOS-STOP-1§9#26	gap		The one test registers the reserved name through the pre-spec topic `padatious:register_intent`, not through an OVOS-INTENT-4 registration, so it can stay xfail on an orchestrator that rejects the INTENT-4 form. A test must register `stop` with an OVOS-INTENT-4 registration and assert that it is not indexed and that a WARN is logged.
-OVOS-TOOLS-1	3	b778df37	OVOS-TOOLS-1§3#1	todo		
-OVOS-TOOLS-1	3	d057d53a	OVOS-TOOLS-1§3#2	todo		
-OVOS-TOOLS-1	4	30dd16fc	OVOS-TOOLS-1§4#1	todo		
-OVOS-TOOLS-1	4.1	4c11c7de	OVOS-TOOLS-1§4.1#1	todo		
-OVOS-TOOLS-1	4.2	c1a5670f	OVOS-TOOLS-1§4.2#1	todo		
-OVOS-TOOLS-1	4.2	d821e374	OVOS-TOOLS-1§4.2#2	todo		
-OVOS-TOOLS-1	5	49bbf967	OVOS-TOOLS-1§5#1	todo		
-OVOS-TOOLS-1	5	2334f88a	OVOS-TOOLS-1§5#2	todo		
+OVOS-TOOLS-1	3	b778df37	OVOS-TOOLS-1§3#1	todo
+OVOS-TOOLS-1	3	d057d53a	OVOS-TOOLS-1§3#2	todo
+OVOS-TOOLS-1	4	30dd16fc	OVOS-TOOLS-1§4#1	todo
+OVOS-TOOLS-1	4.1	4c11c7de	OVOS-TOOLS-1§4.1#1	todo
+OVOS-TOOLS-1	4.2	c1a5670f	OVOS-TOOLS-1§4.2#1	todo
+OVOS-TOOLS-1	4.2	d821e374	OVOS-TOOLS-1§4.2#2	todo
+OVOS-TOOLS-1	5	49bbf967	OVOS-TOOLS-1§5#1	todo
+OVOS-TOOLS-1	5	2334f88a	OVOS-TOOLS-1§5#2	todo
 OVOS-TRANSFORM-1	1.1	045a2102	OVOS-TRANSFORM-1§1.1#1	gap		Test must put a duplicate transformer_id in the session preference (or explicit order) and assert that transformer runs only once in the chain.
-OVOS-TRANSFORM-1	1.3	23dc776d	OVOS-TRANSFORM-1§1.3#1	tested	test/conformance/test_transform1_conformance.py::TestSec13SelfIdentification::test_utterance_transformer_ids_stamped	Asserts utterance_transformer_ids exists and contains both ids. It does not assert the last element is the last transformer. Bus emissions and other types are untested.
+OVOS-TRANSFORM-1	1.3	23dc776d	OVOS-TRANSFORM-1§1.3#1	gap		`test_utterance_transformer_ids_stamped` asserts only that both ids are in the list, in any order. A test must assert that the last element is the id of the transformer that ran last, for a Message that it emits and for one that it modifies in place.
 OVOS-TRANSFORM-1	1.3	0ec190da	OVOS-TRANSFORM-1§1.3#2	gap		Test must have a transformer .forward an unmodified Message and assert its <type>_transformer_ids list equals the inherited list, with no appended id.
 OVOS-TRANSFORM-1	1.3	537dcd48	OVOS-TRANSFORM-1§1.3#3	not-observable		Binds arbitrary consumers' internal attribution logic. How a consumer derives attribution has no bus-visible effect that the spec defines.
 OVOS-TRANSFORM-1	2	024bce0a	OVOS-TRANSFORM-1§2#1	not-a-clause		Pointer: the per-type obligations are stated in full in the §3 subsections and in the §9 conformance rules.
@@ -983,7 +983,7 @@ OVOS-TRANSFORM-1	7	ef76e374	OVOS-TRANSFORM-1§7#1	tested	test/conformance/test_t
 OVOS-TRANSFORM-1	7	9fb6191f	OVOS-TRANSFORM-1§7#2	tested	test/conformance/test_transform1_conformance.py::TestSec7ErrorHandling::test_raise_does_not_abort_chain	Asserts the chain service does not propagate the exception and still returns output. No lifecycle-level check that the utterance reaches dispatch or ovos.utterance.handled.
 OVOS-TRANSFORM-1	7	4a19f64f	OVOS-TRANSFORM-1§7#3	not-a-clause		Rationale sentence explaining why logging is SHOULD; it states no obligation of its own.
 OVOS-TRANSFORM-1	7	207bf428	OVOS-TRANSFORM-1§7#4	tested	test/conformance/test_transform1_conformance.py::TestSec7ErrorHandling::test_shape_violation_treated_like_a_raise	Asserts a wrong-shape return leaves the chain output a list and a dict. Does not assert the output equals the prior output; logging untested.
-OVOS-TRANSFORM-1	7	1f400244	OVOS-TRANSFORM-1§7#5	todo		
+OVOS-TRANSFORM-1	7	1f400244	OVOS-TRANSFORM-1§7#5	todo
 OVOS-TRANSFORM-1	7	0677e67f	OVOS-TRANSFORM-1§7#6	not-observable		How a plugin guards its internal per-instance state is an internal implementation detail, not visible on the bus.
 OVOS-TRANSFORM-1	7	5328f590	OVOS-TRANSFORM-1§7#7	gap		Have transformer A write a session.intent_context entry and a later transformer raise or cancel; assert A's mutation persists downstream.
 OVOS-TRANSFORM-1	7	19877fd0	OVOS-TRANSFORM-1§7#8	gap		A metadata transformer changes session.lang mid-lifecycle; assert dispatch and the handler see the mutated value, not a cached earlier one.
@@ -995,7 +995,7 @@ OVOS-TRANSFORM-1	8.1	91887872	OVOS-TRANSFORM-1§8.1#4	tested	test/conformance/te
 OVOS-TRANSFORM-1	8.1	c9f35be5	OVOS-TRANSFORM-1§8.1#5	tested	test/conformance/test_transform1_conformance.py::TestSec8Cancellation::test_cancel_by_stamped_by_orchestrator test/conformance/test_transform1_plugins_conformance.py::TestTransform1Utterance_ovos_utterance_cancel::test_orchestrator_stamps_cancel_by	Asserts cancel_by equals the cancelling transformer's id; impersonation (a transformer-supplied cancel_by being overridden) is untested.
 OVOS-TRANSFORM-1	8.1	0593ec4f	OVOS-TRANSFORM-1§8.1#6	gap		Need a chain with a cancelling transformer followed by a later-priority one; assert the later transformer never runs after the cancel signal.
 OVOS-TRANSFORM-1	8.1	060530c7	OVOS-TRANSFORM-1§8.1#7	gap		Cancel in the utterance chain; assert the metadata/intent chains in the same process do not run (no later transformer invoked, no dispatch on the bus).
-OVOS-TRANSFORM-1	8.1	2e612d70	OVOS-TRANSFORM-1§8.1#8	not-a-clause		Pointer to §8.2, which states the terminal-event obligations in full; it adds no obligation of its own.
+OVOS-TRANSFORM-1	8.1	2e612d70	OVOS-TRANSFORM-1§8.1#8	gap		Restates §8.2#1. A test must cancel from the utterance chain and assert ovos.utterance.cancelled, then ovos.utterance.handled, on the bus.
 OVOS-TRANSFORM-1	8.1	b927eed1	OVOS-TRANSFORM-1§8.1#9	tested	test/conformance/test_transform1_conformance.py::TestSec8Cancellation::test_cancel_signal_propagates	Asserts canceled/cancel_reason survive unmodified in the chain output context. No test checks the keys on terminal bus events or derivations, or that cancel_by is not stripped later.
 OVOS-TRANSFORM-1	8.2	b437d603	OVOS-TRANSFORM-1§8.2#1	gap		End to end: a transformer cancels after entry; assert ovos.utterance.cancelled, then ovos.utterance.handled, on the bus, with cancel_reason and cancel_by.
 OVOS-TRANSFORM-1	8.2	09f549db	OVOS-TRANSFORM-1§8.2#2	gap		End to end: an utterance transformer cancels; assert ovos.intent.unmatched is absent while ovos.utterance.handled arrives as a positive control.
@@ -1025,10 +1025,10 @@ OVOS-TRANSFORM-1	9	b4f6a5c2	OVOS-TRANSFORM-1§9#19	gap		Needs a test that emits 
 OVOS-TRANSFORM-1	9	5d8597db	OVOS-TRANSFORM-1§9#20	not-observable		The MAY is optional. The MUST NOT binds a consumer's internal reliance on announcements, which has no bus-visible effect distinct from the separate must-query clause.
 OVOS-TRANSFORM-1	9	d9950eb9	OVOS-TRANSFORM-1§9#21	not-observable		Binds arbitrary introspection consumers' internal reliance (not assuming an announcement arrived); no specific consumer component whose behaviour can be checked on the bus.
 OVOS-TRANSFORM-1	9	6a7936a6	OVOS-TRANSFORM-1§9#22	tested	test/conformance/test_transform1_plugins_conformance.py::TestTransform1Intent_ovos_ahocorasick_ner::test_identity_invariant_preserved test/conformance/test_transform1_plugins_conformance.py::TestTransform1Intent_ovos_keyword_template_matcher::test_identity_invariant_preserved test/conformance/test_transform1_plugins_conformance.py::TestTransform1Utterance_ovos_utterance_cancel::test_normal_utterance_passes_through	Shipped plugins keep skill_id/intent_name and prior captures, return list/context shape; audio/metadata/dialog/tts plugin IO and lang output untested.
-OVOS-TRANSFORM-1	9	92954d1c	OVOS-TRANSFORM-1§9#23	todo		
+OVOS-TRANSFORM-1	9	92954d1c	OVOS-TRANSFORM-1§9#23	todo
 OVOS-TRANSFORM-1	9	7f2688e5	OVOS-TRANSFORM-1§9#24	tested	test/conformance/test_transform1_conformance.py::TestPerTypeContract::test_every_type_declares_integer_priority_default_50 test/conformance/test_transform1_conformance.py::TestSec4Ordering::test_default_priority_is_50	Asserts every transformer type template exposes an integer priority defaulting to 50; shipped plugins' declared priorities not checked individually.
 OVOS-TRANSFORM-1	9	919641fc	OVOS-TRANSFORM-1§9#25	tested	test/conformance/test_transform1_plugins_conformance.py::TestTransform1Utterance_ovos_utterance_cancel::test_cancel_signal_set test/conformance/test_transform1_plugins_conformance.py::TestTransform1Utterance_ovos_utterance_cancel::test_cancel_reason_key_present	Cancel plugin sets canceled: true and a cancel_reason key in its returned context when cancelling.
 OVOS-TRANSFORM-1	9	a70fb2cb	OVOS-TRANSFORM-1§9#26	gap		Test must have a transformer write session.intent_context and assert entries follow CONTEXT-1 key shape (<transformer_id>: prefix) and are visible downstream once transform returns.
 OVOS-TRANSFORM-1	9	630f285f	OVOS-TRANSFORM-1§9#27	gap		Need a fixture transformer that emits a bus message inside transform; assert the emitted Message context <type>_transformer_ids ends with its own id. Stamp test only checks chain context.
-OVOS-TRANSFORM-1	9	06827de0	OVOS-TRANSFORM-1§9#28	todo		
+OVOS-TRANSFORM-1	9	06827de0	OVOS-TRANSFORM-1§9#28	todo
 OVOS-TRANSFORM-1	10	e12d015b	OVOS-TRANSFORM-1§10#1	not-a-clause		Non-goal statement; the MUST only points to the §3 IO contracts and §6 introspection obligations, stated in full elsewhere.
