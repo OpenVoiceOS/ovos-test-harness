@@ -694,7 +694,7 @@ non-normative are not in the ledger. The columns are:
 - `tests`: the test ids that test the clause, separated by one space. A test
   id has no space.
 - `note`: one line of free text. A status that needs a reason has a note.
-  Write `"` without a backslash; `check` refuses `\"`.
+  Write `"` without a backslash. `check` refuses `\"`.
 
 A row can stop after `tests`, or after `status`. The missing fields read as
 empty. `sync` writes rows without trailing empty fields.
