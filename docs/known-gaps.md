@@ -499,6 +499,7 @@ The chain semantics (§1 run-to-completion, §4 ascending-priority order), the
 per-type IO contracts (§3.2 utterance, §3.3 metadata, §3.4 intent-capture
 enrichment), error handling (§7), the `<type>_transformer_ids` stamp (§1.3),
 and cancellation (§8.1) are green against the ovos-core transformer services.
+The clause ledger lists the parts of §7 and §8 that no test covers.
 The §5.1 preference fields make the round trip on the wire. Three behavior
 gaps remain.
 
