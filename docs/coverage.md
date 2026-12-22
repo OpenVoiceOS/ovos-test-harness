@@ -694,6 +694,7 @@ non-normative are not in the ledger. The columns are:
 - `tests`: the test ids that test the clause, separated by one space. A test
   id has no space.
 - `note`: one line of free text. A status that needs a reason has a note.
+  Write `"` without a backslash; `check` refuses `\"`.
 
 A row can stop after `tests`, or after `status`. The missing fields read as
 empty. `sync` writes rows without trailing empty fields.
@@ -713,7 +714,7 @@ The statuses are:
 
 A row that repeats a specific MUST of another section is a clause. This
 includes a bullet of a conformance summary list and a cell of a field table.
-It gets its own status, and its note names the section that it repeats. A
+It gets its own status, and its note can name the section that it repeats. A
 definition, a reason, a scope statement, or a pointer that only says "conform
 to" another section or specification is `not-a-clause`.
 
