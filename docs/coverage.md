@@ -588,9 +588,17 @@ from `context["skill_id"]`.
 | `TestSec71ClockStep` | §7.1, §9.A.9 | A forward step makes the skipped occurrences misfires; a backward step, with or without a restart, does not fire a fired occurrence again. | green |
 | `TestSec72Unsynchronized` | §7.2, §9.A.9 | A clock before the newest recorded write is `unsynchronized` in `ready`; an empty store is synchronized; requests are accepted and persisted and evaluation waits; on synchronization a second `ready` goes out and the replay runs. | green |
 | `TestSec8Client` | §8, §9.O.2 | The client raises a refusal with its code, rejects a naive datetime or converts it in the zone it is given, registers the handler before the request, lists the component's own schedules, keeps routing keys and the session out of the body, derives its default `id` from the event, documents the orphaning risk, and owns its handler (cancel removes it, replacing leaves one). | green |
+| `TestSec9OwnerStableId` | §9.O.1 | A skill that is shut down and loaded again re-creates its schedule with the same `id`, sends no `cancel`, and leaves one record. The cases are a named one-shot, a named repeat, an unnamed schedule, and a renamed handler. | green |
+| `TestSec9OwnerHandlerFirst` | §9.O.2 | An occurrence that fires as soon as the scheduler has answered reaches the skill's handler, for a one-shot and a repeat. | green |
+| `TestSec42SkillContext` | §4.2 | A skill's request carries the context it gave plus its `skill_id`. The fire brings back that context and the `data`, plus the `scheduler` key. | green |
+| `TestSec9OwnerIdempotent` | §9.O.3, §5.1 | A fire that the scheduler repeats after a crash runs a one-shot handler once. Two different `due` instants of a repeat both run the handler. | green |
+| `TestSec9OwnerIdempotent.test_a_repeated_fire_of_a_repeat_runs_the_handler_once` | §9.O.3, §5.1 | The same repeated fire runs the handler of a repeat once. | **xfail** (ovos-workshop runs it again) |
+
+The owner classes drive an `ovos-workshop` `OVOSSkill` through its public
+scheduling methods.
 
 `test/meta/clause_ledger.tsv` holds the status of each of the 55 clauses and
-the mutants of the scheduler that turn its tests red.
+the mutants of the scheduler, its client and the skill that turn its tests red.
 
 ## OVOS-INSTALL-1 — no suite
 

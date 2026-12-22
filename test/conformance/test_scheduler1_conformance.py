@@ -3,7 +3,9 @@
 Encodes the normative clauses of OVOS-SCHEDULER-1 (``scheduler-1.md`` of
 ``OpenVoiceOS/architecture``) as assertions against the reference scheduler,
 ``ovos_bus_client.util.scheduled_events.service.ScheduledEventService``, and
-the component-facing client of §8, ``ovos_bus_client.apis.scheduler``.
+the component-facing client of §8, ``ovos_bus_client.apis.scheduler``. The owner
+clauses of §9 are asserted on a skill: an ``ovos_workshop`` ``OVOSSkill`` that
+schedules through its public methods against that scheduler.
 
 The scheduler is a bus service with a file store. The suite runs it in process
 on a ``FakeBus`` with a store file in a temporary directory, so no orchestrator
@@ -15,8 +17,8 @@ for due-ness. The topics and the response codes are the wire contract; the
 store file is read only where §5.1 makes its content part of the contract, and
 otherwise a second scheduler started on the same file is the reader.
 
-The clauses that bind a component and leave no artifact (the owner duties of
-§9, the inventory duties of §6.3, an authenticated identity of §6.2) are
+The clauses that bind a component and leave no artifact (the owner duties
+§9.O.4 to §9.O.6, the inventory duties of §6.3, an authenticated identity of §6.2) are
 ``not-observable`` in ``test/meta/clause_ledger.tsv``; each has its reason
 there. A clause that no test of this file turns red with a mutant of the
 scheduler is not ``tested`` there.
@@ -61,6 +63,11 @@ Coverage map (clause -> status against ovos-bus-client@dev):
 - §8   client: errors surface, naive datetime, handler first ...... green
 - §8   client: list, no routing keys in the body, handler ownership green
 - §8   client: the default id comes from the event, not the handler green
+- §9   owner: a restarted skill re-creates with the same id ....... green
+- §9   owner: a skill's handler is registered before its request .. green
+- §4.2 a fire reaches the skill with the context of its request ... green
+- §9   owner: a repeated fire of a one-shot runs its handler once . green
+- §9   owner: a repeated fire of a repeat runs its handler once ... xfail
 """
 import copy
 import json
@@ -77,6 +84,7 @@ from ovos_utils.fakebus import FakeBus
 from ovos_bus_client.apis.scheduler import SchedulerClient, SchedulerError
 from ovos_bus_client.util.scheduled_events import store as store_module
 from ovos_bus_client.util.scheduled_events.service import ScheduledEventService
+from ovos_workshop.skills.ovos import OVOSSkill
 
 SCHEDULE = "ovos.scheduler.schedule"
 CANCEL = "ovos.scheduler.cancel"
@@ -1968,3 +1976,222 @@ class TestSec8Client:
         first = client.get("a")["record"]["every"]["start"]
         client.schedule("tick", every={"seconds": 600}, schedule_id="a")
         assert client.get("a")["record"]["every"]["start"] == first
+
+
+# ---------------------------------------------------------------------------
+# §9 the owner clauses, on a skill
+# ---------------------------------------------------------------------------
+
+BRIEF = "brief.test"
+
+
+class BriefSkill(OVOSSkill):
+    """A skill that schedules with the public methods of ``OVOSSkill`` only."""
+
+    def __init__(self, *args, **kwargs):
+        #: every message a scheduled handler was called with
+        self.heard = []
+        super().__init__(*args, **kwargs)
+
+    def handle_brief(self, message):
+        self.heard.append(message)
+
+
+class RenamedBriefSkill(BriefSkill):
+    """The next version of the skill, whose handler has another name."""
+
+    def handle_morning_brief(self, message):
+        self.heard.append(message)
+
+
+@pytest.fixture
+def skill_rig(rig, tmp_path, monkeypatch):
+    # a skill writes its settings file under the XDG config directory
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))
+    r = rig()
+    skills = []
+
+    def make(cls=BriefSkill):
+        skill = cls(bus=r.bus, skill_id=BRIEF)
+        skills.append(skill)
+        return skill
+    yield r, make
+    for skill in skills:
+        skill.default_shutdown()
+
+
+def answered(r, count):
+    """Wait for ``count`` answered ``schedule`` requests and return the requests.
+
+    A skill sends them from a thread of its own.
+    """
+    topic = SCHEDULE + ".response"
+    if not wait_for(lambda: len(r.of_type(topic)) >= count):
+        pytest.fail(f"{len(r.of_type(topic))} schedule answers, expected {count}")
+    for answer in r.of_type(topic):
+        if not answer.data["ok"]:
+            pytest.fail(f"the scheduler refused a request: {answer.data}")
+    return r.of_type(SCHEDULE)
+
+
+def due_of(message):
+    scheduler = message.context["scheduler"]
+    return scheduler["id"], scheduler["due"]
+
+
+class TestSec9OwnerStableId:
+    """§9.O.1: "Use a stable `id` for a schedule it re-creates across its own
+    restarts, and rely on replacement rather than cancel-and-create."
+    """
+
+    def restart(self, skill_rig, first, second, again=BriefSkill):
+        """Run ``first`` on a skill, restart the skill, run ``second`` on it."""
+        r, make = skill_rig
+        skill = make()
+        first(skill)
+        answered(r, 1)
+        skill.default_shutdown()
+        second(make(again))
+        requests = answered(r, 2)
+        assert len(requests) == 2
+        assert requests[0].data["id"] == requests[1].data["id"]
+        assert r.of_type(CANCEL) == []
+        assert [a.data["replaced"] for a in r.of_type(SCHEDULE + ".response")] \
+            == [False, True]
+        assert r.ids(context_of(BRIEF)) == [requests[0].data["id"]]
+
+    def test_a_named_one_shot_keeps_its_id(self, skill_rig):
+        def create(skill):
+            skill.schedule_event(skill.handle_brief, 600, name="morning")
+        self.restart(skill_rig, create, create)
+
+    def test_a_named_repeat_keeps_its_id(self, skill_rig):
+        def create(skill):
+            skill.schedule_repeating_event(skill.handle_brief, None, 600,
+                                           name="morning")
+        self.restart(skill_rig, create, create)
+
+    def test_an_unnamed_schedule_keeps_its_id(self, skill_rig):
+        def create(skill):
+            skill.schedule_event(skill.handle_brief, 600)
+        self.restart(skill_rig, create, create)
+
+    def test_a_named_schedule_keeps_its_id_when_its_handler_is_renamed(
+            self, skill_rig):
+        self.restart(
+            skill_rig,
+            lambda skill: skill.schedule_event(
+                skill.handle_brief, 600, name="morning"),
+            lambda skill: skill.schedule_event(
+                skill.handle_morning_brief, 600, name="morning"),
+            again=RenamedBriefSkill)
+
+
+class TestSec9OwnerHandlerFirst:
+    """§9.O.2: "Register its handler for `event` before scheduling."
+
+    The scheduler here fires as soon as it has answered, before the skill's
+    call to it returns, so a handler registered after the request misses it.
+    """
+
+    def fired_at_once(self, skill_rig, create):
+        r, make = skill_rig
+        r.bus.on(SCHEDULE + ".response", lambda _: r.tick())
+        skill = make()
+        create(skill)
+        event = answered(r, 1)[0].data["event"]
+        # the positive control: the occurrence did go out
+        assert wait_for(lambda: r.of_type(event))
+        assert wait_for(lambda: skill.heard, timeout=1), \
+            "the handler missed an occurrence due at once"
+
+    def test_a_one_shot_due_at_once_reaches_the_handler(self, skill_rig):
+        self.fired_at_once(skill_rig, lambda skill: skill.schedule_event(
+            skill.handle_brief, 0, name="morning"))
+
+    def test_a_repeat_due_at_once_reaches_the_handler(self, skill_rig):
+        self.fired_at_once(
+            skill_rig, lambda skill: skill.schedule_repeating_event(
+                skill.handle_brief, 0, 600, name="morning"))
+
+
+class TestSec42SkillContext:
+    """§4.2: the fire a skill gets carries its ``data`` and the context of its
+    request, plus the ``scheduler`` key."""
+
+    def test_the_fire_carries_the_request_context_and_data(self, skill_rig):
+        r, make = skill_rig
+        skill = make()
+        context = {"source": "sat-7", "destination": ["skills"],
+                   "session": {"session_id": "sat-7-kitchen"}}
+        skill.schedule_event(skill.handle_brief, 0, data={"topic": "news"},
+                             name="morning", context=context)
+        request = answered(r, 1)[0]
+        assert request.data["event"] == f"{BRIEF}.morning"
+        assert request.data["data"] == {"topic": "news"}
+        assert request.context == {**context, "skill_id": BRIEF}
+        r.tick()
+        assert len(skill.heard) == 1
+        fired = skill.heard[0]
+        assert fired.data == {"topic": "news"}
+        scheduler = fired.context.pop("scheduler")
+        assert fired.context == request.context
+        assert (scheduler["id"], scheduler["skill_id"]) == ("morning", BRIEF)
+        assert instant(scheduler["due"]) == instant(request.data["at"])
+
+
+class TestSec9OwnerIdempotent:
+    """§9.O.3, §5.1: "Owners MUST therefore treat the fired event as idempotent
+    per (`id`, `due`)."
+
+    The repeated fire is the one §5.1 allows: the scheduler dies after it
+    emits the fire and before it persists it, and the next one replays it.
+    """
+
+    def fire_repeated(self, r, skill, rig, tmp_path):
+        """Fire what is due, lose the write of that fire, and replay.
+
+        A broken setup calls ``pytest.fail``, which the ``raises`` of the
+        xfail below does not accept.
+        """
+        event = answered(r, 1)[0].data["event"]
+        shutil.copy(r.store, tmp_path / "before-the-fire.json")
+        r.tick()
+        r.stop()
+        rig("before-the-fire.json", bus=r.bus).tick()
+        fires = [due_of(m) for m in r.of_type(event)]
+        if len(fires) != 2 or fires[0] != fires[1]:
+            pytest.fail(f"expected one occurrence fired twice, got {fires}")
+        if not skill.heard:
+            pytest.fail("the handler heard no fire at all")
+
+    def test_a_repeated_fire_of_a_one_shot_runs_the_handler_once(
+            self, skill_rig, rig, tmp_path):
+        r, make = skill_rig
+        skill = make()
+        skill.schedule_event(skill.handle_brief, 0, name="morning")
+        self.fire_repeated(r, skill, rig, tmp_path)
+        assert len(skill.heard) == 1
+
+    @pytest.mark.xfail(strict=True, raises=AssertionError, reason="ovos-workshop runs the handler of a repeating schedule again when the scheduler repeats a fire with the same (`id`, `due`); SCHEDULER-1 §5.1 and §9 require an owner to treat the fired event as idempotent per that pair (OpenVoiceOS/ovos-workshop#818)")
+    def test_a_repeated_fire_of_a_repeat_runs_the_handler_once(
+            self, skill_rig, rig, tmp_path):
+        r, make = skill_rig
+        skill = make()
+        skill.schedule_repeating_event(skill.handle_brief, 0, 600, name="morning")
+        self.fire_repeated(r, skill, rig, tmp_path)
+        assert len(skill.heard) == 1
+
+    def test_two_occurrences_of_a_repeat_both_run_the_handler(
+            self, skill_rig, monkeypatch):
+        """Another ``due`` is another occurrence, never a repeat."""
+        r, make = skill_rig
+        offset = [0]
+        set_clock(monkeypatch, offset)
+        skill = make()
+        skill.schedule_repeating_event(skill.handle_brief, 0, 600, name="morning")
+        answered(r, 1)
+        r.tick()
+        offset[0] = 601
+        r.tick()
+        assert len({due_of(m) for m in skill.heard}) == len(skill.heard) == 2

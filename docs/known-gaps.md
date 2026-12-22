@@ -611,6 +611,21 @@ No suite cites §3.7 (typed-slots transformers), and no test asserts it. The sec
   If the array is the intended shape, the text changes first (a specification
   change, which needs Miro's approval), and the test follows it.
 
+### §5.1, §9: a skill runs a repeating handler twice for one occurrence
+
+- **Spec mandates:** a crash between a fire and its write may repeat that one
+  fire, and owners "MUST therefore treat the fired event as idempotent per
+  (`id`, `due`)".
+
+- **Current impl:** the handler that a skill gives to
+  `schedule_repeating_event` runs on each fire. `ovos-workshop` and its client
+  do not compare `context["scheduler"]` with the last fire. A one-shot handler
+  is unsubscribed at its first fire, so it runs once.
+
+- **Test:** `TestSec9OwnerIdempotent.test_a_repeated_fire_of_a_repeat_runs_the_handler_once`
+
+- **`reason`:** `"ovos-workshop runs the handler of a repeating schedule again when the scheduler repeats a fire with the same (`id`, `due`); SCHEDULER-1 §5.1 and §9 require an owner to treat the fired event as idempotent per that pair (OpenVoiceOS/ovos-workshop#818)"`
+
 ### Questions about the text, not gaps in the stack
 
 This does not carry an xfail. The suite asserts the part of the clause that has
