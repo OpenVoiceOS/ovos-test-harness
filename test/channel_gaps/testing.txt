@@ -171,6 +171,9 @@ test/conformance/test_session_conformance.py::TestFallbackHandlersField::test_fa
 test/conformance/test_session_conformance.py::TestResponseMode::test_response_mode_spec_field
 test/conformance/test_session_conformance.py::TestSec31PerSessionKeying::test_state_for_session_a_not_visible_to_b
 test/conformance/test_session_conformance.py::TestUpdatedSessionEcho::test_mutation_rides_forward
+# testing pins ovos-bus-client 1.5.0, whose Session.deserialize mints a random
+# uuid for a carrier with no session_id (floor 2.11.47a1).
+test/conformance/test_session_conformance.py::TestSec31SessionIdentity::test_empty_session_resolves_to_default_id
 # A round that enters on `ovos.utterance.handle` has no end-marker on the
 # testing stack: the recorder sees the entry Message only.
 test/conformance/test_session_conformance.py::TestSec22NamedSessionNotStored::test_second_round_does_not_see_the_first_round_field

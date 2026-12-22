@@ -765,9 +765,9 @@ Prioritized: **[C]** = correctness/security critical, **[N]** = normal.
   to session B. This is the generic form of the MUST the GUI-1 §5 and OCP-1 §5
   xfails track for those two consumers.
 - **[C]** §3.1 identity — `TestSec31SessionIdentity`: an empty/absent session
-  MUST resolve to `session_id: "default"` (spec §95, §99). **strict-xfail** —
-  the installed `ovos-bus-client` mints a random uuid instead; flips loudly
-  when bus-client fills the reserved value.
+  MUST resolve to `session_id: "default"` (spec §95, §99). Green on
+  `ovos-bus-client>=2.11.47a1`. The stable and testing channels pin an older
+  release that mints a random uuid.
 
 **Remaining** (need a capability not present / not deterministic here):
 
