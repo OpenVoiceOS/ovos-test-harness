@@ -555,11 +555,86 @@ No suite cites §3.7 (typed-slots transformers), and no test asserts it. The sec
 
 ## OVOS-SCHEDULER-1
 
-The spec has no conformance suite. Every section of `scheduler-1.md` is listed
-in `test/meta/uncited-sections.txt`, including the owner-scoping rule of §6.2,
-the `misfire` handling of §4.3, the persist-before-answer ordering of §5.1 and
-the legacy `mycroft.scheduler.*` adapter of §8. Nothing here is asserted, and
-nothing about the shipped scheduler should be read as conformant until it is.
+### §3.1: the `data` cap counts UTF-8 bytes
+
+- **Spec mandates:** `data` is "at most 16384 bytes when serialized as compact
+  UTF-8 JSON".
+
+- **Current impl:** `ovos-bus-client` measures `json.dumps(data,
+  separators=(",", ":"))` with its default `ensure_ascii`. A non-ASCII
+  character counts as a six-byte `\uXXXX` escape, so a payload of 16368 UTF-8
+  bytes made of `é` is refused with `payload_too_large`.
+
+- **Test:** `TestSec31DataCap.test_the_cap_counts_utf8_bytes_not_escapes`
+
+- **`reason`:** `"ovos-bus-client measures `data` with json.dumps' default ensure_ascii, so each non-ASCII character counts as a 6-byte \\uXXXX escape and a payload of 16368 UTF-8 bytes is refused; SCHEDULER-1 §3.1 caps the compact UTF-8 serialization"`
+
+### §3.1: `misfire` accepts a value outside `late` and `skip`
+
+- **Spec mandates:** `misfire` is `late` (default) or `skip`; a scheduler
+  "validate[s] every field of §3.1" (§9#1).
+
+- **Current impl:** `ovos-bus-client` accepts `misfire: "all"` and fires every
+  missed occurrence.
+
+- **Test:** `TestSec31Misfire.test_misfire_all_is_invalid_record`
+
+- **`reason`:** `"ovos-bus-client accepts misfire `all` and fires every missed occurrence; SCHEDULER-1 §3.1 lists only `late` and `skip`, and §9 requires a scheduler to validate every field of §3.1"`
+
+### §3.1: the context counts against the `data` cap
+
+- **Spec mandates:** the cap of 16384 bytes is "measured on `data`" (§3.1);
+  `payload_too_large` means `data` exceeds the cap (§4); the scheduler stores
+  what arrived (§3.5).
+
+- **Current impl:** `ovos-bus-client` also counts the message context against
+  the cap. A small `data` with a 17 kB context is refused with
+  `payload_too_large` ("context is 17057 bytes, the limit is 16384").
+
+- **Test:** `TestSec31ContextOutsideTheCap.test_a_large_context_does_not_count_against_the_data_cap`
+
+- **`reason`:** `"ovos-bus-client counts the message context against the data cap and refuses a small `data` with a 17 kB context as payload_too_large ('context is 17057 bytes'); SCHEDULER-1 §3.1 and §4 cap `data` only"`
+
+### §4.3: `fired_late` is one instant
+
+- **Spec mandates:** `fired_late` is "the instant fired under `late`, if any".
+  `missed` is the array in the same sentence.
+
+- **Current impl:** `ovos-bus-client` sends `fired_late` as an array, empty
+  when nothing fired late. Under `late` at most one occurrence fires per
+  schedule, so the array has one item.
+
+- **Test:** `TestSec43MissedReport.test_fired_late_is_the_one_instant_fired`
+
+- **`reason`:** `"ovos-bus-client sends `fired_late` as an array of instants; SCHEDULER-1 §4.3 says it is \"the instant fired under `late`\", one instant, and types `missed` as the array"`
+
+  If the array is the intended shape, the text changes first (a specification
+  change, which needs Miro's approval), and the test follows it.
+
+### §5.1, §9: a skill runs a repeating handler twice for one occurrence
+
+- **Spec mandates:** a crash between a fire and its write may repeat that one
+  fire, and owners "MUST therefore treat the fired event as idempotent per
+  (`id`, `due`)".
+
+- **Current impl:** the handler that a skill gives to
+  `schedule_repeating_event` runs on each fire. `ovos-workshop` and its client
+  do not compare `context["scheduler"]` with the last fire. A one-shot handler
+  is unsubscribed at its first fire, so it runs once.
+
+- **Test:** `TestSec9OwnerIdempotent.test_a_repeated_fire_of_a_repeat_runs_the_handler_once`
+
+- **`reason`:** `"ovos-workshop runs the handler of a repeating schedule again when the scheduler repeats a fire with the same (`id`, `due`); SCHEDULER-1 §5.1 and §9 require an owner to treat the fired event as idempotent per that pair (OpenVoiceOS/ovos-workshop#818)"`
+
+### Questions about the text, not gaps in the stack
+
+This does not carry an xfail. The suite asserts the part of the clause that has
+one reading and names the rest here.
+
+- §4.2 says a request that carries no context fires with the `scheduler` key
+  alone. §3.1 makes a request with no `context["skill_id"]` `invalid_record`.
+  A request always carries at least the `skill_id`, so the fire carries it too.
+  The suite asserts the second rule.
 
 ## OVOS-INTENT-1
 
