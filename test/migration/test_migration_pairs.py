@@ -1,134 +1,104 @@
-"""Every migrating event, exercised under both of its names.
+"""Every migrating event reaches both of its names, exactly once.
 
-For each pair in ``ovos_spec_tools.messages.MIGRATION_MAP`` this drives a live
-bus with a subscriber on each name and asserts the three properties the
-migration window rests on: an emission on the legacy name reaches a consumer
-that has already moved to the spec name, an emission on the spec name reaches
-a consumer that has not moved yet, and the bridge that makes both true
-delivers each event exactly once to each side. A double delivery is as much a
-breakage as a missing one — a skill that acts on the event twice is worse than
-one that never hears it.
+``ovos_spec_tools.messages.MIGRATION_MAP`` lists the events that exist under a
+legacy and a spec topic during the migration window. For each pair, an emission
+on either name must reach a subscriber on the other name once: a skill that
+acts twice on one event is as broken as a skill that never hears it.
 
-The bus here is ``ovos_utils.fakebus.FakeBus``, which carries the same
-``NamespaceTranslator`` bridge the real ``MessageBusClient`` does and resolves
-the ``websocket.modernize`` / ``websocket.emit_legacy`` flags at construction,
-so these cells run in process and need no service. Component-level proof —
-that the legacy topic still produces the *effect*, not just the delivery —
-belongs to the modules named in ``pairs.COMPONENT_CELLS``; the pairs with no
-such module report themselves here as skipped cells naming the service they
-need, so the gap is counted rather than invisible.
+The bus is ``ovos_utils.fakebus.FakeBus``, which bridges the two names with the
+same ``NamespaceTranslator`` as ``MessageBusClient``. That the component behind
+a topic still acts on the legacy name is a back-compat cell of its own;
+``test/meta/test_migration_map_cells.py`` counts the pairs that have none.
 """
 import pytest
 from ovos_bus_client.message import Message
-from ovos_config.config import Configuration
-from ovos_spec_tools.messages import MIGRATION_PAYLOAD_TRANSFORMS
-
-from .pairs import COMPONENT_CELLS, SERVICE_SKIPS, pair_ids, pairs
-
-PAIRS = pairs()
-IDS = pair_ids()
+from ovos_spec_tools.messages import MIGRATION_MAP
+# A FakeBus from before the release with this name has no complete bridge. The
+# import keeps the suite out of the channels that pin such an ovos-utils.
+from ovos_utils.fakebus import INTENT_COMPAT_TWIN_KEY, FakeBus  # noqa: F401
 
 SKILL_ID = "migration.test"
+INTENT = "probe"
 
-#: What a payload-compatible pair carries through unchanged.
-PAYLOAD = {"skill_id": SKILL_ID, "intent_name": "probe", "lang": "en-US",
-           "utterance": "probe", "uri": "file:///probe.wav"}
+#: The payload of a topic that keeps its shape across the rename.
+PLAIN = {"skill_id": SKILL_ID, "utterance": "probe", "uri": "file:///probe.wav"}
+#: The INTENT-4 management topics change shape. This is the spec shape, and
+#: ``LEGACY_SHAPE`` has the legacy one of each.
+SPEC_SHAPE = {"skill_id": SKILL_ID, "intent_name": INTENT}
+LEGACY_SHAPE = {
+    "detach_intent": {"intent_name": f"{SKILL_ID}:{INTENT}"},
+    "mycroft.skill.enable_intent": {"intent_name": INTENT},
+    "mycroft.skill.disable_intent": {"intent_name": INTENT},
+}
+#: These legacy payloads name no skill, so the spec side cannot get one.
+NO_SKILL_ID = {"mycroft.skill.enable_intent", "mycroft.skill.disable_intent"}
 
-#: The INTENT-4 management topics change shape across the rename, so the
-#: bridge reshapes rather than forwards. They are emitted in the shape their
-#: own name expects, and what survives the reshape is the intent identity —
-#: the rest is documented loss at ``MIGRATION_PAYLOAD_TRANSFORMS``.
-LEGACY_MANAGEMENT_PAYLOAD = {"intent_name": f"{SKILL_ID}:probe"}
+every_emission = pytest.mark.parametrize("legacy,spec,emit_on", [
+    pytest.param(legacy, spec.value, topic, id=f"{topic} of {legacy}")
+    for legacy, spec in MIGRATION_MAP.items() for topic in (legacy, spec.value)])
 
 
 def _payload(topic, legacy):
-    if legacy not in MIGRATION_PAYLOAD_TRANSFORMS:
-        return dict(PAYLOAD)
-    if topic == legacy:
-        return dict(LEGACY_MANAGEMENT_PAYLOAD)
-    return {"skill_id": SKILL_ID, "intent_name": "probe"}
+    if legacy not in LEGACY_SHAPE:
+        return PLAIN
+    return LEGACY_SHAPE[legacy] if topic == legacy else SPEC_SHAPE
 
 
-@pytest.fixture
-def bus():
-    """A bus with the production dual-emit flags, set before construction."""
-    from ovos_utils.fakebus import FakeBus
-    ws = Configuration().setdefault("websocket", {})
-    previous = {k: ws.get(k) for k in ("modernize", "emit_legacy")}
-    ws["modernize"] = ws["emit_legacy"] = True
-    try:
-        yield FakeBus()
-    finally:
-        for key, value in previous.items():
-            if value is None:
-                ws.pop(key, None)
-            else:
-                ws[key] = value
+def _expected(listen_on, emit_on, legacy):
+    payload = dict(_payload(listen_on, legacy))
+    if emit_on == legacy and legacy in NO_SKILL_ID:
+        payload.pop("skill_id", None)
+    return payload
 
 
-def _deliveries(bus, emit_on, listen_on, legacy):
-    """Emit once on ``emit_on``; return what arrived on ``listen_on``."""
+def _emit(bus, topic, legacy):
+    bus.emit(Message(topic, dict(_payload(topic, legacy))))
+
+
+@every_emission
+def test_an_event_reaches_each_name_once(legacy, spec, emit_on):
+    """Whichever name a peer emits on, a subscriber on either name gets one
+    message, in the shape of the name it subscribed to."""
+    bus = FakeBus(modernize=True, emit_legacy=True)
+    on_legacy, on_spec = [], []
+    bus.on(legacy, lambda m: on_legacy.append(m.data))
+    bus.on(spec, lambda m: on_spec.append(m.data))
+    _emit(bus, emit_on, legacy)
+    assert on_legacy == [_expected(legacy, emit_on, legacy)]
+    assert on_spec == [_expected(spec, emit_on, legacy)]
+
+
+#: The emissions whose payload changes on the way to the other name.
+RESHAPED = {"detach_intent", "ovos.intent.deregister", "ovos.intent.enable",
+            "ovos.intent.disable"}
+
+
+@every_emission
+def test_a_handler_on_both_names_runs_once(request, legacy, spec, emit_on):
+    """A component that subscribes one handler to both names acts once."""
+    if emit_on in RESHAPED:
+        request.applymarker(pytest.mark.xfail(strict=True, reason=(
+            "the mirror guard of ovos-spec-tools compares the payload, and the "
+            "bridge changes it for this pair, so the handler runs twice")))
+    bus = FakeBus(modernize=True, emit_legacy=True)
     received = []
-    handler = received.append
-    bus.on(listen_on, handler)
-    try:
-        bus.emit(Message(emit_on, _payload(emit_on, legacy)))
-    finally:
-        bus.remove(listen_on, handler)
-    return received
+
+    def handler(message):
+        received.append(message.msg_type)
+
+    bus.on(legacy, handler)
+    bus.on(spec, handler)
+    _emit(bus, emit_on, legacy)
+    assert received == [emit_on]
 
 
-@pytest.mark.parametrize("legacy,spec", PAIRS, ids=IDS)
-def test_legacy_emission_reaches_a_migrated_consumer(bus, legacy, spec):
-    """A peer still emitting the pre-spec name must reach a consumer that has
-    already moved to the spec name."""
-    received = _deliveries(bus, legacy, spec, legacy)
-    assert received, f"emitting {legacy!r} never reached a {spec!r} subscriber"
-    data = received[0].data
-    if legacy in MIGRATION_PAYLOAD_TRANSFORMS:
-        # a reshaped payload keeps the intent identity, whether it arrives
-        # split into skill_id/intent_name or still joined by the colon
-        name = data.get("intent_name", "")
-        got = name if ":" in name else f"{data.get('skill_id', '')}:{name}"
-        expected = f"{SKILL_ID}:probe"
-    else:
-        got, expected = data.get("skill_id"), SKILL_ID
-    assert got == expected, (
-        f"{legacy!r} -> {spec!r} arrived with an unrecognisable payload: "
-        f"{received[0].data}")
-
-
-@pytest.mark.parametrize("legacy,spec", PAIRS, ids=IDS)
-def test_spec_emission_reaches_an_unmigrated_consumer(bus, legacy, spec):
-    """A component emitting the spec name must still reach the consumers that
-    have not migrated — the promise that keeps old skills working."""
-    received = _deliveries(bus, spec, legacy, legacy)
-    assert received, f"emitting {spec!r} never reached a {legacy!r} subscriber"
-
-
-@pytest.mark.parametrize("legacy,spec", PAIRS, ids=IDS)
-def test_bridge_delivers_each_event_exactly_once(bus, legacy, spec):
-    """Both names are live at once, so a consumer subscribed to either one
-    must see one event per emission, whichever name it was sent under."""
-    for emit_on in (legacy, spec):
-        for listen_on in (legacy, spec):
-            received = _deliveries(bus, emit_on, listen_on, legacy)
-            assert len(received) == 1, (
-                f"emitting {emit_on!r} delivered {len(received)} messages to a "
-                f"{listen_on!r} subscriber; the bridge must not double-deliver")
-
-
-@pytest.mark.parametrize("legacy", sorted(SERVICE_SKIPS), ids=sorted(SERVICE_SKIPS))
-def test_component_effect(legacy):
-    """The component-level half of each pair with no cell yet.
-
-    These are visible TODO cells on purpose: the reason names the service a
-    real cell needs, and ``test_migration_coverage.py`` keeps the list honest
-    against the map."""
-    pytest.skip(f"no component-level cell for {legacy!r}: {SERVICE_SKIPS[legacy]}")
-
-
-def test_component_cells_are_not_also_skipped():
-    """A pair is proven or it is skipped, never recorded as both."""
-    overlap = sorted(set(COMPONENT_CELLS) & set(SERVICE_SKIPS))
-    assert not overlap, f"pairs claimed as covered and skipped at once: {overlap}"
+@every_emission
+def test_without_the_bridge_only_the_emitted_name_hears(legacy, spec, emit_on):
+    """The control: with both flags off no message crosses, so the tests above
+    see the bridge and not a bus that delivers every topic."""
+    bus = FakeBus(modernize=False, emit_legacy=False)
+    received = []
+    bus.on(legacy, lambda m: received.append(legacy))
+    bus.on(spec, lambda m: received.append(spec))
+    _emit(bus, emit_on, legacy)
+    assert received == [emit_on]

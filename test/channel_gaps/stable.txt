@@ -41,6 +41,10 @@ test/conformance/test_transform1_plugins_conformance.py
 # this channel pins ovos-bus-client below 2.0, before the scheduler service
 # and client of SCHEDULER-1 existed, so the suite cannot import them.
 test/conformance/test_scheduler1_conformance.py
+# the scheduler service came with ovos-bus-client 2.x, and the topic bridge of
+# FakeBus with an ovos-utils that this channel does not pin.
+test/migration/test_legacy_scheduler_topics.py
+test/migration/test_migration_pairs.py
 
 [tests]
 # NOTE: the test_intent4_conformance.py, test_context1_conformance.py,
@@ -215,6 +219,7 @@ test/conformance/test_pipeline1_conformance.py::TestSec81HandlerError::test_erro
 test/conformance/test_pipeline1_conformance.py::TestSec81HandlerError::test_error_topic_emitted
 test/conformance/test_pipeline1_conformance.py::TestSec8HandlerTrio::test_handler_trio_topics
 test/conformance/test_pipeline1_conformance.py::TestSec91Entry::test_entry_topic_consumed
+test/conformance/test_pipeline1_conformance.py::TestSec91Entry::test_the_legacy_entry_topic_opens_one_round
 test/conformance/test_pipeline1_conformance.py::TestSec92Matched::test_matched_notification_emitted
 test/conformance/test_pipeline1_conformance.py::TestSec93Unmatched::test_unmatched_topic_emitted
 test/conformance/test_pipeline1_conformance.py::TestSec95EndMarker::test_exactly_one_handled_on_no_match
