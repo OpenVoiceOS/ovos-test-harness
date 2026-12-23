@@ -351,6 +351,7 @@ class TestSec31Misfire:
     """§3.1: ``misfire`` is ``late`` (default) or ``skip``."""
 
     @pytest.mark.xfail(strict=True, reason=(
+        "OpenVoiceOS/ovos-bus-client#476: "
         "ovos-bus-client accepts misfire `all` and fires every missed "
         "occurrence; SCHEDULER-1 §3.1 lists only `late` and `skip`, and §9 "
         "requires a scheduler to validate every field of §3.1"))
@@ -963,6 +964,7 @@ class TestSec43MissedReport:
         assert len(r.of_type("sk.go")) == 1 and len(r.of_type(MISSED)) == 1
 
     @pytest.mark.xfail(strict=True, reason=(
+        "OpenVoiceOS/ovos-bus-client#499: "
         "ovos-bus-client sends `fired_late` as an array of instants; "
         "SCHEDULER-1 §4.3 says it is \"the instant fired under `late`\", "
         "one instant, and types `missed` as the array"))

@@ -546,7 +546,7 @@ No suite cites §3.7 (typed-slots transformers), and no test asserts it. The sec
 
 - **Test:** `TestSec31Misfire.test_misfire_all_is_invalid_record`
 
-- **`reason`:** `"ovos-bus-client accepts misfire `all` and fires every missed occurrence; SCHEDULER-1 §3.1 lists only `late` and `skip`, and §9 requires a scheduler to validate every field of §3.1"`
+- **`reason`:** `"OpenVoiceOS/ovos-bus-client#476: ovos-bus-client accepts misfire `all` and fires every missed occurrence; SCHEDULER-1 §3.1 lists only `late` and `skip`, and §9 requires a scheduler to validate every field of §3.1"`
 
 ### §4.3: `fired_late` is one instant
 
@@ -559,7 +559,7 @@ No suite cites §3.7 (typed-slots transformers), and no test asserts it. The sec
 
 - **Test:** `TestSec43MissedReport.test_fired_late_is_the_one_instant_fired`
 
-- **`reason`:** `"ovos-bus-client sends `fired_late` as an array of instants; SCHEDULER-1 §4.3 says it is \"the instant fired under `late`\", one instant, and types `missed` as the array"`
+- **`reason`:** `"OpenVoiceOS/ovos-bus-client#499: ovos-bus-client sends `fired_late` as an array of instants; SCHEDULER-1 §4.3 says it is \"the instant fired under `late`\", one instant, and types `missed` as the array"`
 
   If the array is the intended shape, the text changes first (a specification
   change, which needs Miro's approval), and the test follows it.
