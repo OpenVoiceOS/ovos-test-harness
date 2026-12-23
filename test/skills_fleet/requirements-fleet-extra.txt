@@ -10,6 +10,7 @@ beautifulsoup4
 caldav~=1.2
 cattrs
 cffi
+chronologia>=0.62.19a1
 dateparser
 decorator
 ftfy
@@ -20,6 +21,7 @@ ifaddr
 jplephem
 lxml
 mss
+numtag>=4.28.0a1
 # pypi 0.11.0 ships without ovos_color_parser/core.py (ModuleNotFoundError on
 # import); install from dev until a fixed release goes out.
 git+https://github.com/OpenVoiceOS/ovos-color-parser@dev
