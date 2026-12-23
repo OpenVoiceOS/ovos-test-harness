@@ -86,21 +86,22 @@ containers against ALL previously-registered intents, so the per-skill boot
 cost grows with fleet size (superlinear, not a fixed per-skill constant).
 Locally this consistently takes 20-40 minutes.
 
-On GitHub-hosted standard runners, the identical code and commit was run
-three times with a 2-shard split and a generous per-test timeout
-(2.5h, then 5.3h, then 5.3h again). All three runs hit their timeout at
-essentially the same wall-clock point (~5h17m-5h37m total, install steps
-included) — not a hang: job logs each time show real, correct progress
-through 43-53 rows (PASSED/XFAILed exactly matching this document's
-triage, see "Coverage-gap correction, CI-confirmed" below) before the
-timeout fired. That consistency across three independent runs rules out
-one-off runner contention; it means this workload genuinely needs roughly
-5+ hours of wall clock on this runner class, comfortably past GitHub's
-360-minute per-job ceiling for hosted runners.
+A row whose handler does not end (`count forever` on ovos-skill-count counts
+until its session is stopped) must not hold a shard. `_capture` runs
+`emit` on a thread and joins it for `CAPTURE_TIMEOUT`. A thread that is
+still alive then gets an `ovos.stop` message on the row's own session. The
+workflow gives each test `--timeout=2400`, which covers the fleet boot that
+runs inside the first test, and gives the run `--session-timeout=17400`.
+pytest-timeout checks the session timeout after each test, so the longest
+run is the session timeout plus one test timeout, below GitHub's 360-minute
+per-job ceiling for hosted runners with the install steps included. On a
+hosted runner (run 47850363223) the pytest time of a shard is 10 min 43 s to
+16 min 13 s, and a job takes 14.5 to 20 minutes.
 
-Given that, gating every pull request on a full green run here would block
-unrelated changes on an infrastructure limit nobody merging a PR can fix.
-`skills_fleet.yml` therefore runs on `workflow_dispatch` (on demand) and a
+The fleet is no pull request gate because a red row does not point at the
+pull request. The fleet installs each skill from its `dev` branch, and the
+claimant of a row differs between two boots of the same driver (21 of 241
+rows between two boots with the `dev` driver). `skills_fleet.yml` therefore runs on `workflow_dispatch` (on demand) and a
 weekly schedule instead of `pull_request` — the same pattern
 `channel_compat.yml` already uses for its own expensive full-suite run —
 and is sharded four ways (still never splitting the skill population) to
@@ -154,12 +155,12 @@ below is derived from `xfail_registry.json`, `golden_utterances.jsonl` and
 them again. Read the block, not the history.
 
 <!-- FLEET-COUNTS:BEGIN - derived from the registry and the corpus. test_findings_counts.py asserts these -->
-- exercised rows: 578
-- correct: 555
+- exercised rows: 572
+- correct: 549
 - conflict entries: 4
 - coverage-gap entries: 19
 - registry entries: 23
-- quarantined rows: 86
+- quarantined rows: 92
 <!-- FLEET-COUNTS:END -->
 
 `correct` is every exercised row with no registry entry, so correct plus
@@ -473,7 +474,7 @@ The four rows are quarantined with `"lang": "fr-FR"` recorded.
 `test_every_live_row_is_in_the_language_the_fleet_booted` now fails if a
 row of another language enters the live corpus. No future row can be
 silently dispatched as `en-US` and read as a coverage gap of its skill.
-### Quarantined corpus rows — 86 rows
+### Quarantined corpus rows — 92 rows
 
 - **15 `ovos-skill-boot-finished.openvoiceos` rows** and **47
   `ovos-skill-mark1-ctrl.openvoiceos` rows**: real device-boot / real-hardware
@@ -497,12 +498,26 @@ silently dispatched as `en-US` and read as a coverage gap of its skill.
   application name ("launch something", "open something", "run something",
   "close something", "exit something", "kill something", "quit
   something") — none are sentences a user would actually speak.
+- **6 `ovos-skill-days-in-history.openvoiceos` "curiosity" rows**:
+  "curiosity april", "curiosity april aleatory", "curiosity april api",
+  "curiosity year", "curiosity year aleatory", "curiosity year api". They
+  were samples of the date and year trivia intents that
+  `ovos-skill-number-facts` removed. They are no samples of
+  `today_in_history.intent` or `year_in_history.intent`: each line of the
+  first with the word "curiosity" needs `(about|for)` plus a day word or
+  `{date}`, and each line of the second needs `{number:year}`. For the four
+  rows with "aleatory" or "api", padatious still matches the phrase and
+  puts its last word in the date or year slot; the word is no date and no
+  year. The two bare rows match no skill on a MiniCroft that holds both
+  skills. In the full fleet (fleet run 47850363223), "curiosity year" goes
+  to `ovos-skill-alerts.openvoiceos:reschedule_alert` and "curiosity april"
+  matches no skill. Not a routing verdict on either skill.
 
-(The 5 `needs_manual` alerts rows are *not* counted in these 82:
+(The 5 `needs_manual` alerts rows are *not* counted in these 92:
 `load_corpus()` skips them directly as a corpus-declared scope exclusion,
 and they are never written to `quarantine.jsonl`.)
 
-None of these 86 rows were deleted; every one is in `quarantine.jsonl` with
+None of these 92 rows were deleted; every one is in `quarantine.jsonl` with
 a `_quarantine_reason`.
 
 **Corpus re-curation, post-triage**: after this triage pass ran, the golden

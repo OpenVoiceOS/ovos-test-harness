@@ -62,8 +62,8 @@ stack, and runs `test_intent4_conformance.py`. Today, the §5/§6/§7/§8
 registration clauses are marked `xfail` because trunk core consumes the
 legacy `padatious:register_intent` (see [known-gaps.md](known-gaps.md)).
 When this pair is installed and genuinely implements the contract, those
-`xfail` tests xpass, a signal that the gap is closed and the markers should
-be removed once the branches merge.
+strict `xfail` tests fail with `[XPASS(strict)]`, a signal that the gap is closed
+and the markers must be removed in the same PR.
 
 Once both branches land:
 

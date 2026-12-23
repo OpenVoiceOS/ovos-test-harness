@@ -123,7 +123,7 @@ targets by design (see [testing-combos.md](testing-combos.md#the-pr-driven-workf
 |-------------|----------------------------------|
 | `ovos-core` | The orchestrator under test: the utterance lifecycle (PIPELINE-1) and the in-core stop / converse / fallback pipelines (STOP-1 / CONVERSE-1 / FALLBACK-1). |
 | `ovos-workshop` | Skill base classes, the INTENT-4 registration producer, the PIPELINE-1 §8 handler-lifecycle trio, and the §9.6 `ovos.utterance.speak` dual-emit. |
-| `ovos-bus-client` | `Message`, `Session`, and the SESSION-1/2 spec session fields the suites probe for (`active_handlers`, `converse_handlers`, `fallback_handlers`, `response_mode`). |
+| `ovos-bus-client` | `Message`, `Session`, and the SESSION-1/2 spec session fields that the suites assert (`active_handlers`, `converse_handlers`, `fallback_handlers`, `response_mode`). |
 | `ovos-adapt-pipeline-plugin`, `ovos-padatious-pipeline-plugin` | Native intent matchers, present so the effective-pipeline ordering clauses run against real engines. |
 | `padacioso` | The pure-python matcher the suites prefer, deterministic on a `FakeBus`, with no native build, registered directly with `ovoscope.register_padatious_intent`. |
 | `ovos-skill-parrot`, `-fallback-unknown`, `-count`, `-hello-world` | Real fixture skills that drive the converse round-trip and the fallback catch-all. |

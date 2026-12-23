@@ -279,8 +279,8 @@ def test_ocp_voice_skill_registers_its_intents(tmp_path, monkeypatch):
     try:
         time.sleep(0.5)
         expected = {f"{SKILL_ID}:{name}" for name in
-                    ("WhatSong", "WhatAlbum", "WhatArtist",
-                     "ShuffleOn", "ShuffleOff")}
+                    ("what_song", "what_album", "what_artist",
+                     "shuffle_on", "shuffle_off")}
         missing = expected - set(registered)
         assert not missing, (
             f"the voice skill did not announce: {sorted(missing)} "

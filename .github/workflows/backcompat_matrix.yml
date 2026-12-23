@@ -23,10 +23,14 @@ name: mixed-version back-compat matrix
 # boundary: a distro pin bump past a behavior boundary flips one of these
 # red at that exact moment.
 #
-# The `old-skill/new-core` cell is expected to xfail until ovos-bus-client#271
-# releases. It is `strict=True`, so the day the fix ships this job goes RED
-# with an XPASS. That is the intended signal: drop the marker and the cell
-# becomes a permanent guard.
+# The intent-handler tests of the `old-skill/new-core` cell and of the two
+# suffixed-only channel cells carry no xfail marker: the emit-side rule of ovos-bus-client#271 sends a suffixed
+# twin frame from the core side, and the suffixed-only skill hears it. The
+# cell `old-skill/old-core-new-matchers` carries `strict=True` markers on its
+# two handler tests (`_STILL_XFAIL_COMBOS`), and the known-red cells carry
+# non-strict markers (see docs/ci.md). Other tests carry their own markers:
+# one with a condition follows a probe of the venvs of the cell, and each
+# states its reason in the test.
 #
 # T2.7 trigger split (design §3.2). Cell inventory as of this change: 10
 # boundary cells (4 original S/C aliases + 6 matcher/skew cells added by
@@ -47,6 +51,14 @@ name: mixed-version back-compat matrix
 #   | schedule 03:00 (nightly)      | boundary               | 10 (all boundary cells, incl. the 4 matcher-skew cells the PR-fast lane skips) |
 #   | schedule 04:00 Sun (weekly)   | boundary + channel     | 14 (everything) |
 #   | push: dev / workflow_dispatch | boundary + channel     | 14 (unchanged from before this split) |
+#
+# The `two-vintages` job is outside this table: it is not a matrix cell and
+# runs once on every trigger above (pull_request only for the paths listed
+# under `on:`). It runs test/backcompat/test_two_skill_vintages.py with two
+# skill venvs on one bus: venv_skill_twin_old (ovos-workshop 7.0.9a1,
+# ovos-bus-client 1.5.0, both pinned) and venv_skill_new (ovos-workshop at
+# dev). Both are boundary venvs, so the PR lane never reads the live distro
+# constraints.
 #
 # Channel cells stay off pull_request and nightly deliberately (design §3.2):
 # they fetch live distro constraints, so a pin bump anywhere in the fleet
@@ -132,13 +144,25 @@ jobs:
           # string -- a cell can belong to more than one selection set (the
           # 6 PR-fast cells are also full boundary cells, so nightly/weekly/
           # push still run them; they are not duplicated in this list).
+          # wire_twin and skill_twin go to the two new-core cells only. In
+          # this matrix the pytest process IS the core venv, so the core venv
+          # is the EMITTER for both twin files, and both assert that a modern
+          # emitter's send-side legacy twin reaches a pre-spec-tools consumer.
+          # venv_core_old pins ovos-bus-client==2.7.0a1, which has no
+          # send-side twin at all (measured: MessageBusClient.emit has no twin
+          # branch and the module does not read OVOS_BUS_WIRE_LEGACY_TWINS;
+          # 2.11.23a1, the new-core pin, has both). So the quadrant those
+          # files test does not exist on the old-core axis, and the cells skip
+          # there on the unset variable rather than fail on a premise the
+          # vintage cannot meet.
           ALL_CELLS = [
               {"combo": "old-skill/old-core", "skill": "venv_skill_old",
                "core": "venv_core_old", "audio": "venv_audio",
                "skill_dir": "venvs", "core_dir": "venvs",
                "tiers": ["pr-fast", "boundary"]},
               {"combo": "old-skill/new-core", "skill": "venv_skill_old",
-               "core": "venv_core_new", "audio": "venv_audio",
+               "core": "venv_core_new", "audio": "venv_audio", "wire_twin": "venv_wire_twin_old",
+               "skill_twin": "venv_skill_twin_old",
                "skill_dir": "venvs", "core_dir": "venvs",
                "tiers": ["pr-fast", "boundary"]},
               {"combo": "new-skill/old-core", "skill": "venv_skill_new",
@@ -146,7 +170,8 @@ jobs:
                "skill_dir": "venvs", "core_dir": "venvs",
                "tiers": ["pr-fast", "boundary"]},
               {"combo": "new-skill/new-core", "skill": "venv_skill_new",
-               "core": "venv_core_new", "audio": "venv_audio",
+               "core": "venv_core_new", "audio": "venv_audio", "wire_twin": "venv_wire_twin_old",
+               "skill_twin": "venv_skill_twin_old",
                "skill_dir": "venvs", "core_dir": "venvs",
                "tiers": ["pr-fast", "boundary"]},
               # T2.5 -- the M (matcher) axis. ovos-core declares neither
@@ -285,7 +310,10 @@ jobs:
           BACKCOMPAT_PYTHON: "3.11"
         run: |
           chmod +x test/backcompat/build_venvs.sh
-          test/backcompat/build_venvs.sh "$RUNNER_TEMP/venvs" "${{ matrix.skill }}" "${{ matrix.core }}" ${{ matrix.audio }}
+          # `audio`, `wire_twin` and `skill_twin` are unquoted on purpose: a
+          # cell that omits the key renders as empty and must expand to no
+          # argument at all.
+          test/backcompat/build_venvs.sh "$RUNNER_TEMP/venvs" "${{ matrix.skill }}" "${{ matrix.core }}" ${{ matrix.audio }} ${{ matrix.wire_twin }} ${{ matrix.skill_twin }}
 
       - name: Record the resolved versions
         run: |
@@ -347,6 +375,25 @@ jobs:
           if [ -n "${{ matrix.audio }}" ]; then
             export BACKCOMPAT_AUDIO_PYTHON="$RUNNER_TEMP/venvs/${{ matrix.audio }}/bin/python"
           fi
+          # The pre-spec-tools client, for the file that spawns a bare
+          # LISTENER: test_wire_twin_old_listener.py, three cells. Their
+          # premise is a subscriber carrying no ovos_spec_tools at all, which
+          # venv_skill_old does not satisfy (it pins
+          # ovos-spec-tools==1.10.0a1); only venv_wire_twin_old does. See
+          # build_venvs.sh's venv_wire_twin_old.
+          if [ -n "${{ matrix.wire_twin }}" ]; then
+            export BACKCOMPAT_WIRE_TWIN_PYTHON="$RUNNER_TEMP/venvs/${{ matrix.wire_twin }}/bin/python"
+          fi
+          # The pre-spec-tools SKILL container, for the file that spawns a
+          # real FallbackSkill: test_fallback_poll_two_vintages.py, four
+          # cells. Same frozen client, plus ovos-workshop, which the listener
+          # venv deliberately does not carry: pointing those four cells at
+          # BACKCOMPAT_WIRE_TWIN_PYTHON makes them die at fixture setup with
+          # "No module named ovos_workshop" (T-5812). See build_venvs.sh's
+          # venv_skill_twin_old.
+          if [ -n "${{ matrix.skill_twin }}" ]; then
+            export BACKCOMPAT_SKILL_TWIN_PYTHON="$RUNNER_TEMP/venvs/${{ matrix.skill_twin }}/bin/python"
+          fi
           "$RUNNER_TEMP/${{ matrix.core_dir }}/${{ matrix.core }}/bin/pytest" \
             test/backcompat/ -v --tb=short -rxX \
             --timeout=300 --timeout-method=thread
@@ -363,6 +410,56 @@ jobs:
           name: backcompat-findings-${{ strategy.job-index }}
           path: backcompat-findings-*.json
           if-no-files-found: warn
+
+  two-vintages:
+    # Two skill containers of different vintages on ONE bus. The cell matrix
+    # above crosses a single skill axis, so it can only ever have one skill
+    # container attached at a time; this job is the case where an old one and
+    # a new one are both there, which is the ordinary deployment shape.
+    #
+    # It needs no core venv: the test drives the dispatch onto the bus itself,
+    # which is what a core does, so the only venvs are the two skill
+    # containers plus a small driver venv holding the bus and pytest.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Build the two skill containers
+        env:
+          BACKCOMPAT_PYTHON: "3.11"
+        run: |
+          chmod +x test/backcompat/build_venvs.sh
+          test/backcompat/build_venvs.sh "$RUNNER_TEMP/venvs" venv_skill_twin_old venv_skill_new
+
+      - name: Build the driver venv
+        run: |
+          uv venv --python 3.11 "$RUNNER_TEMP/driver"
+          VIRTUAL_ENV="$RUNNER_TEMP/driver" uv pip install --quiet --prerelease=allow \
+            ovos-messagebus ovos-bus-client pytest pytest-timeout
+
+      - name: Record the resolved versions
+        run: |
+          for v in venv_skill_twin_old venv_skill_new; do
+            echo "== $v ovos-workshop $("$RUNNER_TEMP/venvs/$v/bin/python" -c "import importlib.metadata as m; print(m.version('ovos-workshop'))")"
+            uv pip freeze --python "$RUNNER_TEMP/venvs/$v/bin/python" | grep -E '^ovos-(bus-client|spec-tools)='
+          done
+
+      - name: Run the two-vintage cells
+        run: |
+          export BACKCOMPAT_SKILL_PYTHON_OLD="$RUNNER_TEMP/venvs/venv_skill_twin_old/bin/python"
+          export BACKCOMPAT_SKILL_PYTHON_NEW="$RUNNER_TEMP/venvs/venv_skill_new/bin/python"
+          "$RUNNER_TEMP/driver/bin/pytest" \
+            test/backcompat/test_two_skill_vintages.py -v --tb=short -rxX \
+            --timeout=300 --timeout-method=thread
 
   summarize:
     needs: [generate-matrix, matrix]

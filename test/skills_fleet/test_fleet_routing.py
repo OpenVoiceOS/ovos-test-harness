@@ -25,7 +25,9 @@ category (``conflict`` names both the expected and the thieving skill;
 human-readable reason. See FINDINGS.md for the full triage.
 """
 import itertools
+import threading
 import time
+import warnings
 
 import pytest
 from ovos_bus_client.message import Message
@@ -39,6 +41,8 @@ from ._fleet import (fleet_skill_ids, installed_id, load_corpus,
                       load_xfail_registry, row_key)
 
 ENTRY_TOPIC = "recognizer_loop:utterance"
+# STOP-1 broadcast: every skill ends the activity of the session it carries.
+STOP_TOPIC = "ovos.stop"
 # The language this suite's one MiniCroft boots in. A skill loads the
 # resource container of the language the MiniCroft was built with, so this
 # is the only language the suite can make a routing assertion about. A row
@@ -59,6 +63,9 @@ EOF_TYPES = {
 BOOT_SETTLE = 3.0
 CAPTURE_TIMEOUT = 8.0
 CAPTURE_SETTLE = 0.4
+# How long a handler that outlives the capture window gets to end after the
+# stop message. ovos-skill-count checks its stop flag once per second.
+STOP_TIMEOUT = 5.0
 
 # One MiniCroft serves all ~582 parametrized rows, so every row's session id
 # must be unique or rows share per-session state. The id used to be derived
@@ -146,20 +153,21 @@ def _own_session(recs, session_id: str):
 def _capture(utterance_text: str, lang: str = FLEET_LANG):
     """Send one utterance turn and return every bus Message observed.
 
-    ``FakeBus.emit`` runs every handler synchronously, in-thread. A skill
-    whose fallback ``can_answer()`` raises instead of returning (see
-    FINDINGS.md's ``ovos-skill-wolfie`` / ``ovos-skill-wordnet`` quarantine)
-    was observed stalling that negotiation indefinitely on this bus; those
-    two skills are excluded from ``_FLEET_IDS`` (their corpus rows are
-    quarantined) specifically so ``emit`` here is never asked to run a
-    handler known to hang. Emitting on a background thread was tried as a
-    generic guard against this, but it raced the skill handlers against this
-    driver's own polling loop and changed which skill "won" a genuine
-    cross-skill conflict from one run to the next -- a driver bug that would
-    make the suite non-reproducible. Emitting in-thread trades "a future
-    unknown hang could stall the suite" for determinism against a known-hung
-    population; if a NEW skill introduces the same can_answer() bug, it needs
-    the same quarantine treatment, not a threading workaround here.
+    ``FakeBus.emit`` runs every handler synchronously, in the thread that
+    calls it, so a handler that does not end (ovos-skill-count on "count
+    forever" counts until its session is stopped) keeps ``emit`` from
+    returning. ``emit`` therefore runs on a thread that this function joins
+    for at most ``CAPTURE_TIMEOUT``. The driver does not poll while the
+    thread runs, so a handler that ends inside the window gives the same
+    message order as an in-thread ``emit``. A handler that returns after the
+    window gives a row with the messages seen so far. A thread still alive at the end of the window
+    gets a ``STOP_TOPIC`` message on the row's own session and
+    ``STOP_TIMEOUT`` seconds to end.
+
+    A skill whose fallback ``can_answer()`` raises instead of returning
+    stalls the fallback negotiation (see FINDINGS.md's ``ovos-skill-wolfie``
+    / ``ovos-skill-wordnet`` quarantine). Those two skills are excluded
+    from ``_FLEET_IDS`` and their corpus rows are quarantined.
     """
     recs = []
 
@@ -178,10 +186,21 @@ def _capture(utterance_text: str, lang: str = FLEET_LANG):
     msg = Message(ENTRY_TOPIC, {"utterances": [utterance_text], "lang": lang},
                   {"session": sess.serialize(), "source": "A", "destination": "B"})
 
+    emit_errors = []
+
+    def _emit():
+        try:
+            _MC.bus.emit(msg)
+        except Exception as exc:  # noqa: BLE001 - re-raised on the test thread
+            emit_errors.append(exc)
+
+    emitter = threading.Thread(target=_emit, name=f"capture-{session_id}",
+                               daemon=True)
     _MC.bus.on("message", _rec)
     try:
         deadline = time.monotonic() + CAPTURE_TIMEOUT
-        _MC.bus.emit(msg)
+        emitter.start()
+        emitter.join(CAPTURE_TIMEOUT)
         seen_eof = False
         while time.monotonic() < deadline:
             # the barrier is this row's own terminal event: another row's
@@ -196,6 +215,18 @@ def _capture(utterance_text: str, lang: str = FLEET_LANG):
             time.sleep(CAPTURE_SETTLE)
     finally:
         _MC.bus.remove("message", _rec)
+    if emitter.is_alive():
+        _MC.bus.emit(Message(STOP_TOPIC, {}, {"session": sess.serialize(),
+                                               "source": "A",
+                                               "destination": "B"}))
+        emitter.join(STOP_TIMEOUT)
+        if emitter.is_alive():
+            warnings.warn(
+                f"handler of session {session_id} still running "
+                f"{STOP_TIMEOUT}s after the stop message; utterance "
+                f"{utterance_text!r}")
+    if emit_errors:
+        raise emit_errors[0]
     return recs, session_id
 
 

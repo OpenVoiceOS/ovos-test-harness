@@ -548,41 +548,33 @@ class TestSec8Cancellation(TestCase):
 # §5 — Per-session overrides
 # ─────────────────────────────────────────────────────────────────────────────
 
-_HAS_OVERRIDE_FIELDS = "utterance_transformers" in __import__(
-    "ovos_bus_client.session", fromlist=["Session"]
-).Session("probe").serialize()
-
-_requires_override_fields = pytest.mark.skipif(
-    not _HAS_OVERRIDE_FIELDS,
-    reason="installed ovos-bus-client has no session.<type>_transformers "
-           "override fields (OVOS-TRANSFORM-1 §5 not yet registered in "
-           "OVOS-SESSION-1 §2.1)",
-)
-
 
 class TestSec5PerSessionOverrides(TestCase):
     """§5: six per-session ``<type>_transformers`` preference fields and six
     ``blacklisted_<type>_transformers`` policy fields; policy overrides
     preference (§5.3)."""
 
-    @_requires_override_fields
     def test_session_carries_override_fields(self):
-        """§5.1: the session registers the six ``<type>_transformers`` ordering
-        fields per OVOS-SESSION-1 §2.1. This asserts the wire surface exists —
-        that the fields are present on a serialized session — not that any
-        runner reads them; the cell below drives that."""
+        """§5.1: a session that names a chain for a type carries it on the wire
+        as an array of ``transformer_id`` strings, and a consumer reads the same
+        chain back. A session that names no chain omits the field or sends an
+        empty array, which both mean the deployment default."""
         from ovos_bus_client.session import Session
-        s = Session("probe").serialize()
         for typ in ("utterance", "metadata", "intent", "audio", "dialog", "tts"):
-            self.assertIn(f"{typ}_transformers", s,
-                          f"session lacks {typ}_transformers override field")
+            field = f"{typ}_transformers"
+            chain = [f"{typ}-first", f"{typ}-second"]
+            wire = Session("probe", **{field: chain}).serialize()
+            self.assertEqual(wire[field], chain)
+            self.assertEqual(getattr(Session.deserialize(wire), field), chain)
+            # SESSION-1 §2: a producer never sends a field as JSON null
+            default = Session("probe").serialize()
+            self.assertTrue(field not in default or default[field] == [])
 
     @pytest.mark.xfail(
         reason="OVOS-TRANSFORM-1 §5.2/§5.3 MUST: the policy channel "
                "blacklisted_<type>_transformers denies a transformer for the "
-               "session that carries it. ovos-bus-client registers no "
-               "blacklisted_<type>_transformers session field, and the runner "
-               "services resolve their chain once from deployer config into "
+               "session that carries it. The session carries the field, but the "
+               "runner services resolve their chain once from deployer config into "
                "the process-wide TransformersService.plugins list and never "
                "read the session off the context, so a per-session denylist "
                "carried on the wire has no effect.",

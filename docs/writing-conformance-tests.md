@@ -100,7 +100,7 @@ Where the current implementation still emits a legacy `mycroft.*` (or
 colon-shaped) name because the migration is pending, the test is decorated:
 
 ```python
-@pytest.mark.xfail(strict=False,
+@pytest.mark.xfail(strict=True,
                    reason="ovos-core self-dispatches the legacy 'stop:global'; "
                           "STOP-1 §3.1/§5.2 use '<stop_plugin_id>:global_stop'")
 def test_global_stop_dispatch_topic(self):
@@ -118,28 +118,19 @@ The rules:
    implementation currently emits and the exact spec clause it must meet.
    The `reason` is the canonical record of the gap.
    [known-gaps.md](known-gaps.md) is generated from these strings.
-3. **`strict=False`** so the test xpasses (not errors) the moment the
-   implementation starts honoring the spec. An xpass is the signal to
-   delete the marker and convert the clause to plain green.
+3. **`strict=True`.** The gap is deterministic, so the moment the
+   implementation honors the spec the test fails with `[XPASS(strict)]`.
+   That failure is the signal to delete the marker and convert the clause
+   to plain green. Use `strict=False` only for a gap that depends on the
+   installed stack, and say why in the `reason`.
 4. **No `xfail` for behavior the stack already satisfies.** Those tests
    assert plainly and stay green.
 
-For pieces supplied by a still-unreleased producer (for example the
-PIPELINE-1 §8 handler trio emitted by `ovos-workshop`), prefer a `skipif`
-guarded on a feature probe
-(`hasattr(OVOSSkill, "_intent_handler_data")`) rather than an `xfail`, so the
-test skips cleanly when the producer is absent and runs when it is present:
-
-```python
-_requires_spec_workshop = pytest.mark.skipif(
-    not hasattr(OVOSSkill, "_intent_handler_data"),
-    reason="ovos-workshop spec bus-message dual-emit not installed",
-)
-```
-
-Likewise, probe `Session("probe").serialize()` for a spec session field
-before asserting on it, so SESSION-1/2 field clauses skip until
-`ovos-bus-client` carries the field rather than failing.
+Do not guard a clause with a `skipif` on a feature probe (a `hasattr` on a
+class, a key in a serialized session). A probe on an internal name goes stale
+when the producer ships the feature under another name, and the test then
+skips on every run while the report stays green. A strict `xfail` cannot
+hide in this way: it fails the run when the clause starts to pass.
 
 ## Drivers: keep them deterministic
 
@@ -161,10 +152,10 @@ The suites prefer drivers that are deterministic on a `FakeBus`.
 - [ ] The method docstring quotes the MUST/SHOULD clause and cites the `§`.
 - [ ] Topic names come from `SpecMessage`, not literals.
 - [ ] Inject on the spec entry topic (`use_spec_namespace()` + `ENTRY_TOPIC`).
-- [ ] If the implementation is behind, use `xfail(strict=False)` asserting
+- [ ] If the implementation is behind, use `xfail(strict=True)` asserting
       the spec behavior, with a `reason` that cites the legacy topic and the
       spec clause. Never assert the legacy behavior.
-- [ ] If a producer or field may be absent, use `skipif` on a feature probe.
+- [ ] No `skipif` on a feature probe: a clause that the stack does not meet is an `xfail`.
 - [ ] Add the clause to the module's coverage-map docstring and to
       [coverage.md](coverage.md).
 

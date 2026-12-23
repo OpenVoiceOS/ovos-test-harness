@@ -27,25 +27,13 @@ Coverage map (clause -> status against current ovos-core):
 - §9.5 exactly one ``ovos.utterance.handled`` per utterance .... green
 - §9.6 response on ``ovos.utterance.speak`` .................... green (alongside legacy)
 """
-import time
 from unittest import TestCase
 
-import pytest
 from ovos_bus_client.message import Message
 from ovos_utils.log import LOG
 from ovos_workshop.skills.ovos import OVOSSkill
 
 from ovoscope import get_minicroft, register_padatious_intent
-
-# §8 (handler trio) and §9.6 (speak) are emitted by ovos-workshop. When an
-# ovos-workshop without the spec dual-emit is installed (e.g. before it is
-# released), those two tests skip cleanly instead of failing — they pass once
-# the workshop side is present.
-_WORKSHOP_HAS_SPEC_TOPICS = hasattr(OVOSSkill, "_intent_handler_data")
-_requires_spec_workshop = pytest.mark.skipif(
-    not _WORKSHOP_HAS_SPEC_TOPICS,
-    reason="ovos-workshop spec bus-message dual-emit not installed",
-)
 
 from ._conformance import (
     PADACIOSO_HIGH,
@@ -77,23 +65,19 @@ BOOM_SAMPLES = ["detonate the test", "make it explode", "boom now please"]
 
 
 class _EchoSkill(OVOSSkill):
-    """Intent-style handler: registered with the handler-lifecycle prefix so the
-    §8 trio fires, and speaking so the §9.6 response topic fires.
-
-    Also registers a handler on the pipeline dispatch topic ``BOOM_INTENT`` that
-    raises, so the §8.1 error path (``ovos.intent.handler.error``) can be driven
-    through a real utterance that reaches the orchestrator's end-marker.
+    """Handlers on the two dispatch topics of this suite: ``GREET_INTENT``
+    speaks and completes (§8 trio, §9.6), and ``BOOM_INTENT`` raises (§8.1
+    error path). Both are reached through a real utterance.
     """
 
     def initialize(self):
-        self.add_event("conformance.echo", self.handle_echo,
+        self.add_event(GREET_INTENT, self.handle_greet,
                        handler_info="mycroft.skill.handler", is_intent=True)
-        # dispatch topic for a padatious-matched, raising handler
         self.add_event(BOOM_INTENT, self.handle_boom,
                        handler_info="mycroft.skill.handler", is_intent=True)
 
-    def handle_echo(self, message: Message):
-        self.speak(message.data.get("text", "echo"))
+    def handle_greet(self, message: Message):
+        self.speak("hello there")
 
     def handle_boom(self, message: Message):
         raise RuntimeError("conformance: deliberate handler failure (§8.1)")
@@ -227,14 +211,21 @@ class TestSec8HandlerTrio(TestCase):
     ``ovos.intent.handler.start`` then exactly one of
     ``ovos.intent.handler.complete`` / ``.error``."""
 
-    @_requires_spec_workshop
     def test_handler_trio_topics(self):
-        """A handler invocation is wrapped by ``ovos.intent.handler.start`` and
-        exactly one ``ovos.intent.handler.complete`` (§8.1)."""
-        recs = capture(_MC, Message("conformance.echo", {"text": "hi"}), 3.0)
+        """An accepted dispatch gets one ``ovos.intent.handler.start`` before
+        it, then exactly one terminal event, ``ovos.intent.handler.complete``
+        (§8.1). The end-marker follows the terminal event (§6.1, §6.4)."""
+        recs = capture(_MC, utterance("hello", "p1-trio", [PADACIOSO_HIGH]), 4.0)
         seq = types(recs)
-        self.assertIn("ovos.intent.handler.start", seq)
+        self.assertEqual(seq.count("ovos.intent.handler.start"), 1)
         self.assertEqual(seq.count("ovos.intent.handler.complete"), 1)
+        self.assertEqual(seq.count("ovos.intent.handler.error"), 0)
+        self.assertLess(seq.index("ovos.intent.handler.start"),
+                        seq.index(GREET_INTENT))
+        self.assertLess(seq.index(GREET_INTENT),
+                        seq.index("ovos.intent.handler.complete"))
+        self.assertLess(seq.index("ovos.intent.handler.complete"),
+                        seq.index("ovos.utterance.handled"))
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -279,11 +270,21 @@ class TestSec96Speak(TestCase):
     """§9.6: a handler delivers a natural-language response on
     ``ovos.utterance.speak``."""
 
-    @_requires_spec_workshop
     def test_speak_topic(self):
-        """A speaking handler emits on ``ovos.utterance.speak`` (§9.6)."""
-        recs = capture(_MC, Message("conformance.echo", {"text": "hello there"}), 3.0)
-        self.assertIn("ovos.utterance.speak", types(recs))
+        """A handler that speaks emits ``ovos.utterance.speak`` after its
+        dispatch, in the session of the utterance (§9.6)."""
+        recs = capture(_MC, utterance("hello", "p1-speak", [PADACIOSO_HIGH]), 4.0)
+        seq = types(recs)
+        self.assertIn("ovos.utterance.speak", seq)
+        self.assertLess(seq.index(GREET_INTENT), seq.index("ovos.utterance.speak"))
+        spoken = first(recs, "ovos.utterance.speak")
+        self.assertEqual(spoken.context["session"]["session_id"], "p1-speak")
+        self.assertEqual(spoken.context["skill_id"], SKILL_ID)
+        # derived from the dispatch (MSG-1 §5): the context comes with it
+        dispatch = first(recs, GREET_INTENT)
+        self.assertEqual(spoken.context["session"], dispatch.context["session"])
+        self.assertEqual(spoken.context["utterance_id"],
+                         dispatch.context["utterance_id"])
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -328,9 +329,9 @@ class TestSec81HandlerError(TestCase):
     emits ``ovos.intent.handler.error`` (the terminal of the lifecycle trio) and
     the utterance still terminates with exactly one ``ovos.utterance.handled``."""
 
-    @_requires_spec_workshop
     def test_error_topic_emitted(self):
-        """A raising handler emits ``ovos.intent.handler.error`` (§8.1)."""
+        """A raising handler gets exactly one terminal event,
+        ``ovos.intent.handler.error``, and no ``complete`` (§8.1)."""
         recs = capture(
             _MC,
             utterance("make it explode", "p1-err-topic", [PADACIOSO_HIGH]),
@@ -338,7 +339,12 @@ class TestSec81HandlerError(TestCase):
         )
         seq = types(recs)
         self.assertIn(BOOM_INTENT, seq)  # the raising handler was dispatched
-        self.assertIn("ovos.intent.handler.error", seq)
+        self.assertEqual(seq.count("ovos.intent.handler.error"), 1)
+        self.assertEqual(seq.count("ovos.intent.handler.complete"), 0)
+        self.assertLess(seq.index(BOOM_INTENT),
+                        seq.index("ovos.intent.handler.error"))
+        self.assertLess(seq.index("ovos.intent.handler.error"),
+                        seq.index("ovos.utterance.handled"))
 
     def test_error_still_terminates_once(self):
         """Despite the handler raising, the utterance terminates with exactly one

@@ -295,10 +295,35 @@ introspection topic. **Not adopted.**
 Canonical topics: `ovos.scheduler.schedule`, `.cancel`, `.list`, `.fire`,
 `.missed` (each request with a `.response` counterpart).
 
+The harness measures the reference scheduler of `ovos-bus-client` with
+`test_scheduler1_conformance.py` (see [coverage.md](coverage.md)). This page
+has no per-repo survey of the other repos. `ovos-workshop`'s scheduled-event
+API and the legacy `mycroft.scheduler.*` adapter are the surfaces a survey
+would start from. **Not surveyed.**
+
+---
+
+## OVOS-INSTALL-1
+
+Canonical topics: `ovos.pip.install` and `ovos.pip.uninstall`, each with a
+`.complete` and a `.failed` reply, addressed to one installing service by
+`service_name`.
+
 The harness has no suite for this spec, so nothing here was measured against a
-running stack. `ovos-workshop`'s scheduled-event API and the legacy
-`mycroft.scheduler.*` adapter are the surfaces a survey would start from.
+running stack. `ovos-core`'s `skill_installer.py` and `ovos-utils`'
+`ServiceInstaller` are the surfaces a survey would start from.
 **Not surveyed.**
+
+---
+
+## OVOS-TOOLS-1
+
+Canonical topics: `ovos.persona.tools.discover` and `ovos.persona.tools.call`,
+and the tool service topics `ovos.tools.list`, `.get`, `.invoke` and `.reload`.
+
+The harness has no suite for this spec, so nothing here was measured against a
+running stack. The toolbox plugins of `ovos-plugin-manager` and `ovos-persona`
+are the surfaces a survey would start from. **Not surveyed.**
 
 ---
 [← Coverage](coverage.md) · [Home](../README.md)

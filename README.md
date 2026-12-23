@@ -95,15 +95,15 @@ pytest test/ -v --tb=short        # runs the full spec conformance suite
 
 Read the result this way: **passed** means the stack conforms to that clause.
 **xfailed** means a documented conformance gap (the spec mandates X, current
-core still emits the legacy Y). **xpassed** means a gap has closed, and its
-`xfail` marker should be removed. See [docs/ci.md](docs/ci.md).
+core still emits the legacy Y). A strict `xfail` marker whose clause now passes fails the
+run with `[XPASS(strict)]`: a gap has closed, and its marker must be removed. See [docs/ci.md](docs/ci.md).
 
 ## Coverage matrix
 
 This is the authoritative spec-to-suite traceability record. The architecture
-`dev` branch carries 20 specs, and every one has a conformance suite.
-SESSION-1 and SESSION-2 share one suite, and INTENT-4 has two: an
-orchestrator suite and a per-plugin registration-compliance suite. Full
+`dev` branch carries 23 specs. Twenty-one have a conformance suite;
+OVOS-INSTALL-1 and OVOS-TOOLS-1 have none. SESSION-1 and SESSION-2 share one
+suite, and INTENT-4 has two: an orchestrator suite and a per-plugin registration-compliance suite. Full
 per-clause detail is in [docs/coverage.md](docs/coverage.md). Which OVOS
 repos actually adopt each spec's wire surface is a separate question,
 answered in [docs/adoption.md](docs/adoption.md).
@@ -130,6 +130,7 @@ answered in [docs/adoption.md](docs/adoption.md).
 | OVOS Common Playback (OCP) | OVOS-OCP-1 | `test_ocp1_conformance.py` | **implemented** |
 | Persona Pipeline Plugin | OVOS-PERSONA-1 | `test_persona1_conformance.py` | **implemented** |
 | Transformer Plugins | OVOS-TRANSFORM-1 | `test_transform1_conformance.py` | **implemented** |
+| Scheduled Events | OVOS-SCHEDULER-1 | `test_scheduler1_conformance.py` | **implemented** |
 
 ## Testing branch combinations
 
@@ -201,12 +202,12 @@ once to see it.
 
 `test/backcompat/` does that with two venvs and a real `ovos-messagebus`
 between them. The `.github/workflows/backcompat_matrix.yml` workflow runs
-eight skill/core combinations, one matrix entry each:
+these skill/core combinations, one matrix entry each:
 
 | Combo | Skill binds | Core dispatches | Handler runs |
 |-------|-------------|-----------------|--------------|
 | old skill / old core | suffixed only | suffixed | yes |
-| old skill / new core | suffixed only | canonical | **no** — `xfail(strict)` |
+| old skill / new core | suffixed only | canonical | yes (the core side sends a suffixed twin frame) |
 | new skill / old core | both | suffixed | yes |
 | new skill / new core | both | canonical | yes, exactly once |
 
@@ -218,27 +219,25 @@ at build time, never vendored, so the gate tracks the fleet:
 
 | Combo | Skill binds | Core dispatches | Handler runs |
 |-------|-------------|-----------------|--------------|
-| stable skill / dev core | suffixed only (workshop floor `>=3.4.0,<3.5.0`) | canonical | **no** — `xfail(strict)` |
+| stable skill / dev core | suffixed only (workshop floor `>=3.4.0,<3.5.0`) | canonical | yes (the core side sends a suffixed twin frame) |
 | dev skill / stable core | both | suffixed (padatious floor `>=1.4.2,<1.5.0`) | yes |
-| testing skill / dev core | suffixed only (workshop floor `>=7.0.6,<8.0.0`) | canonical | **no** — `xfail(strict)` |
+| testing skill / dev core | suffixed only (workshop floor `>=7.0.6,<8.0.0`) | canonical | yes (the core side sends a suffixed twin frame) |
 | dev skill / testing core | both | suffixed (padatious floor `>=1.4.3,<2.0.0`) | yes |
 
-Both channels currently float well below the `ovos-workshop` 9.3.2a1 /
-`ovos-padatious` 2.0.1a1 boundary, so their skill-side cells hit the same
-known gap as `old skill / new core`. The day either channel's constraints file
-bumps past that boundary, the corresponding cell goes red as an XPASS — that
-is the signal, not a regression.
+The bus client of the core side (the emit-side rule of
+[ovos-bus-client#271](https://github.com/OpenVoiceOS/ovos-bus-client/pull/271))
+sends a marked suffixed twin frame for each canonical intent topic, and a
+suffixed-only skill hears it. None of the cells in these two tables has a
+fixed `xfail` marker. A failure of a test that carries no marker is a
+regression, in any cell.
 
-Only three cells are broken today, and all three are the same gap reached two
-different ways. The other five are passing controls that prove the harness
-can see a handler fire at all, so a red cell is a real finding and not a
-broken fixture.
-
-The suite is a gate on the intent-topic compat train. When
-[ovos-bus-client#271](https://github.com/OpenVoiceOS/ovos-bus-client/pull/271)
-releases, the broken cell starts passing, `strict=True` turns that into a loud
-XPASS failure, and the marker comes off. A PR that drops the compat must flip
-these cells deliberately.
+Two more boundary cells run an old core with current matchers
+(`old-skill/old-core-new-matchers`, `new-skill/old-core-new-matchers`).
+Both have fixed non-strict `xfail` markers, and the first also has strict
+markers on its two handler tests. Other tests carry their
+own markers, and some of those follow a probe of the venvs of the cell.
+[docs/ci.md](docs/ci.md#back-compat-cells-with-a-fixed-xfail-marker) lists the markers and says how to
+read an XPASS of each kind.
 
 `ovos-core` runs the same four cells against its own checkout. The duplication
 is intended: a breakage stays traceable to the repo that caused it.
@@ -268,7 +267,7 @@ turns it red too, as the cue to delete the line.
 
 ```bash
 test/channel_compat/install_channel.sh stable /tmp/channel-compat
-OVOS_CHANNEL=stable pytest test/ -rxX --timeout=180 --ignore=test/backcompat
+OVOS_CHANNEL=stable pytest test/ -rsxX --timeout=180 --ignore=test/backcompat
 ```
 
 Together the three workflows read as one program: `backcompat_matrix.yml`

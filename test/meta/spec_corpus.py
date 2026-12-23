@@ -43,9 +43,9 @@ def corpus_dir():
     return dest
 
 
-def specs():
+def specs(root=None):
     """`{spec_id: document path}` for every spec the corpus README indexes."""
-    root = corpus_dir()
+    root = corpus_dir() if root is None else root
     return {spec_id: root / name
             for spec_id, name in _README_ROW.findall(
                 (root / "README.md").read_text())}

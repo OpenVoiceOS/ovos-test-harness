@@ -40,6 +40,9 @@ test/conformance/test_intent4_plugins_conformance.py
 test/conformance/test_ocp1_conformance.py
 test/conformance/test_pipeline1_conformance.py
 test/conformance/test_stop1_conformance.py
+# this channel pins ovos-bus-client below 2.0, before the scheduler service
+# and client of SCHEDULER-1 existed, so the suite cannot import them.
+test/conformance/test_scheduler1_conformance.py
 
 [tests]
 # testing's pinned ovoscope (0.13.1) predates the lean-boot extra_pipelines=
@@ -142,7 +145,6 @@ test/conformance/test_intent3_conformance.py::TestE2EKeywordConstraints::test_re
 test/conformance/test_intent3_conformance.py::TestE2ETemplateGeneralizes::test_known_phrasing_matches_and_fills_slot
 test/conformance/test_msg1_conformance.py::TestSec21Type::test_empty_type_is_nonconformant_on_serialize
 test/conformance/test_msg1_conformance.py::TestSec21Type::test_whitespace_in_type_is_nonconformant
-test/conformance/test_msg1_conformance.py::TestSec2Envelope::test_reference_ignores_unknown_top_level_key
 test/conformance/test_msg1_conformance.py::TestSec4Session::test_forward_does_not_mutate_source_session
 test/conformance/test_msg1_conformance.py::TestSec52Reply::test_reply_destination_only_sets_source
 test/conformance/test_msg1_conformance.py::TestSec52Reply::test_reply_source_only_addresses_back
@@ -172,14 +174,41 @@ test/conformance/test_session_conformance.py::TestFallbackHandlersField::test_fa
 test/conformance/test_session_conformance.py::TestResponseMode::test_response_mode_spec_field
 test/conformance/test_session_conformance.py::TestSec31PerSessionKeying::test_state_for_session_a_not_visible_to_b
 test/conformance/test_session_conformance.py::TestUpdatedSessionEcho::test_mutation_rides_forward
+# testing pins ovos-bus-client 1.5.0, whose Session.deserialize mints a random
+# uuid for a carrier with no session_id (floor 2.11.47a1).
+test/conformance/test_session_conformance.py::TestSec31SessionIdentity::test_empty_session_resolves_to_default_id
+# A round that enters on `ovos.utterance.handle` has no end-marker on the
+# testing stack: the recorder sees the entry Message only.
+test/conformance/test_session_conformance.py::TestSec22NamedSessionNotStored::test_second_round_does_not_see_the_first_round_field
+test/conformance/test_session_conformance.py::TestSec23DefaultStoreAcrossUtterances::test_empty_session_carries_the_stored_fields
+test/conformance/test_session_conformance.py::TestSec23DefaultStoreAcrossUtterances::test_omitted_session_carries_the_stored_fields
+test/conformance/test_session_conformance.py::TestSec23DefaultStoreAcrossUtterances::test_present_field_replaces_and_omitted_field_keeps
+test/conformance/test_session_conformance.py::TestUnknownSessionKeys::test_default_session_unknown_key_is_stored_and_carried
+test/conformance/test_session_conformance.py::TestUnknownSessionKeys::test_named_session_null_unknown_key_is_on_no_derived_message
+test/conformance/test_session_conformance.py::TestUnknownSessionKeys::test_named_session_unknown_key_is_on_every_derived_message
 test/conformance/test_transform1_conformance.py::TestSec13SelfIdentification::test_utterance_transformer_ids_stamped
 test/conformance/test_transform1_conformance.py::TestSec34Intent::test_skill_id_invariant_enforced
 test/conformance/test_transform1_conformance.py::TestSec4Ordering::test_ascending_priority_order
+test/conformance/test_transform1_conformance.py::TestSec5PerSessionOverrides::test_session_carries_override_fields
 test/conformance/test_transform1_conformance.py::TestSec7ErrorHandling::test_shape_violation_treated_like_a_raise
 test/conformance/test_transform1_conformance.py::TestSec8Cancellation::test_cancel_by_stamped_by_orchestrator
+# ovos-gui before the GUI-1 service: one flat namespace stack for every
+# session, and no adapter contract, so no template hook is called.
+test/conformance/test_gui1_conformance.py::TestSec32ServiceTemplateGate::test_non_system_page_not_dispatched_as_template
+test/conformance/test_gui1_conformance.py::TestSec43Sec5PerSessionRouting::test_absent_session_routes_to_default
+test/conformance/test_gui1_conformance.py::TestSec43Sec5PerSessionRouting::test_empty_session_id_routes_to_default
+test/conformance/test_gui1_conformance.py::TestSec43Sec5PerSessionRouting::test_independent_stack_per_session
+# ovos-workshop before GUI-1 §4.1 at the pinned spec: the producer names its
+# namespace in data['__from'] and sets no context skill_id.
+test/conformance/test_gui1_conformance.py::TestSec41ProducerNamespace::test_context_skill_id_is_the_producer
+test/conformance/test_gui1_conformance.py::TestSec41ProducerNamespace::test_every_message_names_its_namespace_in_the_context
+test/conformance/test_gui1_conformance.py::TestSec42Messages::test_clear_namespace_names_its_namespace_in_the_context
+test/conformance/test_gui1_conformance.py::TestSec42Messages::test_value_set_carries_flat_content_map
+# The FakeBus of the ovos-utils of this channel does not deliver
+# ovos.fallback.ping to a subscriber of the legacy name.
+test/conformance/test_fallback_ping_wire_twin.py::TestCanonicalPingReachesLegacyOnlySubscriber::test_canonical_ping_reaches_the_legacy_subscriber_via_the_twin
 
 [xpass]
 # testing's pinned persona plugin already declines an unsupported persona_id;
 # the suite's strict xfail documents a dev-stack gap that does not hold here.
-test/conformance/test_msg1_conformance.py::TestSec2Envelope::test_unknown_top_level_key_ignored
 test/conformance/test_persona1_conformance.py::TestSec4NoPersonaMode::test_unsupported_persona_id_declines

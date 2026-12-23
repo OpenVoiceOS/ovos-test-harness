@@ -23,7 +23,7 @@ Coverage map (clause -> status against the pinned stack):
 - §7.1 route 1 one-off `ask` query is claimed and answered ......... green
 - §5   summon dispatch is answered (confirmation spoken) ........... green
 - §7.2 active persona claims a neutral (non-command) utterance ..... green
-- §7.4 Match.lang is the resolved language of the match ............ green
+- §7.4 dispatch carries the match language (not Match.lang itself) .. green
 - §8.1 handler speaks the response on `ovos.utterance.speak` ....... green
 - §3/§5 summon sets `session.persona_id` via updated_session ....... green
 - §6   release clears `session.persona_id` .......................... green

@@ -12,18 +12,11 @@ name: skills fleet routing
 # volume manageable and reduce the post-boot row-sweep tail without
 # weakening the assertion (every shard still boots all ~31 skills).
 #
-# NOT a required pull_request check. Booting ~31 real skills is expensive by
-# construction: every new skill's intent registration re-trains the shared
-# adapt/padatious/markov containers against ALL previously-registered
-# intents, so per-skill boot cost grows with fleet size (superlinear, not a
-# fixed per-skill constant). Locally this consistently takes 20-40 minutes.
-# On GitHub-hosted standard runners the identical code has been observed
-# consistently needing ~5h17m-5h37m of wall clock — confirmed NOT a hang
-# (job logs show real, correct PASSED/XFAILed progress through 50+ rows each
-# run, matching the local triage in FINDINGS.md exactly) but a genuine
-# compute-bound cost this runner class cannot clear inside GitHub's 360
-# minute per-job ceiling for hosted runners. Gating every PR on that would
-# block unrelated changes on an infra limit nobody merging a PR can fix.
+# NOT a required pull_request check. The fleet installs each skill from its
+# dev branch, and the claimant of a row differs between two boots of the same
+# driver (21 of 241 rows between two boots with the dev driver), so a red row
+# does not point at the pull request. In run 47850363223 the pytest time of a
+# shard was 10 min 43 s to 16 min 13 s, and a job took 14.5 to 20 minutes.
 # Runs on workflow_dispatch (on demand, e.g. before merging a change to
 # test/skills_fleet/ itself) and a weekly schedule instead — the same
 # pattern channel_compat.yml uses for its own expensive full-suite run.
@@ -40,8 +33,7 @@ on:
 jobs:
   fleet-routing:
     runs-on: ubuntu-latest
-    # See the module-level comment above for why this is generous: the
-    # observed cost is ~5h17m-5h37m per shard on this runner class.
+    # GitHub's ceiling for a job on a hosted runner.
     timeout-minutes: 360
     strategy:
       fail-fast: false
@@ -83,14 +75,15 @@ jobs:
           path: fleet-stack-freeze.txt
 
       - name: Run fleet routing suite (group ${{ matrix.group }}/4)
-        # pytest-timeout's per-test clock covers BOTH the module-scoped
-        # setup_module fixture (the full ~31-skill fleet boot) and the first
-        # test's own call phase, because xunit_setup_module_fixture runs as
-        # part of the first test item's setup. 21000s (5h50m) sits just
-        # inside the 360-minute job ceiling, leaving room for the install
-        # steps above.
+        # pytest-timeout gives each test its own clock, and the clock of the
+        # first test also runs setup_module, the fleet boot (max_wait 1800 s
+        # plus 63 s of settle). --timeout=2400 covers that boot. The session
+        # timeout is checked after each test, so a run ends at most 2400 s
+        # after 17400 s (5h30m in total), inside the 360-minute job ceiling
+        # with the install steps above.
         run: >-
           pytest test/skills_fleet/test_fleet_routing.py -v --tb=short -rxX
-          --timeout=21000 --timeout-method=thread
+          --timeout=2400 --timeout-method=thread
+          --session-timeout=17400
           --splits 4 --group ${{ matrix.group }}
           --splitting-algorithm least_duration

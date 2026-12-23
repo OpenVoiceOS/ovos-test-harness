@@ -19,7 +19,7 @@ Coverage map (clause -> status against current ovos-core):
 - §6.4 exactly one ``ovos.utterance.handled`` on a fallback ..... green
 - §6.1 per-skill query ``<skill_id>.fallback.ping`` ............. green (asserted on the broadcast trio)
 - §4   register on ``ovos.fallback.register`` ................... xfail (ovos.skills.fallback.register)
-- §4   ``session.fallback_handlers`` field ..................... xfail (no session field)
+- §4   ``session.fallback_handlers`` field ..................... test_session_conformance.py
 """
 import operator
 import time
@@ -27,7 +27,6 @@ from unittest import TestCase
 
 import pytest
 from ovos_bus_client.message import Message
-from ovos_bus_client.session import Session
 from ovos_utils.log import LOG
 
 from ovoscope import get_minicroft
@@ -47,17 +46,6 @@ FALLBACK_LOW = "ovos-fallback-pipeline-plugin-low"
 FALLBACK_HIGH = "ovos-fallback-pipeline-plugin-high"
 # matcher first, fallback last — fallback must not pre-empt a real match
 PIPELINE = [PADACIOSO_HIGH, FALLBACK_HIGH, FALLBACK_LOW]
-
-_HAS_FALLBACK_HANDLERS = "fallback_handlers" in Session("probe").serialize()
-# A spec-mandated session field that the installed bus-client does not carry
-# is a conformance failure, not an environment precondition — track it as a
-# strict xfail so it flips to a pass the moment the field lands.
-_requires_fallback_field = pytest.mark.xfail(
-    not _HAS_FALLBACK_HANDLERS,
-    reason="FALLBACK-1 MUST: the installed ovos-bus-client Session has no "
-           "fallback_handlers field",
-    strict=True,
-)
 
 _MC = None
 
@@ -204,11 +192,3 @@ class TestSec4Registration(TestCase):
         recs = capture(_MC, utterance("zxqw blah blah", "fb-spec-reg", PIPELINE), 5.0)
         # the spec-registered skill should be polled (appear as a pool member)
         self.assertTrue(any("spec.fb.skill" in t for t in types(recs)))
-
-    @_requires_fallback_field
-    def test_fallback_handlers_session_field(self):
-        """§4: ``session.fallback_handlers`` orders the pool when present; the
-        field is carried on the session (skipped until the field exists)."""
-        sess = Session("fb-field")
-        sess.lang = "en-US"
-        self.assertIn("fallback_handlers", sess.serialize())
