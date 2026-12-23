@@ -553,8 +553,8 @@ temporary directory; no orchestrator boots. A test that needs another instant
 patches `ScheduledEventService.now`. The clauses that bind an owner or an
 inventory holder and leave no artifact are `not-observable` in
 `test/meta/clause_ledger.tsv`, each with its reason. Needs
-`ovos-bus-client>=2.11.15a1`, the first release whose scheduler reads the owner
-from `context["skill_id"]`.
+`ovos-bus-client>=2.12.5a1`, the first release whose data cap leaves the request
+context out.
 
 | Class | Clause(s) | Asserts | Status |
 |-------|-----------|---------|--------|
@@ -563,9 +563,9 @@ from `context["skill_id"]`.
 | `TestSec31Timing` | §3.1, §9.A.1 | Exactly one of `at`, `in`, `every`, `local`. `until` and `count` on a one-shot, and a field of the wrong kind, are `invalid_record`. | green |
 | `TestSec32Instants` | §3.2 | An instant without an offset, or not RFC 3339, is `bad_instant` in `at`, `every.start` and `until`. | green |
 | `TestSec31DataCap` | §3.1 | `data` of exactly 16384 compact bytes is accepted and one byte more is `payload_too_large`. | green |
-| `TestSec31DataCap.test_the_cap_counts_utf8_bytes_not_escapes` | §3.1 | The cap counts UTF-8 bytes of the compact serialization. | **xfail** (the service counts the `\uXXXX` escape of each non-ASCII character) |
+| `TestSec31DataCap.test_the_cap_counts_utf8_bytes_not_escapes` | §3.1 | The cap counts UTF-8 bytes of the compact serialization. | green |
 | `TestSec31Misfire.test_misfire_all_is_invalid_record` | §3.1 | `misfire` is `late` or `skip`; any other value is `invalid_record`. | **xfail** (the service accepts `all`) |
-| `TestSec31ContextOutsideTheCap.test_a_large_context_does_not_count_against_the_data_cap` | §3.1 | The cap measures `data` only; a large context does not refuse a small `data`. | **xfail** (the service counts the context against the cap) |
+| `TestSec31ContextOutsideTheCap.test_a_large_context_does_not_count_against_the_data_cap` | §3.1 | The cap measures `data` only; a large context does not refuse a small `data`. | green |
 | `TestSec43MissedReport.test_fired_late_is_the_one_instant_fired` | §4.3 | `fired_late` is the one instant fired under `late`. | **xfail** (the service sends an array) |
 | `TestSec4BadRecurrence` | §4 | A malformed `every` or `local`, an unknown zone, empty `days`, and a series that ends before its first occurrence are `bad_recurrence`. | green |
 | `TestSec33Identity` | §3.3, §5.2 | The pair (`skill_id`, `id`) is one schedule: a repeat replaces, never adds; two owners may share an `id`. | green |
