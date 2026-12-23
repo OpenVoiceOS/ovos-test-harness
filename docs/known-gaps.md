@@ -453,27 +453,6 @@ No suite cites §5.4 (mouth shapes), and no test asserts it. The section entered
 
 - **`reason`:** `"OVOS-OCP-1 §4.3 MUST: 'issuing pause with nothing playing is a no-op, not an error'; the ovos-media player transitions to PAUSED on a bare pause request with no now-playing media."`
 
-## OVOS-PERSONA-1
-
-The summon / release / ask / list / check routes, the active-persona catch-all
-(§7.2), the handler speak contract (§8.1), and the `ovos.persona.*` discovery /
-broadcast surface (§8.5, §8.7, §11) are green against the pinned persona
-plugin. One gap has a strict xfail test here. The clause ledger lists the
-clauses that have no test, `Match.lang` (§7.4) among them.
-
-### §7.1: unsupported `persona_id` MUST decline
-
-- **Spec mandates:** when `session.persona_id` is set to a value the plugin
-  does not support, `match` returns `None` (let another stage handle it) — no
-  `persona:*` dispatch fires.
-
-- **Current impl:** the plugin still claims (`persona:query` / fallback)
-  instead of declining (ovos-persona#274).
-
-- **Test:** `TestSec4NoPersonaMode.test_unsupported_persona_id_declines`
-
-- **`reason`:** `"PERSONA-1 §7.1 MUST return None when session.persona_id is set to an UNSUPPORTED value; the plugin still claims (persona:query / fallback) instead of declining"`
-
 ## OVOS-COMMON-QUERY-1
 
 The discovery poll (§6.1 ping / §6.2 pong), the no-winner path (§9 → fallback,
@@ -557,20 +536,6 @@ No suite cites §3.7 (typed-slots transformers), and no test asserts it. The sec
 
 ## OVOS-SCHEDULER-1
 
-### §3.1: the `data` cap counts UTF-8 bytes
-
-- **Spec mandates:** `data` is "at most 16384 bytes when serialized as compact
-  UTF-8 JSON".
-
-- **Current impl:** `ovos-bus-client` measures `json.dumps(data,
-  separators=(",", ":"))` with its default `ensure_ascii`. A non-ASCII
-  character counts as a six-byte `\uXXXX` escape, so a payload of 16368 UTF-8
-  bytes made of `é` is refused with `payload_too_large`.
-
-- **Test:** `TestSec31DataCap.test_the_cap_counts_utf8_bytes_not_escapes`
-
-- **`reason`:** `"ovos-bus-client measures `data` with json.dumps' default ensure_ascii, so each non-ASCII character counts as a 6-byte \\uXXXX escape and a payload of 16368 UTF-8 bytes is refused; SCHEDULER-1 §3.1 caps the compact UTF-8 serialization"`
-
 ### §3.1: `misfire` accepts a value outside `late` and `skip`
 
 - **Spec mandates:** `misfire` is `late` (default) or `skip`; a scheduler
@@ -581,21 +546,7 @@ No suite cites §3.7 (typed-slots transformers), and no test asserts it. The sec
 
 - **Test:** `TestSec31Misfire.test_misfire_all_is_invalid_record`
 
-- **`reason`:** `"ovos-bus-client accepts misfire `all` and fires every missed occurrence; SCHEDULER-1 §3.1 lists only `late` and `skip`, and §9 requires a scheduler to validate every field of §3.1"`
-
-### §3.1: the context counts against the `data` cap
-
-- **Spec mandates:** the cap of 16384 bytes is "measured on `data`" (§3.1);
-  `payload_too_large` means `data` exceeds the cap (§4); the scheduler stores
-  what arrived (§3.5).
-
-- **Current impl:** `ovos-bus-client` also counts the message context against
-  the cap. A small `data` with a 17 kB context is refused with
-  `payload_too_large` ("context is 17057 bytes, the limit is 16384").
-
-- **Test:** `TestSec31ContextOutsideTheCap.test_a_large_context_does_not_count_against_the_data_cap`
-
-- **`reason`:** `"ovos-bus-client counts the message context against the data cap and refuses a small `data` with a 17 kB context as payload_too_large ('context is 17057 bytes'); SCHEDULER-1 §3.1 and §4 cap `data` only"`
+- **`reason`:** `"OpenVoiceOS/ovos-bus-client#476: ovos-bus-client accepts misfire `all` and fires every missed occurrence; SCHEDULER-1 §3.1 lists only `late` and `skip`, and §9 requires a scheduler to validate every field of §3.1"`
 
 ### §4.3: `fired_late` is one instant
 
@@ -608,7 +559,7 @@ No suite cites §3.7 (typed-slots transformers), and no test asserts it. The sec
 
 - **Test:** `TestSec43MissedReport.test_fired_late_is_the_one_instant_fired`
 
-- **`reason`:** `"ovos-bus-client sends `fired_late` as an array of instants; SCHEDULER-1 §4.3 says it is \"the instant fired under `late`\", one instant, and types `missed` as the array"`
+- **`reason`:** `"OpenVoiceOS/ovos-bus-client#499: ovos-bus-client sends `fired_late` as an array of instants; SCHEDULER-1 §4.3 says it is \"the instant fired under `late`\", one instant, and types `missed` as the array"`
 
   If the array is the intended shape, the text changes first (a specification
   change, which needs Miro's approval), and the test follows it.

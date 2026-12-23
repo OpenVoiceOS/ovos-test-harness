@@ -27,8 +27,8 @@ Coverage map (clause -> status against ovos-bus-client@dev):
 - §3.1 exactly one timing field; until/count only on recurrences ... green
 - §3.2 an instant without an offset is bad_instant ................ green
 - §3.1 the data cap of 16384 bytes ................................ green
-- §3.1 the cap counts UTF-8 bytes, not ASCII escapes ............... xfail
-- §3.1 the cap measures ``data`` only, not the context ............. xfail
+- §3.1 the cap counts UTF-8 bytes, not ASCII escapes ............... green
+- §3.1 the cap measures ``data`` only, not the context ............. green
 - §3.1 ``misfire`` is ``late`` or ``skip``; ``all`` is invalid ...... xfail
 - §4.3 ``fired_late`` is the one instant fired under ``late`` ....... xfail
 - §4   bad_recurrence for a malformed or empty recurrence ......... green
@@ -351,6 +351,7 @@ class TestSec31Misfire:
     """§3.1: ``misfire`` is ``late`` (default) or ``skip``."""
 
     @pytest.mark.xfail(strict=True, reason=(
+        "OpenVoiceOS/ovos-bus-client#476: "
         "ovos-bus-client accepts misfire `all` and fires every missed "
         "occurrence; SCHEDULER-1 §3.1 lists only `late` and `skip`, and §9 "
         "requires a scheduler to validate every field of §3.1"))
@@ -412,11 +413,6 @@ class TestSec31DataCap:
         record["data"]["k"] = "\u00e9" * 8189   # 16378 + 8 bytes of UTF-8
         assert rig().schedule(record).data["error"] == "payload_too_large"
 
-    @pytest.mark.xfail(strict=True, reason=(
-        "ovos-bus-client measures `data` with json.dumps' default ensure_ascii, "
-        "so each non-ASCII character counts as a 6-byte \\uXXXX escape and a "
-        "payload of 16368 UTF-8 bytes is refused; SCHEDULER-1 §3.1 caps the "
-        "compact UTF-8 serialization"))
     def test_the_cap_counts_utf8_bytes_not_escapes(self, rig):
         record = self._record(16384)
         record["data"]["k"] = "\u00e9" * 8184   # 16368 UTF-8 bytes + 8 = 16376
@@ -428,10 +424,6 @@ class TestSec31DataCap:
 class TestSec31ContextOutsideTheCap:
     """§3.1 caps ``data`` only; §3.5 has the scheduler store what arrived."""
 
-    @pytest.mark.xfail(strict=True, reason=(
-        "ovos-bus-client counts the message context against the data cap and "
-        "refuses a small `data` with a 17 kB context as payload_too_large "
-        "('context is 17057 bytes'); SCHEDULER-1 §3.1 and §4 cap `data` only"))
     def test_a_large_context_does_not_count_against_the_data_cap(self, rig):
         record = {"id": "a", "event": "sk.go", "at": "2031-03-29T07:30:00+01:00",
                   "data": {"k": 1}}
@@ -972,6 +964,7 @@ class TestSec43MissedReport:
         assert len(r.of_type("sk.go")) == 1 and len(r.of_type(MISSED)) == 1
 
     @pytest.mark.xfail(strict=True, reason=(
+        "OpenVoiceOS/ovos-bus-client#499: "
         "ovos-bus-client sends `fired_late` as an array of instants; "
         "SCHEDULER-1 §4.3 says it is \"the instant fired under `late`\", "
         "one instant, and types `missed` as the array"))

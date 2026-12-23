@@ -48,7 +48,9 @@ git+https://github.com/OpenVoiceOS/ovos-workshop@dev
 # (SESSION-1 §2.4, SESSION-2 §5.1).
 # 2.11.47a1 is the first release whose Session.deserialize resolves a carrier
 # with no session_id to "default" (SESSION-1 §3.1).
-ovos-bus-client>=2.11.47a1
+# 2.12.5a1 is the first release whose scheduler caps `data` in UTF-8 bytes and
+# leaves the request context out of the cap (SCHEDULER-1 §3.1).
+ovos-bus-client>=2.12.5a1
 # pipeline engines (workshop-9-compatible)
 # adapt @dev carries the None-blacklist guard (#47): the INTENT-3 e2e registers a
 # keyword intent for a session whose blacklisted_intents/blacklisted_skills are
@@ -99,7 +101,9 @@ git+https://github.com/OpenVoiceOS/ovos-common-query-pipeline-plugin@dev
 #   (summon sets it, release clears it) pass on an orchestrator that ignores
 #   the field. The release also carries ovos-persona#192 (PIPELINE-1 §8
 #   done-signal for persona:* handlers).
-ovos-persona>=0.9.4a1
+#   0.10.1a1 is the first release that declines an unsupported persona_id
+#   (PERSONA-1 §7.1).
+ovos-persona>=0.10.1a1
 # TRANSFORM-1 reference implementers (test_transform1_plugins_conformance.py),
 # driven at the transformer-service level:
 #   ovos-utterance-plugin-cancel — the §3.2/§8.1 utterance transformer
