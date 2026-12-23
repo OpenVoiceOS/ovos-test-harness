@@ -78,7 +78,7 @@ def test_a_handler_on_both_names_runs_once(request, legacy, spec, emit_on):
     """A component that subscribes one handler to both names acts once."""
     if emit_on in RESHAPED:
         request.applymarker(pytest.mark.xfail(strict=True, reason=(
-            "the mirror guard of ovos-spec-tools compares the payload, and the "
+            "OpenVoiceOS/ovos-spec-tools#248: the mirror guard compares the payload, and the "
             "bridge changes it for this pair, so the handler runs twice")))
     bus = FakeBus(modernize=True, emit_legacy=True)
     received = []
