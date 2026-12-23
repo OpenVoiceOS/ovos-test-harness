@@ -453,27 +453,6 @@ No suite cites §5.4 (mouth shapes), and no test asserts it. The section entered
 
 - **`reason`:** `"OVOS-OCP-1 §4.3 MUST: 'issuing pause with nothing playing is a no-op, not an error'; the ovos-media player transitions to PAUSED on a bare pause request with no now-playing media."`
 
-## OVOS-PERSONA-1
-
-The summon / release / ask / list / check routes, the active-persona catch-all
-(§7.2), the handler speak contract (§8.1), and the `ovos.persona.*` discovery /
-broadcast surface (§8.5, §8.7, §11) are green against the pinned persona
-plugin. One gap has a strict xfail test here. The clause ledger lists the
-clauses that have no test, `Match.lang` (§7.4) among them.
-
-### §7.1: unsupported `persona_id` MUST decline
-
-- **Spec mandates:** when `session.persona_id` is set to a value the plugin
-  does not support, `match` returns `None` (let another stage handle it) — no
-  `persona:*` dispatch fires.
-
-- **Current impl:** the plugin still claims (`persona:query` / fallback)
-  instead of declining (ovos-persona#274).
-
-- **Test:** `TestSec4NoPersonaMode.test_unsupported_persona_id_declines`
-
-- **`reason`:** `"PERSONA-1 §7.1 MUST return None when session.persona_id is set to an UNSUPPORTED value; the plugin still claims (persona:query / fallback) instead of declining"`
-
 ## OVOS-COMMON-QUERY-1
 
 The discovery poll (§6.1 ping / §6.2 pong), the no-winner path (§9 → fallback,

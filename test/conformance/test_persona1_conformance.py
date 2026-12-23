@@ -27,7 +27,7 @@ Coverage map (clause -> status against the pinned stack):
 - §8.1 handler speaks the response on `ovos.utterance.speak` ....... green
 - §3/§5 summon sets `session.persona_id` via updated_session ....... green
 - §6   release clears `session.persona_id` .......................... green
-- §7.1 unsupported persona_id -> None .............................. xfail (still claims via persona:query / fallback)
+- §7.1 unsupported persona_id -> None .............................. green
 - §11  summon broadcasts `ovos.persona.activated` .................. green
 - §11  dismiss broadcasts `ovos.persona.dismissed` ................. green
 - §8.5 out-of-band `ovos.persona.query` -> `ovos.persona.answer` ... green
@@ -36,7 +36,6 @@ Coverage map (clause -> status against the pinned stack):
 import time
 from unittest import TestCase
 
-import pytest
 from ovos_bus_client.message import Message
 from ovos_utils.log import LOG
 
@@ -181,10 +180,6 @@ class TestSec4NoPersonaMode(TestCase):
                          f"persona stage claimed in no-persona mode: {types(recs)}")
         self.assertIn("ovos.utterance.handled", types(recs))
 
-    @pytest.mark.xfail(strict=True,
-                       reason="PERSONA-1 §7.1 MUST return None when session.persona_id "
-                              "is set to an UNSUPPORTED value; the plugin still claims "
-                              "(persona:query / fallback) instead of declining")
     def test_unsupported_persona_id_declines(self):
         """§7.1 MUST: when ``session.persona_id`` is a value the plugin does not
         support, ``match`` returns ``None`` (let another stage handle it) — no

@@ -157,6 +157,7 @@ test/conformance/test_persona1_conformance.py::TestSec11DismissBroadcast::test_d
 test/conformance/test_persona1_conformance.py::TestSec3PersonaIdField::test_active_persona_id_is_claimed
 test/conformance/test_persona1_conformance.py::TestSec3PersonaIdField::test_summon_sets_session_persona_id
 test/conformance/test_persona1_conformance.py::TestSec4NoPersonaMode::test_no_persona_declines_neutral
+test/conformance/test_persona1_conformance.py::TestSec4NoPersonaMode::test_unsupported_persona_id_declines
 test/conformance/test_persona1_conformance.py::TestSec5Summon::test_summon_broadcasts_activated
 test/conformance/test_persona1_conformance.py::TestSec5Summon::test_summon_is_claimed
 test/conformance/test_persona1_conformance.py::TestSec5Summon::test_summon_speaks_confirmation
@@ -213,6 +214,3 @@ test/conformance/test_gui1_conformance.py::TestSec42Messages::test_value_set_car
 test/conformance/test_fallback_ping_wire_twin.py::TestCanonicalPingReachesLegacyOnlySubscriber::test_canonical_ping_reaches_the_legacy_subscriber_via_the_twin
 
 [xpass]
-# testing's pinned persona plugin already declines an unsupported persona_id;
-# the suite's strict xfail documents a dev-stack gap that does not hold here.
-test/conformance/test_persona1_conformance.py::TestSec4NoPersonaMode::test_unsupported_persona_id_declines

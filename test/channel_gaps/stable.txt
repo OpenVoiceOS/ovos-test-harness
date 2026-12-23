@@ -191,6 +191,7 @@ test/conformance/test_persona1_conformance.py::TestSec11DismissBroadcast::test_d
 test/conformance/test_persona1_conformance.py::TestSec3PersonaIdField::test_active_persona_id_is_claimed
 test/conformance/test_persona1_conformance.py::TestSec3PersonaIdField::test_summon_sets_session_persona_id
 test/conformance/test_persona1_conformance.py::TestSec4NoPersonaMode::test_no_persona_declines_neutral
+test/conformance/test_persona1_conformance.py::TestSec4NoPersonaMode::test_unsupported_persona_id_declines
 test/conformance/test_persona1_conformance.py::TestSec5Summon::test_summon_broadcasts_activated
 test/conformance/test_persona1_conformance.py::TestSec5Summon::test_summon_is_claimed
 test/conformance/test_persona1_conformance.py::TestSec5Summon::test_summon_speaks_confirmation

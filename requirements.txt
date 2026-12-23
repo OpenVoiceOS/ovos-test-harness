@@ -101,7 +101,9 @@ git+https://github.com/OpenVoiceOS/ovos-common-query-pipeline-plugin@dev
 #   (summon sets it, release clears it) pass on an orchestrator that ignores
 #   the field. The release also carries ovos-persona#192 (PIPELINE-1 §8
 #   done-signal for persona:* handlers).
-ovos-persona>=0.9.4a1
+#   0.10.1a1 is the first release that declines an unsupported persona_id
+#   (PERSONA-1 §7.1).
+ovos-persona>=0.10.1a1
 # TRANSFORM-1 reference implementers (test_transform1_plugins_conformance.py),
 # driven at the transformer-service level:
 #   ovos-utterance-plugin-cancel — the §3.2/§8.1 utterance transformer

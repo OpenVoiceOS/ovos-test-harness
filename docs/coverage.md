@@ -506,7 +506,7 @@ orchestrator driving the `ovos-persona-pipeline-plugin`, with a throwaway
 | Class | Clause(s) | Asserts | Status |
 |-------|-----------|---------|--------|
 | `TestSec3PersonaIdField` | §3 | `persona_id` is the session-resident field identifying the active persona. | green |
-| `TestSec4NoPersonaMode.test_unsupported_persona_id_declines` | §4, §7.1 | With no persona active, the persona stage returns `None` on a neutral utterance; an unsupported `persona_id` declines. | green / **xfail** (unsupported `persona_id` still claims via `persona:query`/fallback instead of declining) |
+| `TestSec4NoPersonaMode` | §4, §7.1 | With no persona active, the persona stage returns `None` on a neutral utterance; an unsupported `persona_id` declines. | green |
 | `TestSec5Summon` | §5, §7.1 | A summon utterance is detected and claimed during match, sets `session.persona_id`, and its dispatch is answered (confirmation spoken). | green |
 | `TestSec6Dismiss` | §6, §7.1 | A release intent is detected during match and clears `session.persona_id`. | green |
 | `TestSec7MatchContract` | §7.1, §7.2 | Embedded persona commands (ask/list/check) are claimed; an active persona claims a neutral (non-command) utterance; the dispatch carries the match language. No test checks `Match.lang` (§7.4): ovos-core writes the `lang` of the dispatch. | green |
