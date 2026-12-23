@@ -411,6 +411,19 @@ def test_check_treats_a_whitespace_note_as_empty(tmp_path):
     assert _has_line(done.stderr, _key(rows[0]), "status gap needs a note")
 
 
+def test_check_refuses_an_escaped_quote_in_a_note(tmp_path):
+    ledger, corpus, rows = _base(tmp_path)
+    rows[0].update(status="gap", note='No test sends `lang: "x"`.')
+    _write(ledger, rows)
+    assert "escaped quote" not in _check(ledger, corpus).stderr
+    rows[0]["note"] = rows[0]["note"].replace('"', '\\"')
+    _write(ledger, rows)
+    done = _check(ledger, corpus)
+    assert done.returncode == 1
+    assert _has_line(done.stderr, _key(rows[0]),
+                     'note has an escaped quote: write " without a backslash')
+
+
 def test_check_names_both_lines_of_a_duplicated_key(tmp_path):
     ledger, corpus, rows = _base(tmp_path)
     rows = rows + [dict(rows[0])]

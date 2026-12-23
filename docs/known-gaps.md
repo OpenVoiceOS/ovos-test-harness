@@ -456,9 +456,10 @@ No suite cites §5.4 (mouth shapes), and no test asserts it. The section entered
 ## OVOS-PERSONA-1
 
 The summon / release / ask / list / check routes, the active-persona catch-all
-(§7.2), `Match.lang` (§7.4), the handler speak contract (§8.1), and the
-`ovos.persona.*` discovery / broadcast surface (§8.5, §8.7, §11) are green
-against the pinned persona plugin. One behavior gap remains.
+(§7.2), the handler speak contract (§8.1), and the `ovos.persona.*` discovery /
+broadcast surface (§8.5, §8.7, §11) are green against the pinned persona
+plugin. One gap has a strict xfail test here. The clause ledger lists the
+clauses that have no test, `Match.lang` (§7.4) among them.
 
 ### §7.1: unsupported `persona_id` MUST decline
 
@@ -467,7 +468,7 @@ against the pinned persona plugin. One behavior gap remains.
   `persona:*` dispatch fires.
 
 - **Current impl:** the plugin still claims (`persona:query` / fallback)
-  instead of declining.
+  instead of declining (ovos-persona#274).
 
 - **Test:** `TestSec4NoPersonaMode.test_unsupported_persona_id_declines`
 
@@ -498,6 +499,7 @@ The chain semantics (§1 run-to-completion, §4 ascending-priority order), the
 per-type IO contracts (§3.2 utterance, §3.3 metadata, §3.4 intent-capture
 enrichment), error handling (§7), the `<type>_transformer_ids` stamp (§1.3),
 and cancellation (§8.1) are green against the ovos-core transformer services.
+The clause ledger lists the parts of §7 and §8 that no test covers.
 The §5.1 preference fields make the round trip on the wire. Three behavior
 gaps remain.
 

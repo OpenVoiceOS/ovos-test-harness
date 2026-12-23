@@ -329,7 +329,7 @@ sees what the service natively emits.
 
 | Class | Clause(s) | Asserts | Status |
 |-------|-----------|---------|--------|
-| `TestSec5UtteranceEmission` | §5 | After transcription, the service emits `ovos.utterance.handle` carrying `utterances` + `lang`. | green |
+| `TestSec5UtteranceEmission` | §5 | After transcription, the service emits `ovos.utterance.handle` carrying `utterances` + `lang`. No test checks that `lang` is the language of the decoder. | green |
 | `TestSec52SessionAssignment` | §5.2 | The service assigns a session in `context.session` on every emission. | green |
 | `TestSec51LanguageResolution.test_language_resolution_precedence` | §5.1 | The STT input language is resolved as `session.detected_lang` > `session.request_lang` > `session.lang` (first present wins). | **xfail** (reads `stt_context`/the deployment config, not the session) |
 | `TestSec6CaptureSignals` | §6.1, §6.2 | Capture start emits `ovos.listener.record.started`; capture end emits `ovos.listener.record.ended`. | green |
@@ -383,7 +383,7 @@ full divergence note.
 | `TestSec6Poll.test_ping_rebroadcast_per_utterance` | §6.1 | A NEW per-utterance contest pings before broadcasting. | **xfail** (plugin pings only at load; never re-broadcasts during match) |
 | `TestSec3ReservedIntent.test_dispatch_topic_is_reserved_common_query` | §3 | The reserved `common_query` intent name dispatches on `<pipeline_id>:common_query`. | **xfail** (legacy `question:action.<skill_id>`; contest crashes) |
 | `TestSec7AnswerCollection.test_full_answer_request_topic` | §7.1 | After the poll closes, the plugin requests full answers via `<skill_id>:common_query`; `.test_full_answer_response_collected` (the skill answers on `<skill_id>.common_query.response`) is green. | **xfail** (request topic; response topic is green) |
-| `TestSec9And10WinningContest.test_match_skill_id_is_pipeline_id` / `.test_match_slots_answer` | §9, §10 | A winning answer yields a `Match` whose `skill_id` is the plugin's own `pipeline_id` and whose `slots.answer` carries the answer; `.test_winning_contest_speaks` (the handler speaks it) is green. | **xfail** (skill_id/slots.answer legacy shape; speak is green) |
+| `TestSec9And10WinningContest.test_match_skill_id_is_pipeline_id` / `.test_match_slots_answer` | §9, §10 | A winning answer yields a `Match` whose `skill_id` is the plugin's own `pipeline_id` and whose `slots.answer` carries the answer; `.test_winning_contest_speaks` (the answer is spoken) is green. The skill speaks it after a dispatch to it, and §10 wants the plugin to speak. | **xfail** (skill_id/slots.answer legacy shape; speak is green) |
 | `TestSec9NoWinnerReachesFallback` | §9, §14 | No surviving answer yields `match` returning `None`, so the utterance reaches fallback with no spurious speak. | green |
 
 ## OVOS-INTENT-1 — `test_intent1_conformance.py`
@@ -489,7 +489,7 @@ driven on a `FakeBus` through `ovoscope.OCPPlayerHarness` with a
 | `TestSec3StateModel` | §3.1, §3.2, §3.3 | `PlayerState`/`MediaState` are fixed enumerations; loop/shuffle modes are tracked; a single writer emits idempotently (no re-emit on the same state). | green |
 | `TestSec41Namespace` | §4.1 | All player traffic is namespaced under `ovos.common_play.`. | green |
 | `TestSec43ControlRequests.test_pause_is_noop_with_no_media` | §4.3 | Pause/resume/stop transition the player; next/stop are no-ops with no media. | green / **xfail** (pause with no media transitions to PAUSED instead of no-op) |
-| `TestSec44StateReports` | §4.4 | The player announces state transitions on `…player.state` and media changes on `…media.state`. | green |
+| `TestSec44StateReports` | §4.4 | The player announces state transitions on `…player.state`. The `…media.state` test does not test the player: the stub backend of ovoscope sends that message. `…track.state` has no test. | green |
 | `TestSec6Introspection` | §6 | SEI introspection responds (informative; the MPRIS bridge itself is not bus-observable on a `FakeBus`). | green |
 | `TestSec7Stop` | §7 | A stop dispatch transitions now-playing to STOPPED. | green |
 | `TestSec5SessionScoping.test_now_playing_is_scoped_per_session` | §5 | The Virtual Media Player is per session; a pause for one session MUST NOT affect another. | **xfail** (single global player; see [known-gaps.md](known-gaps.md)) |
@@ -509,7 +509,7 @@ orchestrator driving the `ovos-persona-pipeline-plugin`, with a throwaway
 | `TestSec4NoPersonaMode.test_unsupported_persona_id_declines` | §4, §7.1 | With no persona active, the persona stage returns `None` on a neutral utterance; an unsupported `persona_id` declines. | green / **xfail** (unsupported `persona_id` still claims via `persona:query`/fallback instead of declining) |
 | `TestSec5Summon` | §5, §7.1 | A summon utterance is detected and claimed during match, sets `session.persona_id`, and its dispatch is answered (confirmation spoken). | green |
 | `TestSec6Dismiss` | §6, §7.1 | A release intent is detected during match and clears `session.persona_id`. | green |
-| `TestSec7MatchContract` | §7.1, §7.2 | Embedded persona commands (ask/list/check) are claimed; an active persona claims a neutral (non-command) utterance; `Match.lang` is the resolved match language. | green |
+| `TestSec7MatchContract` | §7.1, §7.2 | Embedded persona commands (ask/list/check) are claimed; an active persona claims a neutral (non-command) utterance; the dispatch carries the match language. No test checks `Match.lang` (§7.4): ovos-core writes the `lang` of the dispatch. | green |
 | `TestSec8Handler` | §8.1 | The persona handler generates a response and emits it on `ovos.utterance.speak`. | green |
 | `TestSec87Discovery` | §8.5, §8.7, §11 | The plugin responds to `ovos.persona.query`/`ovos.persona.list`, and broadcasts `ovos.persona.activated`/`ovos.persona.dismissed`. | green |
 | `TestSec11DismissBroadcast` | §11 | A persona dismissed from a session broadcasts `ovos.persona.dismissed`. | green |
@@ -534,9 +534,9 @@ transformers injected into each service's loaded set.
 | `TestSec4Ordering` | §4 | A chain runs in ascending priority order (lower number first). | green |
 | `TestPerTypeContract` | §1.1 | A transformer is a `(type, transformer_id)` pair over the six defined types. | green |
 | `TestSec30Lang.test_lang_is_a_threaded_parameter` | §3.0 | A bidirectional `lang` parameter is threaded through every chain (audio/utterance/dialog/TTS). | **xfail** (installed templates take no `lang` parameter) |
-| `TestSec7ErrorHandling` | §7 | A raising transformer is caught and treated as if it returned its input unchanged; a wrong-shape return is treated like a raise. | green |
+| `TestSec7ErrorHandling` | §7 | A raising transformer is caught and treated as if it returned its input unchanged; after a wrong-shape return the output is still a list and a dict. No test checks that it is the prior output. | green |
 | `TestSec13SelfIdentification` | §1.3 | A transformer stamps its own id onto `<type>_transformer_ids` on every Message it touches. | green |
-| `TestSec8Cancellation` | §8.1 | A transformer signals cancellation via `canceled`/`cancel_reason`, which propagate through the chain; the orchestrator stamps `cancel_by`. | green |
+| `TestSec8Cancellation` | §8.1 | A transformer signals cancellation via `canceled`/`cancel_reason`, which propagate through the chain; the orchestrator stamps `cancel_by`. No test checks that a plugin sets `cancel_reason` itself, because the chain runner adds a missing one. | green |
 | `TestSec5PerSessionOverrides.test_session_carries_override_fields` | §5.1 | A session that names a chain for a type carries it on the wire as an array of strings, and a consumer reads the same chain back. A session that names no chain omits the field or sends an empty array. This is the wire round trip, not chain selection. | green |
 | `TestSec5PerSessionOverrides.test_session_denylist_suppresses_a_transformer` | §5.2, §5.3 | A transformer named in the session's `blacklisted_utterance_transformers` does not run for that session. | **xfail** (no runner reads the §5 session fields) |
 
@@ -736,6 +736,7 @@ non-normative are not in the ledger. The columns are:
 - `tests`: the test ids that test the clause, separated by one space. A test
   id has no space.
 - `note`: one line of free text. A status that needs a reason has a note.
+  Write `"` without a backslash. `check` refuses `\"`.
 
 A row can stop after `tests`, or after `status`. The missing fields read as
 empty. `sync` writes rows without trailing empty fields.
@@ -747,11 +748,20 @@ test keeps its `[...]` suffix.
 The statuses are:
 
 - `todo`: the clause is not yet reviewed.
-- `tested`: at least one test in `tests` tests the clause.
+- `tested`: at least one test in `tests` tests the clause. The note names a
+  mutant that turns such a test red, or says that the current code breaks the
+  clause. A note without either has no proof yet. The word "Untested" starts
+  the part of the clause that no test covers.
 - `gap`: no test tests the clause, and the clause can be tested.
 - `not-observable`: the clause cannot be seen on the bus or from outside the
   component.
 - `not-a-clause`: the row names a keyword and states no obligation.
+
+A row that repeats a specific MUST of another section is a clause. This
+includes a bullet of a conformance summary list and a cell of a field table.
+It gets its own status, and its note can name the section that it repeats. A
+definition, a reason, a scope statement, or a pointer that only says "conform
+to" another section or specification is `not-a-clause`.
 
 ```
 python tools/clause_ledger.py sync                  # one line per clause

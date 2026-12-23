@@ -214,6 +214,8 @@ def row_problems(row):
         problems.append(f"status {status} must not name a test id")
     if status in NEEDS_NOTE and not note.strip():
         problems.append(f"status {status} needs a note")
+    if '\\"' in note:
+        problems.append('note has an escaped quote: write " without a backslash')
     if field != field.strip() or "  " in field:
         problems.append("tests field has leading, trailing or double spaces")
     for test in sorted(set(tests), key=tests.index):
