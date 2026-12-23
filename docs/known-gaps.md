@@ -557,20 +557,6 @@ No suite cites §3.7 (typed-slots transformers), and no test asserts it. The sec
 
 ## OVOS-SCHEDULER-1
 
-### §3.1: the `data` cap counts UTF-8 bytes
-
-- **Spec mandates:** `data` is "at most 16384 bytes when serialized as compact
-  UTF-8 JSON".
-
-- **Current impl:** `ovos-bus-client` measures `json.dumps(data,
-  separators=(",", ":"))` with its default `ensure_ascii`. A non-ASCII
-  character counts as a six-byte `\uXXXX` escape, so a payload of 16368 UTF-8
-  bytes made of `é` is refused with `payload_too_large`.
-
-- **Test:** `TestSec31DataCap.test_the_cap_counts_utf8_bytes_not_escapes`
-
-- **`reason`:** `"ovos-bus-client measures `data` with json.dumps' default ensure_ascii, so each non-ASCII character counts as a 6-byte \\uXXXX escape and a payload of 16368 UTF-8 bytes is refused; SCHEDULER-1 §3.1 caps the compact UTF-8 serialization"`
-
 ### §3.1: `misfire` accepts a value outside `late` and `skip`
 
 - **Spec mandates:** `misfire` is `late` (default) or `skip`; a scheduler
@@ -582,20 +568,6 @@ No suite cites §3.7 (typed-slots transformers), and no test asserts it. The sec
 - **Test:** `TestSec31Misfire.test_misfire_all_is_invalid_record`
 
 - **`reason`:** `"ovos-bus-client accepts misfire `all` and fires every missed occurrence; SCHEDULER-1 §3.1 lists only `late` and `skip`, and §9 requires a scheduler to validate every field of §3.1"`
-
-### §3.1: the context counts against the `data` cap
-
-- **Spec mandates:** the cap of 16384 bytes is "measured on `data`" (§3.1);
-  `payload_too_large` means `data` exceeds the cap (§4); the scheduler stores
-  what arrived (§3.5).
-
-- **Current impl:** `ovos-bus-client` also counts the message context against
-  the cap. A small `data` with a 17 kB context is refused with
-  `payload_too_large` ("context is 17057 bytes, the limit is 16384").
-
-- **Test:** `TestSec31ContextOutsideTheCap.test_a_large_context_does_not_count_against_the_data_cap`
-
-- **`reason`:** `"ovos-bus-client counts the message context against the data cap and refuses a small `data` with a 17 kB context as payload_too_large ('context is 17057 bytes'); SCHEDULER-1 §3.1 and §4 cap `data` only"`
 
 ### §4.3: `fired_late` is one instant
 
