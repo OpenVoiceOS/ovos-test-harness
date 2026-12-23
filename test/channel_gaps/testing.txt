@@ -43,6 +43,10 @@ test/conformance/test_stop1_conformance.py
 # this channel pins ovos-bus-client below 2.0, before the scheduler service
 # and client of SCHEDULER-1 existed, so the suite cannot import them.
 test/conformance/test_scheduler1_conformance.py
+# the scheduler service came with ovos-bus-client 2.x, and the topic bridge of
+# FakeBus with an ovos-utils that this channel does not pin.
+test/migration/test_legacy_scheduler_topics.py
+test/migration/test_migration_pairs.py
 
 [tests]
 # testing's pinned ovoscope (0.13.1) predates the lean-boot extra_pipelines=

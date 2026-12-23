@@ -71,9 +71,9 @@ topics are emitted, so every clause is green.
 | `TestSec5EffectivePipeline` | §5.1 | A known stage in `session.pipeline` matches & dispatches. An unknown `pipeline_id` is skipped, not aborted. | green |
 | `TestSec53BlacklistBackstop` | §5.3 | A match whose `skill_id` is in `session.blacklisted_skills` is suppressed (orchestrator backstop). Utterance still terminates. | green |
 | `TestSec95EndMarker` | §6.4, §9.5 | Exactly one `ovos.utterance.handled` per utterance on the no-match and stop terminal paths. | green |
-| `TestSec7Dispatch` | §7, §7.1 | Dispatch topic is exactly `<skill_id>:<intent_name>`. `data.utterance` forwarded verbatim. `context.skill_id` and `context.pipeline_id` stamped. | green |
+| `TestSec7Dispatch` | §7, §7.1 | Dispatch topic is exactly `<skill_id>:<intent_name>`. `data.utterance` forwarded verbatim. `context.skill_id` and the exact `context.pipeline_id` stamped. | green |
 | `TestSec8HandlerTrio` | §8.1 | An accepted dispatch gets one `ovos.intent.handler.start` before it, then exactly one `ovos.intent.handler.complete` and no `error`. The end marker follows (§6.1, §6.4). | green |
-| `TestSec91Entry` | §9.1 | An utterance fed on `ovos.utterance.handle` runs the lifecycle to the end-marker. | green |
+| `TestSec91Entry` | §9.1 | An utterance fed on `ovos.utterance.handle` runs the lifecycle to the end-marker. One fed on the legacy `recognizer_loop:utterance` dispatches its intent once. | green |
 | `TestSec92Matched` | §9.2 | A successful match emits `ovos.intent.matched`. | green |
 | `TestSec93Unmatched` | §9.3 | No-match emits `ovos.intent.unmatched` before the end-marker. | green |
 | `TestSec96Speak` | §9.6 | A handler that speaks emits `ovos.utterance.speak` after its dispatch, with the session, the `utterance_id` and the `skill_id` of the dispatch. | green |
@@ -639,6 +639,26 @@ Every cell also asserts its own pins: the bindings the skill venv actually
 made, and whether the core venv canonicalizes at registration. A release that
 quietly changes either fails as a wrong-vintage error rather than turning the
 red cell green.
+
+---
+
+## Legacy topics in the migration window (`test/migration/`)
+
+Not a conformance suite. During the migration window a component may use the
+legacy or the specified name of an event, and both must work.
+
+| Suite | Asserts |
+|-------|---------|
+| `test_migration_pairs.py` | For each pair in `ovos_spec_tools.messages.MIGRATION_MAP`: an emission on either name reaches a subscriber on each name once, with the payload in the shape of that name. One handler on both names runs once: **xfail** for the four emissions whose payload the bridge changes (`detach_intent`, `ovos.intent.deregister`, `ovos.intent.enable`, `ovos.intent.disable`), because the mirror guard of ovos-spec-tools compares payloads. With the bridge off, nothing crosses. |
+| `test_legacy_scheduler_topics.py` | The `mycroft.scheduler.*` topics on the OVOS-SCHEDULER-1 service: a one-shot, a repeat and its removal, a name that is scheduled again, an update, and `get_event`. |
+
+The pairs run on a `FakeBus`, so they prove delivery. They do not prove that the
+component behind a topic acts on the legacy name. That needs a cell under
+`test/backcompat/`, and `test/meta/untested-migration-topics.txt` lists the
+topics that have none.
+
+The stable and testing channels do not run these two suites, because the
+packages that they pin have no topic bridge and no scheduler service.
 
 ---
 

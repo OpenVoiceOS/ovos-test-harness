@@ -198,8 +198,11 @@ class TestSec7Dispatch(TestCase):
         self.assertEqual(self._dispatch().context.get("skill_id"), GREET_SKILL_ID)
 
     def test_pipeline_id_stamped(self):
-        """The orchestrator MUST stamp ``context['pipeline_id']`` on dispatch (§7.1)."""
-        self.assertTrue(self._dispatch().context.get("pipeline_id"))
+        """The orchestrator MUST stamp ``context['pipeline_id']`` on dispatch
+        (§7.1). It is the single id of the plugin (§3), also when the session
+        names one of its confidence tiers."""
+        self.assertEqual(self._dispatch().context.get("pipeline_id"),
+                         PADACIOSO_HIGH.removesuffix("-high"))
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -244,6 +247,15 @@ class TestSec91Entry(TestCase):
                         {"source": "A", "destination": "B"})
         recs = capture(_MC, entry, 4.0)
         self.assertIn("ovos.utterance.handled", types(recs))
+
+    def test_the_legacy_entry_topic_opens_one_round(self):
+        """During the migration window a client that still emits
+        ``recognizer_loop:utterance`` gets its intent, once."""
+        entry = utterance("hello", "p1-legacy-entry", [PADACIOSO_HIGH])
+        entry.msg_type = "recognizer_loop:utterance"
+        seq = types(capture(_MC, entry, 4.0))
+        self.assertEqual(seq.count(GREET_INTENT), 1, seq)
+        self.assertEqual(seq.count("ovos.utterance.handled"), 1, seq)
 
 
 class TestSec92Matched(TestCase):
