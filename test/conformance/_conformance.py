@@ -53,7 +53,6 @@ ENTRY_TOPIC = SpecMessage.UTTERANCE.value  # "ovos.utterance.handle"
 
 
 _NAMESPACE_STACK: List[object] = []
-_SENTINEL = object()
 
 # The REAL back-compat flags (ovos-bus-client client.py, ovos-utils
 # fakebus.py): emitting a legacy topic also emits the ovos.* spec one when
@@ -94,10 +93,9 @@ def use_spec_namespace(dual_emit: bool = True):
     """
     cfg = Configuration()
     ws = cfg.get("websocket", {})
-    _NAMESPACE_STACK.append({k: ws.get(k, _SENTINEL) for k in _WS_FLAG_KEYS})
-    ws = cfg.setdefault("websocket", {})
-    for k in _WS_FLAG_KEYS:
-        ws[k] = dual_emit
+    _NAMESPACE_STACK.append({k: ws.get(k, True) for k in _WS_FLAG_KEYS})
+    # a write into the nested dict is lost at the next merge of the config
+    cfg["websocket"] = {**ws, **{k: dual_emit for k in _WS_FLAG_KEYS}}
 
 
 def reset_namespace():
@@ -108,15 +106,8 @@ def reset_namespace():
     """
     if not _NAMESPACE_STACK:
         return
-    previous = _NAMESPACE_STACK.pop()
     cfg = Configuration()
-    ws = cfg.setdefault("websocket", {})
-    for k in _WS_FLAG_KEYS:
-        val = previous[k]
-        if val is _SENTINEL:
-            ws.pop(k, None)
-        else:
-            ws[k] = val
+    cfg["websocket"] = {**cfg.get("websocket", {}), **_NAMESPACE_STACK.pop()}
 
 PADACIOSO_HIGH = "ovos-padacioso-pipeline-plugin-high"
 STOP_HIGH = "ovos-stop-pipeline-plugin-high"
