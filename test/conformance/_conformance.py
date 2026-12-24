@@ -95,9 +95,8 @@ def use_spec_namespace(dual_emit: bool = True):
     cfg = Configuration()
     ws = cfg.get("websocket", {})
     _NAMESPACE_STACK.append({k: ws.get(k, _SENTINEL) for k in _WS_FLAG_KEYS})
-    ws = cfg.setdefault("websocket", {})
-    for k in _WS_FLAG_KEYS:
-        ws[k] = dual_emit
+    # a write into the nested dict is lost at the next merge of the config
+    cfg["websocket"] = {**ws, **{k: dual_emit for k in _WS_FLAG_KEYS}}
 
 
 def reset_namespace():
@@ -110,13 +109,14 @@ def reset_namespace():
         return
     previous = _NAMESPACE_STACK.pop()
     cfg = Configuration()
-    ws = cfg.setdefault("websocket", {})
+    ws = {**cfg.get("websocket", {}), **previous}
+    cfg["websocket"] = {k: v for k, v in ws.items() if v is not _SENTINEL}
+    # a merge that does not copy the layers has put the flags into the default
+    # layer, and the merged section is that same dict
+    live = cfg["websocket"]
     for k in _WS_FLAG_KEYS:
-        val = previous[k]
-        if val is _SENTINEL:
-            ws.pop(k, None)
-        else:
-            ws[k] = val
+        if previous[k] is _SENTINEL:
+            live.pop(k, None)
 
 PADACIOSO_HIGH = "ovos-padacioso-pipeline-plugin-high"
 STOP_HIGH = "ovos-stop-pipeline-plugin-high"
