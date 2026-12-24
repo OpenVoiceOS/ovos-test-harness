@@ -53,6 +53,7 @@ ENTRY_TOPIC = SpecMessage.UTTERANCE.value  # "ovos.utterance.handle"
 
 
 _NAMESPACE_STACK: List[object] = []
+_SENTINEL = object()
 
 # The REAL back-compat flags (ovos-bus-client client.py, ovos-utils
 # fakebus.py): emitting a legacy topic also emits the ovos.* spec one when
@@ -93,7 +94,7 @@ def use_spec_namespace(dual_emit: bool = True):
     """
     cfg = Configuration()
     ws = cfg.get("websocket", {})
-    _NAMESPACE_STACK.append({k: ws.get(k, True) for k in _WS_FLAG_KEYS})
+    _NAMESPACE_STACK.append({k: ws.get(k, _SENTINEL) for k in _WS_FLAG_KEYS})
     # a write into the nested dict is lost at the next merge of the config
     cfg["websocket"] = {**ws, **{k: dual_emit for k in _WS_FLAG_KEYS}}
 
@@ -106,8 +107,16 @@ def reset_namespace():
     """
     if not _NAMESPACE_STACK:
         return
+    previous = _NAMESPACE_STACK.pop()
     cfg = Configuration()
-    cfg["websocket"] = {**cfg.get("websocket", {}), **_NAMESPACE_STACK.pop()}
+    ws = {**cfg.get("websocket", {}), **previous}
+    cfg["websocket"] = {k: v for k, v in ws.items() if v is not _SENTINEL}
+    # a merge that does not copy the layers has put the flags into the default
+    # layer, and the merged section is that same dict
+    live = cfg["websocket"]
+    for k in _WS_FLAG_KEYS:
+        if previous[k] is _SENTINEL:
+            live.pop(k, None)
 
 PADACIOSO_HIGH = "ovos-padacioso-pipeline-plugin-high"
 STOP_HIGH = "ovos-stop-pipeline-plugin-high"
