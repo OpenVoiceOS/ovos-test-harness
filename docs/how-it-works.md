@@ -1,151 +1,89 @@
-# How it works — the `requirements.txt`-driven install model
+# How it works
+<!-- agent-hint
+covers: the requirements.txt install model, the installed stack, the freeze artifacts
+source: requirements.txt, .github/workflows/integration.yml, .github/workflows/backcompat_matrix.yml, .github/workflows/channel_compat.yml, .github/workflows/skills_fleet.yml, test/channel_compat/install_channel.sh
+generated: no
+verify: python3 docs/check_examples.py
+see: ci.md
+-->
 
-The defining design choice of `ovos-test-harness` is that it is not a
-package. There is no `setup.py`, no `pyproject.toml`, no `pip install .`, and
-no `.[test]` extra. The harness installs the exact stack under test from
-[`requirements.txt`](../requirements.txt), and that file is the specification
-of which implementation is being proven conformant to the
-[`OpenVoiceOS/architecture`](https://github.com/OpenVoiceOS/architecture)
-specs.
+This page explains how the harness installs the stack that it tests.
 
-## `requirements.txt` is the combo selector
+## A flat requirements file
 
-Every line in `requirements.txt` pins one repo of the integrated spec stack
-to an explicit git ref, or a published version. The block below is
-**illustrative**, not a copy of the live file — it shows the shape of a
-mid-flight combo PR, pinning several unmerged branches at once. The live
-[`requirements.txt`](../requirements.txt) is the only source of truth for
-what CI actually installs today:
+The harness has no `setup.py` and no `pyproject.toml`. You do not install it with `pip install .`.
+You install [`requirements.txt`](../requirements.txt), and that file is the list of what a run tests.
 
-```
-# core with STOP-1 + PIPELINE-1 conformance source (combined integration branch)
-git+https://github.com/OpenVoiceOS/ovos-core@test/spec-stack-integration-proof
-# INTENT-4 producer (emits ovos.intent.register.* etc.)
-git+https://github.com/OpenVoiceOS/ovos-workshop@feat/intent-4-producer
-# session spec fields (active_handlers / converse_handlers / response_mode)
-git+https://github.com/OpenVoiceOS/ovos-bus-client@feat/session-spec-fields
-# pipeline engines (workshop-9-compatible)
-git+https://github.com/OpenVoiceOS/ovos-adapt-pipeline-plugin@fix/allow-ovos-workshop-9
-git+https://github.com/OpenVoiceOS/ovos-padatious-pipeline-plugin@fix/allow-ovos-workshop-9
-# fixture skills (ovos-workshop cap lifted to <10)
-git+https://github.com/OpenVoiceOS/ovos-skill-parrot@fix/allow-ovos-workshop-10
-git+https://github.com/OpenVoiceOS/ovos-skill-fallback-unknown@fix/allow-ovos-workshop-10
-git+https://github.com/OpenVoiceOS/ovos-skill-count@fix/allow-ovos-workshop-10
-git+https://github.com/OpenVoiceOS/ovos-skill-hello-world@fix/allow-ovos-workshop-10
-# e2e harness lib
-git+https://github.com/OpenVoiceOS/ovoscope@fix/none-iter-guard
-# published spec vocabulary
-ovos-spec-tools>=0.16.1a2
-# pipeline engine fallback + test deps
-padacioso
-pytest
-pytest-json-report
-```
+A flat list keeps the resolver from changing the stack. Suppose the harness were a package with a `test` extra.
+A package in the stack could cap another package below the version of the branch under test.
+pip would then install an older published release, and the run would test a different stack.
+With a direct git ref for a package, the run installs the code of that ref.
 
-On a real PR, CI installs that and only that. The combination under trial is
-encoded as data, in version control, reviewable in a diff, not buried in a CI
-matrix or a tox config.
+Most lines are git refs that follow the `dev` branch of a repository. Some lines are version floors on a published package.
+Both kinds move, and transitive dependencies also move. Two runs on two days can install different commits.
 
-## The problem it solves: resolver downgrade
+## What the file installs
 
-The reason this is a flat `requirements.txt` rather than a package with a
-`[test]` extra is the pip resolver downgrade problem.
+| Requirement | Role in the test |
+|-------------|------------------|
+| `ovos-core` | The orchestrator: the utterance pipeline and the stop, converse and fallback pipelines |
+| `ovos-workshop` | Skill base classes |
+| `ovos-bus-client` | `Message`, `Session` and the reference scheduler |
+| `ovos-adapt-pipeline-plugin` | Keyword intent engine |
+| `ovos-padatious-pipeline-plugin` | Template intent engine |
+| `nebulento` | Template intent engine |
+| `palavreado` | Keyword intent engine |
+| `ovos-m2v-pipeline` | Template intent engine |
+| `linha-fina` | Template intent engine |
+| `ovos-markov-pipeline-plugin` | Template intent engine |
+| `padacioso` | The template matcher that drives most intent tests |
+| `ovos-skill-parrot` | Test skill for the converse round trip |
+| `ovos-skill-fallback-unknown` | Test skill for the fallback pipeline |
+| `ovos-skill-count` | Test skill |
+| `ovos-skill-hello-world` | Test skill |
+| `ovos-common-query-pipeline-plugin` | The common query pipeline under test |
+| `ovos-persona` | The persona pipeline under test |
+| `ovos-utterance-plugin-cancel` | Utterance transformer under test |
+| `ahocorasick-ner` | Intent transformer under test |
+| `kw-template-matcher` | Intent transformer under test |
+| `ovos-solver-failure-plugin` | The solver that backs a test persona |
+| `ovos-ocp-pipeline-plugin` | Media discovery pipeline under test |
+| `ovoscope` | The test driver that boots a minicroft and captures the bus |
+| `ovos-gui` | The GUI service under test |
+| `ovos-spec-tools` | Topic names and shared types of the specifications |
+| `ovos-plugin-manager` | The transformer services under test |
+| `ovos-dinkum-listener` | The audio input service under test |
+| `ovos-audio` | The audio output service under test |
+| `pytest` | Test runner |
+| `pytest-json-report` | JSON report of a run |
 
-Imagine the conformance suites shipped as `ovos-test-harness`, a package
-with the stack listed under `[project.optional-dependencies].test`,
-installed with `pip install .[test]`. The dependency surface would look
-like this:
+The workflows install more packages on top of this file.
+The [`integration` workflow](../.github/workflows/integration.yml) adds `pytest-timeout`, `ovos-media>=2.0.1a1` and `ovos-messagebus`.
+The OCP-1 suite needs `ovos-media`.
 
-```
-ovos-test-harness[test]
-  → ovos-core@<some branch>
-       → ovos-workshop (its own pinned range, e.g. <0.9)
-  → ovos-workshop@<branch under test, version 0.9.x>
-```
+The channel job does not install this file as it is.
+`test/channel_compat/install_channel.sh` installs the versions that a release channel pins and fills in the rest.
+The mixed-version matrix builds its own virtual environments with `test/backcompat/build_venvs.sh`.
+[ci.md](ci.md) describes both.
 
-Now `ovos-core`'s metadata caps `ovos-workshop<0.9`, but the whole point of
-the run is to prove the branch at `ovos-workshop 0.9.x`. pip's job is to
-find a consistent set, and the cheapest consistent set is to downgrade
-`ovos-workshop` to a published `<0.9`, silently dropping the branch you are
-trying to prove. Your conformance run would then test a stack that does not
-exist in the combination you care about, and would report green or red for
-the wrong reason.
+## Record of a run
 
-A flat `requirements.txt` of fully-pinned git refs avoids this:
+Each workflow saves what it installed as an artifact:
 
-- Every package the run depends on is named with an exact ref, so pip has no
-  free variable to optimize. It installs the listed ref of each repo, in
-  order.
-- There is no local package whose metadata reintroduces a version range
-  that pip could satisfy by downgrading a sibling.
-- The intra-stack version caps (for example an `ovos-workshop<9` ceiling in
-  a pipeline plugin) are dealt with up front by pinning a branch that lifts
-  the cap. See the `fix/allow-ovos-workshop-*` refs above. The resolver
-  never gets to resolve against your intent.
+| Workflow | Artifact |
+|----------|----------|
+| `integration.yml` | `stack-freeze` |
+| `channel_compat.yml` | `stack-freeze-<channel>`, `constraints-<channel>` |
+| `backcompat_matrix.yml` | `venv-freeze-<job>`, `constraints-<job>` for the channel cells |
+| `skills_fleet.yml` | `fleet-stack-freeze-<group>` |
 
-The resolver is never handed the freedom to re-resolve or downgrade
-anything. That is the line repeated in the file's own header comment, and it
-is the entire reason the harness is structured this way.
+To run the same stack again, install the versions and commits in the freeze file.
+For a test that must not move, put a commit hash after `@` in place of a branch name.
 
-## Why determinism matters for conformance
+## One ref per repository
 
-A conformance verdict is meaningful only if it can be traced back to a known
-stack. Because every line in `requirements.txt` pins one explicit ref:
-
-- pip is never handed the freedom to re-resolve or downgrade a sibling, so a
-  green or red verdict is about the combination named in the diff, not about
-  whatever a flat dependency resolve happened to land on.
-- A reviewer reading a harness PR sees exactly which implementation is being
-  certified, because it is the literal content of `requirements.txt`.
-
-Most entries are git branch refs (`@dev`, `@feat/...`), not shas, so they
-move: a run today and a run next week can install different commits at the
-same ref, and are not guaranteed to reproduce bit-for-bit. Two things keep
-that honest instead of hiding it:
-
-- **Every run uploads a `pip freeze` artifact** (`stack-freeze.txt` in
-  `integration.yml`, `venv-freeze.txt` in `backcompat_matrix.yml`) recording
-  exactly what was installed. A red run is reproducible by installing that
-  freeze, even after the branch it was pinned to has since moved.
-- **Pin to an explicit `@<sha>`** instead of a branch name for any
-  certification that must reproduce exactly on demand — `requirements.txt`
-  accepts a commit sha anywhere it accepts a branch name, at the cost of
-  needing a manual bump when the branch under test moves.
-
-This is what makes the harness usable as the proof-of-conformance gate. A
-green run is a statement about a named, traceable stack, with the exact
-resolved versions on file, even though the stack itself is a set of moving
-targets by design (see [testing-combos.md](testing-combos.md#the-pr-driven-workflow)).
-
-## What the install actually contains
-
-| Pinned line | What it contributes to the trial |
-|-------------|----------------------------------|
-| `ovos-core` | The orchestrator under test: the utterance lifecycle (PIPELINE-1) and the in-core stop / converse / fallback pipelines (STOP-1 / CONVERSE-1 / FALLBACK-1). |
-| `ovos-workshop` | Skill base classes, the INTENT-4 registration producer, the PIPELINE-1 §8 handler-lifecycle trio, and the §9.6 `ovos.utterance.speak` dual-emit. |
-| `ovos-bus-client` | `Message`, `Session`, and the SESSION-1/2 spec session fields that the suites assert (`active_handlers`, `converse_handlers`, `fallback_handlers`, `response_mode`). |
-| `ovos-adapt-pipeline-plugin`, `ovos-padatious-pipeline-plugin` | Native intent matchers, present so the effective-pipeline ordering clauses run against real engines. |
-| `padacioso` | The pure-python matcher the suites prefer, deterministic on a `FakeBus`, with no native build, registered directly with `ovoscope.register_padatious_intent`. |
-| `ovos-skill-parrot`, `-fallback-unknown`, `-count`, `-hello-world` | Real fixture skills that drive the converse round-trip and the fallback catch-all. |
-| `ovoscope` | The bus-capture / assertion engine (`get_minicroft`, `register_padatious_intent`) the suites are built on. |
-| `ovos-spec-tools` | The published spec vocabulary. Tests import topic names from `SpecMessage` so assertions are spec-traceable. |
-| `pytest`, `pytest-json-report` | The test runner and a machine-readable report format for CI. |
-
-## The cost: one ref per repo
-
-The same property that gives the determinism, one explicit package per
-name, imposes the framework's one limitation: two branches of the same repo
-cannot both be installed. pip installs a single `ovos-core`, a single
-`ovos-workshop`, and so on. To compare or combine two in-flight branches of
-one repo, you merge them into a combined branch and pin that. This is
-covered in [testing-combos.md](testing-combos.md#the-single-ref-per-repo-limitation).
-
-## See also
-
-- [testing-combos.md](testing-combos.md) — using this model to validate
-  cross-repo branch combinations via PRs.
-- [ci.md](ci.md) — the workflow that performs the install and runs the
-  suite.
+pip installs one version of each package name. You cannot install two branches of one repository in the same run.
+[Testing branch combinations](testing-combos.md#one-ref-per-repository) gives the way around that.
 
 ---
-[← Overview](overview.md) · [Home](../README.md) · [Testing branch combinations →](testing-combos.md)
+[← Overview](overview.md) · [Home](index.md) · [Testing branch combinations →](testing-combos.md)

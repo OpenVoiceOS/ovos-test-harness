@@ -1,35 +1,29 @@
-# Coverage — spec-to-suite traceability matrix
+# Coverage
+<!-- agent-hint
+covers: the status of each spec clause by suite, the xfail count tool, the clause tool and the clause ledger
+source: test/conformance, test/meta/architecture.sha, test/meta/clause_ledger.tsv, tools/xfail_count.py, tools/must_clauses.py, tools/clause_ledger.py
+generated: no
+verify: python3 docs/check_examples.py
+see: known-gaps.md
+-->
 
-This is the authoritative record of which
-[`OpenVoiceOS/architecture`](https://github.com/OpenVoiceOS/architecture)
-specs the harness proves conformance against. For each implemented suite it
-lists which spec sections are asserted and at what status.
+This page records which [`OpenVoiceOS/architecture`](https://github.com/OpenVoiceOS/architecture)
+specs the harness tests, which sections each suite asserts, and the status of each.
 
 Status legend:
 
-- **green** — the pinned stack satisfies the clause. The test asserts the
-  spec behavior and passes.
-- **xfail** — a documented conformance gap (see [known-gaps.md](known-gaps.md)).
-  The test asserts the spec behavior. The current implementation still does
-  the legacy thing. It flips to a pass automatically when the implementation
-  lands.
-- **skip** — the clause needs a component that the stack under test does
-  not hold (a bridge, a render adapter). The row names the component.
+- **green**: the stack meets the clause. The test asserts the spec behaviour and passes.
+- **xfail**: a known gap (see [known-gaps.md](known-gaps.md)). The test asserts the spec behaviour,
+  and the stack does not meet it.
+- **skip**: the clause needs a component that the stack under test does not hold, such as a bridge.
+  The row names the component.
 
 ## Top-level matrix
 
-The pinned corpus (`test/meta/architecture.sha`) carries 23 specs. Twenty-one of
-them have a conformance suite; OVOS-INSTALL-1 and
-OVOS-TOOLS-1 have none. Every spec has its own
-`## OVOS-...` detail section below, and `test/meta/` reads both the count and
-the section list off the pinned spec corpus, so a spec cannot be added upstream
-without forcing a row here. SESSION-1 and SESSION-2 share one suite. INTENT-4
-is covered by both an orchestrator suite and a per-plugin
-registration-compliance suite.
-
-`OVOS-USER-ID-1` is not tracked here: no such document exists among the
-ratified `OpenVoiceOS/architecture` specs, so there is nothing to trace
-suite coverage against.
+The pinned corpus (`test/meta/architecture.sha`) carries 23 specs. 21 of them have a conformance suite.
+OVOS-INSTALL-1 and OVOS-TOOLS-1 have none. Every spec has its own `## OVOS-...` section below.
+`test/meta/` reads the count and the section list from the pinned corpus, so this page holds a section for each spec.
+SESSION-1 and SESSION-2 share one suite. INTENT-4 has a suite for the orchestrator and a suite for each plugin.
 
 | Architecture spec | Spec ID | Suite | Status |
 |-------------------|---------|-------|--------|
@@ -63,8 +57,7 @@ suite coverage against.
 
 *Utterance Lifecycle and Pipeline Specification.* Asserts the §11
 conformance clauses and the message-shape rules against the ovos-core
-orchestrator. During the namespace transition, both the legacy and the spec
-topics are emitted, so every clause is green.
+orchestrator. No test of this suite has an `xfail` mark.
 
 | Class | Clause(s) | Asserts | Status |
 |-------|-----------|---------|--------|
@@ -75,52 +68,47 @@ topics are emitted, so every clause is green.
 | `TestSec8HandlerTrio` | §8.1 | An accepted dispatch gets one `ovos.intent.handler.start` before it, then exactly one `ovos.intent.handler.complete` and no `error`. The end marker follows (§6.1, §6.4). | green |
 | `TestSec91Entry` | §9.1 | An utterance fed on `ovos.utterance.handle` runs the lifecycle to the end-marker. One fed on the legacy `recognizer_loop:utterance` dispatches its intent once. | green |
 | `TestSec92Matched` | §9.2 | A successful match emits `ovos.intent.matched`. | green |
-| `TestSec93Unmatched` | §9.3 | No-match emits `ovos.intent.unmatched` before the end-marker. | green |
+| `TestSec93Unmatched` | §9.3 | No-match emits `ovos.intent.unmatched`. No test checks that it comes before the end-marker. | green |
 | `TestSec96Speak` | §9.6 | A handler that speaks emits `ovos.utterance.speak` after its dispatch, with the session, the `utterance_id` and the `skill_id` of the dispatch. | green |
 | `TestSec64Cancelled` | §6.4 | A `context['canceled']` utterance emits `ovos.utterance.cancelled`, terminates once, and never dispatches. | green |
 | `TestSec81HandlerError` | §8.1 | A raising handler gets exactly one `ovos.intent.handler.error` and no `complete`, before the end-marker. The utterance still terminates with exactly one end-marker. | green |
 
 ## OVOS-STOP-1 — `test_stop1_conformance.py`
 
-`test_stop1_dual_emit_off_conformance.py` runs a subset of these clauses with the legacy bridge off.
-
 *Stop Pipeline Plugin Specification.* Asserts the §9 conformance clauses
-and the §8 bus surface against ovos-core's in-process stop pipeline.
-Deterministic on a `FakeBus`.
+and the §8 bus surface against the in-process stop pipeline of ovos-core, on a `FakeBus`.
+`test_stop1_dual_emit_off_conformance.py` runs a subset of these clauses with the legacy bridge off.
 
 | Class | Clause(s) | Asserts | Status |
 |-------|-----------|---------|--------|
 | `TestSec5GlobalStop` | §3.1, §4.1 step 1, §5.1, §5.3 | A generic `stop` with empty active handlers terminates once and broadcasts `ovos.stop` one time. | green |
 | `TestSec5GlobalStop.test_global_stop_dispatch_topic` | §3.1, §5.2 | Global stop dispatched on `<pipeline_id>:global_stop` of the stop plugin. | green |
-| `TestSec42PingPong.test_ping_broadcast_topic` / `.test_pong_reply_from_active_skill` | §4.1 step 2, §4.2 | With active handlers, the stop plugin broadcasts `ovos.stop.ping` and collects `ovos.stop.pong`; only a skill that pongs `can_handle: True` is dispatched the targeted stop. | green (ovos-core#932) |
-| `TestSec43PerSkillStop` | §4.1 step 3, §4.3, §4 | An active skill yields a targeted `<skill_id>.stop` (not the broadcast). No active skill escalates to the `ovos.stop` global. | green |
+| `TestSec42PingPong.test_ping_broadcast_topic` / `.test_pong_reply_from_active_skill` | §4.1 step 2, §4.2 | With active handlers, the stop plugin broadcasts `ovos.stop.ping` and collects `ovos.stop.pong`. Only a skill that pongs `can_handle: True` is dispatched the targeted stop. | green |
+| `TestSec43PerSkillStop` | §4.1 step 3, §4.3, §4 | An active skill yields a targeted `<skill_id>:stop` (not the broadcast). No active skill escalates to the `ovos.stop` global. | green |
 | `TestSec31Declines` | §3.1, §4.2 | An utterance with no stop vocabulary gives no stop and no ping. `ovos.stop.ping` is a reply of the utterance: its source and destination are swapped. | green |
 | `TestSec41Candidates` | §4.1 | A positive pong from a skill that is not active selects nothing. The plugin's own entry is not a stop target, and a list that holds only that entry gives the global stop. | green |
 | `TestSec6Session` | §3.2, §4.1, §6.2, §6.3 | A targeted stop removes only its target from `active_handlers`, and a global stop removes each skill entry. Explicit global vocabulary gives the global stop (advisory: §3.2 is a SHOULD). A blacklisted skill and a blacklisted `<skill_id>:stop` get no stop, and a session with no candidate left gives no stop of any kind. | green |
-| `TestSec2ReservedName.test_reserved_stop_registration_not_dispatched` | §2 (+ INTENT-4 §5.3 / PIPELINE-1 §7.3) | A registration naming the reserved `stop` is malformed and must not become matchable. | **xfail** (core does not reject it) |
+| `TestSec2ReservedName.test_reserved_stop_registration_not_dispatched` | §2 (+ INTENT-4 §5.3 / PIPELINE-1 §7.3) | A registration naming the reserved `stop` is malformed and must not become matchable. | **xfail** (the `padacioso` engine indexes it from the legacy registration topic) |
 
 ## OVOS-INTENT-4 — `test_intent4_conformance.py`
 
 *Intent and Entity Registration Bus Contract.* Asserts the §11 conformance
-clauses and the §4 registration bus surface. ovos-core does not yet expose
-this bus contract. Registration is the legacy in-process
-`padatious:register_intent`, and introspection is the legacy
-`intent.service.intent.get`. Most registration clauses are xfail and flip
-green when the contract lands.
+clauses and the §4 registration bus surface. The suite drives the `padacioso`
+pipeline, a template engine. One clause is xfail: keyword registration (§5).
 
 | Class | Clause(s) | Asserts | Status |
 |-------|-----------|---------|--------|
 | `TestSec2FireAndForget` | §2 | A registration is fire-and-forget — no `.response`, ack, or error event. | green |
-| `TestSec5KeywordRegistration.test_spec_keyword_registration_is_matchable` | §5 | `ovos.intent.register.keyword` makes an intent matchable. | **xfail** (legacy `padatious:register_intent`) |
-| `TestSec6TemplateRegistration` | §6 | `ovos.intent.register.template` makes an intent matchable. | **xfail** (legacy `padatious:register_intent`) |
+| `TestSec5KeywordRegistration.test_spec_keyword_registration_is_matchable` | §5 | `ovos.intent.register.keyword` makes an intent matchable. | **xfail** (the suite drives a template engine, and the test payload has no required vocabulary) |
+| `TestSec6TemplateRegistration` | §6 | `ovos.intent.register.template` makes an intent matchable. | green |
 | `TestSec7EntityRegistration` | §7, §2 | `ovos.entity.register` value-set hint is accepted with no ack/error. | green |
 | `TestSec82Deregister` | §8.2 | `ovos.intent.deregister` removes one intent. | green |
-| `TestSec83EntityDeregister` | §8.3 | `ovos.entity.deregister` removes one entity. | green |
+| `TestSec83EntityDeregister` | §8.3 | `ovos.entity.deregister` draws no error event. No test checks that the entity is removed. | green |
 | `TestSec84SkillDeregister` | §8.4 | `ovos.skill.deregister` removes a whole skill's intents. | green |
-| `TestSec85Disable` | §8.5 | `ovos.intent.disable` suppresses an intent. | **xfail** |
+| `TestSec85Disable` | §8.5 | `ovos.intent.disable` suppresses an intent. | green |
 | `TestSec85Enable` | §8.5 | `ovos.intent.enable` re-arms a disabled intent. | green |
-| `TestSec10Introspection` | §10.1, §10.2 | `ovos.intent.list` / `ovos.intent.describe` introspection responds. | **xfail** (legacy `intent.service.intent.get`) |
-| `TestSec53MalformedRejection` | §2, §3.2, §5.3, §6.2 | A malformed registration (no `samples` / empty value-set) draws no ack/error and is not indexed; a later well-formed registration on the same skill still matches (no crash/corruption). The §5.3 WARN-log rule is not bus-observable. | green |
+| `TestSec10Introspection` | §10.1, §10.2 | `ovos.intent.list` / `ovos.intent.describe` introspection responds. | green |
+| `TestSec53MalformedRejection` | §2, §3.2, §5.3, §6.2 | A template registration with no `samples` draws no ack and no error. After it, and after an entity with an empty value-set, a well-formed registration on the same skill matches. No test checks that the malformed payload is not indexed. The §5.3 WARN-log rule is not bus-observable. | green |
 | `TestSec8DeregisterUnregistered` | §8 | Deregistering a never-registered skill is a no-op — no ack/error, and a later well-formed registration still matches. | green |
 
 ## OVOS-INTENT-4 (per-plugin) — `test_intent4_plugins_conformance.py`
@@ -141,17 +129,17 @@ nebulento, padatious, m2v, linha-fina, markov) consume
 
 | Plugin | Engine | `test_spec_registration_is_matchable` | `test_legacy_registration_still_matches` |
 |--------|--------|----------------------------------------|-------------------------------------------|
-| adapt | keyword | **xfail** (kept `@dev`, load-bearing for the INTENT-3 suite. §5 consumer not on `@dev`) | green |
-| palavreado | keyword | green (`@dev`, adoption merged) | green |
-| padacioso | template | **xfail** (kept `@dev`, load-bearing `PADACIOSO_HIGH` driver. §6 consumer not on `@dev`) | green |
-| nebulento | template | green (`@dev`, adoption merged) | green |
-| padatious | template | green (`@feat/intent-4-adoption`) | green |
-| m2v | template | green (`@feat/intent-4-adoption`, prototype mode, real `minishlab/potion-base-2M`) | green |
-| linha-fina | template | green (`@dev`, adoption merged) | green |
-| markov | template | green (`@dev`, adoption merged) | green |
+| adapt | keyword | green | green |
+| palavreado | keyword | green | green |
+| padacioso | template | green | green |
+| nebulento | template | green | green |
+| padatious | template | green | green |
+| m2v | template | green | green |
+| linha-fina | template | green | green |
+| markov | template | green | green |
 
-Only the adapt and padacioso spec tests are xfail. Both are deliberately
-kept `@dev` because they are load-bearing for the orchestrator suites.
+No entry of `PLUGINS` marks a test as `xfail`. The m2v case runs in prototype mode with
+the model `minishlab/potion-base-2M`.
 
 ## OVOS-CONVERSE-1 — `test_converse1_conformance.py`
 
@@ -164,25 +152,26 @@ pipeline.
 | `TestSec3Activation` | §3 | Dispatching to a converse-capable skill records it as an active converse owner of the session. | green |
 | `TestSec4ConverseRoundTrip` | §4, §6.4 | An active owner consumes the follow-up via `converse:skill` before normal matching. Parrot echoes it. Terminates once. | green |
 | `TestSec4Decline` | §4 | With no active owner, converse declines and the utterance falls through to the normal pipeline (no `converse:skill`). | green |
-| `TestSec21OwnerOrdering.test_most_recent_owner_first` | §2.1 | Re-activating an owner moves it to the head of `active_skills` (index 0). | green |
-| `TestSec21OwnerOrdering.test_converse_handlers_reflects_owner` | §2.1 | `session.converse_handlers` carries the active owner head-first. | green |
+| `TestSec21OwnerOrdering.test_most_recent_owner_first` | §2.1 | The owner that is activated last is at the head of `active_skills` (index 0). | green |
+| `TestSec21OwnerOrdering.test_converse_handlers_reflects_owner` | §2.1 | `session.converse_handlers` contains the active owner. No test checks its position. | green |
 
 ## OVOS-FALLBACK-1 — `test_fallback1_conformance.py`
 
-`test_solvers_conformance.py` asserts the contract against the shipped reference fallback skill, and against the reference question solver for OVOS-PERSONA-1.
+*Fallback Pipeline Plugin Specification.* Driven by the
+`ovos-skill-fallback-unknown` catch-all skill (priority 100). The fallback stage
+follows the matcher, so it runs only on a no-match.
 
-`test_fallback_ping_wire_twin.py` checks the two names of the fallback ping: ovos-core emits the legacy name `ovos.skills.fallback.ping`, a `FallbackSkill` subscribes to the legacy name only, and the `FakeBus` of ovos-utils delivers a message on `ovos.fallback.ping` to that subscriber one time.
-
-*Fallback Pipeline Plugin Specification.* Driven by the real
-`ovos-skill-fallback-unknown` priority-100 catch-all, pinned after the
-matcher so it only runs on a no-match.
+`test_solvers_conformance.py` asserts the contract against the reference fallback skill, and against the
+reference question solver for OVOS-PERSONA-1. `test_fallback_ping_wire_twin.py` checks the two names of the
+fallback ping: ovos-core emits the legacy name `ovos.skills.fallback.ping`, a `FallbackSkill` subscribes to the
+legacy name only, and the `FakeBus` of ovos-utils delivers a message on `ovos.fallback.ping` to that subscriber one time.
 
 | Class | Clause(s) | Asserts | Status |
 |-------|-----------|---------|--------|
 | `TestSec5FallbackOrdering` | §5, §6.4, §6 | Fallback fires only after matchers decline. The query (ping) precedes any handler dispatch. | green |
-| `TestSec6QueryResponse` | §6.1, §6.2, §6.4 | The query cycle emits `ovos.skills.fallback.ping`/`.pong`. The chosen skill emits `<skill_id>.response`. Terminates once. | green |
-| `TestSec5Priority` | §5 | The pool is queried in registered-priority ascending order (lower number = higher confidence first). | green |
-| `TestSec4Registration.test_spec_register_topic_consumed` | §4 | Registering on `ovos.fallback.register` makes the handler poolable. | **xfail** (core consumes `ovos.skills.fallback.register`) |
+| `TestSec6QueryResponse` | §6.1, §6.2, §6.4 | The query cycle emits `ovos.skills.fallback.ping`/`.pong`. The chosen skill emits `ovos.skills.fallback.<skill_id>.response`. Terminates once. | green |
+| `TestSec5Priority` | §5 | Two registrations keep their `priority` in the registry of the fallback service. No test checks the order in which the service offers an utterance. | green |
+| `TestSec4Registration.test_spec_register_topic_consumed` | §3.1 | Registering on `ovos.fallback.register` makes the handler poolable. | **xfail** (core consumes `ovos.skills.fallback.register`. The test also registers no real skill and runs no stage for its priority, so it cannot pass) |
 
 ## OVOS-SESSION-1 / OVOS-SESSION-2 — `test_session_conformance.py`
 
@@ -195,20 +184,24 @@ names and their legacy carriers are both asserted.
 | Class | Owning spec clause | Asserts | Status |
 |-------|--------------------|---------|--------|
 | `TestActiveHandlerRecency` | PIPELINE-1 §7.1 | Dispatch records the skill in the session's active list (echoed on the response). Re-activation is head-first dedup. | green |
-| `TestActiveHandlerRecency.test_active_handlers_spec_field` | PIPELINE-1 §7.1 | `session.active_handlers` carries the dispatched skill head-first. | green |
+| `TestActiveHandlerRecency.test_active_handlers_spec_field` | PIPELINE-1 §7.1 | `session.active_handlers` contains the dispatched skill. | green |
 | `TestConverseOwnerOrdering` | CONVERSE-1 §2.1 | Converse owners ordered most-recently-activated first. | green |
-| `TestConverseOwnerOrdering.test_converse_handlers_spec_field` | CONVERSE-1 §2.1 | `session.converse_handlers` mirrors that ordering. | green |
+| `TestConverseOwnerOrdering.test_converse_handlers_spec_field` | CONVERSE-1 §2.1 | `session.converse_handlers` contains the active owner. | green |
 | `TestResponseMode.test_get_response_enable_sets_response_state` | CONVERSE-1 §2.2 | Enabling get-response marks the skill RESPONSE. Disabling clears it back to INTENT. | green |
 | `TestResponseMode.test_response_mode_spec_field` | CONVERSE-1 §2.2 | `session.response_mode` names the owner holding response mode. | green |
 | `TestFallbackHandlersField` | FALLBACK-1 §4 | `session.fallback_handlers` is carried on the session. | green |
 | `TestUpdatedSessionEcho` | SESSION-2 §2, §2.6 | The echoed session keeps the entry `session_id`. A pipeline-side mutation rides forward on the response. | green |
-| `TestSec26HandlerBoundaryMutation` | SESSION-2 §2.6 | A handler-boundary mutation made through `SessionManager.get(message)` rides `forward`/`reply`/`response`, and the same on `CollectionMessage`/`GUIMessage`; a mutation with no derived Message has no bus-visible effect; `SessionManager.bind` pins the round session for later `get`/derivation calls and refuses a non-store default-shaped session or a session-id mismatch. Needs `ovos-bus-client>=2.11.4a1` and `ovos-spec-tools>=1.10.4a1` (`SessionManager.bind`). | green |
-| `TestPreSpecSessionSyncShim` | SESSION-2 §5.1, §2.2, §2.7 | The retiring pre-spec `ovos.session.sync` push, folded by `SessionManager.handle_session_sync` rather than any core-side handler: a default-session push carried in `data["session"]` or `context["session"]` replaces only the fields it names and merges `intent_context` entry-by-entry (an omitted field is unchanged); `data` wins over a decoy `context` carrier on the same Message; a named-session push mid-round never touches that round's other fields or the unrelated default session; a push naming a session this process holds nowhere at all is ignored everywhere, including the registry. Every assertion reads the session off a `forward`-derived Message, not a registry lookup, except the last, which checks the registry gained no stray entry. Needs `ovos-bus-client>=2.11.13a1`. | green |
-| `TestSec21OmissionAndNull` | SESSION-1 §2.1 | An omitted field resolves to the deployment default; an explicit `null` is treated as omitted (not a deferral sentinel) and is not rejected. | green |
-| `TestSec31SessionIdentity` | SESSION-1 §3.1 | An empty/absent session resolves to `session_id: "default"`. | green |
-| `TestSec31PerSessionKeying` | SESSION-1 §3.1 (spec §227) | Per-session state is keyed on `session_id` — an active handler in session A is not visible to session B. | green |
-| `TestSec21BusStateless` | SESSION-2 §2.1 (spec §543) | The bus leaves `session` byte-identical in transit — it does not interpret, mutate, or persist it. | green |
-| `TestLocationTimezoneContract` | implementation-contract, not a SESSION-1 §3 field | `location` (`Session.location_preferences`) round-trips serialize/deserialize byte-stable, including nested `timezone.code`; `Session.timezone` reads that code; a per-session zone wins over the deployment-configured zone through `SessionManager.get(message)`; an absent session zone falls back to the configured one. Pins the surface `ovos-skill-alerts`#183's two-sessions-two-timezones DST differential depends on end-to-end, at the producing repo instead of only downstream. | green |
+| `TestSec26HandlerBoundaryMutation` | SESSION-2 §2.6 | A handler-boundary mutation made through `SessionManager.get(message)` rides `forward`/`reply`/`response`, and the same on `CollectionMessage`/`GUIMessage`. A mutation with no derived Message has no bus-visible effect. `SessionManager.bind` pins the round session for later `get`/derivation calls and refuses a non-store default-shaped session or a session-id mismatch. Needs `ovos-bus-client>=2.11.4a1` and `ovos-spec-tools>=1.10.4a1` (`SessionManager.bind`). | green |
+| `TestPreSpecSessionSyncShim` | SESSION-2 §5.1, §2.2, §2.7 | The pre-spec `ovos.session.sync` push, folded by `SessionManager.handle_session_sync` rather than any core-side handler: a default-session push carried in `data["session"]` or `context["session"]` replaces only the fields it names and merges `intent_context` entry-by-entry (an omitted field is unchanged). `data` wins over a decoy `context` carrier on the same Message. A named-session push mid-round never touches that round's other fields or the unrelated default session. A push naming a session this process holds nowhere at all is ignored everywhere, including the registry. Every assertion reads the session off a `forward`-derived Message, not a registry lookup, except the last, which checks the registry gained no stray entry. Needs `ovos-bus-client>=2.11.13a1`. | green |
+| `TestSec21OmissionAndNull` | SESSION-1 §2.1 | An omitted field resolves to the deployment default. An explicit `null` is treated as omitted (not a deferral sentinel) and is not rejected. | green |
+| `TestSec31SessionIdentity` | SESSION-1 §3.1 | An empty session resolves to `session_id: "default"`. | green |
+| `TestSec31PerSessionKeying` | SESSION-1 §3.1 | Per-session state is keyed on `session_id` — an active handler in session A is not visible to session B. | green |
+| `TestSec21BusStateless` | SESSION-2 §2.1 | The bus leaves `session` byte-identical in transit — it does not interpret, mutate, or persist it. | green |
+| `TestSec23DefaultStoreAcrossUtterances` | SESSION-2 §2.3, §5.1, §6.2 | ovos-core keeps the default session across utterances. An omitted field keeps the stored value, a present one replaces it, and `intent_context` merges entry by entry. | green |
+| `TestSec22NamedSessionNotStored` | SESSION-2 §2.2, §6.2 | The orchestrator keeps no state for a named session between utterances. | green |
+| `TestUnknownSessionKeys` | SESSION-1 §2.4, §4, §2.1. SESSION-2 §5.1 | A session key that a consumer does not know is carried on every derived Message. A `null` unknown key counts as omitted. | green |
+| `TestSec65DefaultClientDoesNotSynthesise` | SESSION-2 §2.5, §6.5 | A client on the default session that adopted no session puts no session on the wire. | **xfail** (`ovos-bus-client` fills a session from its configuration) |
+| `TestLocationTimezoneContract` | §3.5 | `location` keeps its `lat`, `lon` and `tz` keys through a serialize and deserialize round trip, and `Session.timezone` returns the zone of the session. A session time zone wins over the configured one, and an absent one falls back to it. | green |
 
 ---
 
@@ -224,15 +217,16 @@ bus-observable and are excluded with `# not bus-observable` notes.
 | Class | Clause(s) | Asserts | Status |
 |-------|-----------|---------|--------|
 | `TestSec2VoiceFirst` | §2.3 | The producer emits its wire protocol with no display/adapter attached (functions headless). | green |
-| `TestSec3ClosedVocabulary.test_show_text_names_closed_vocabulary_template` / `.test_show_image_names_closed_vocabulary_template` / `.test_show_face_names_closed_vocabulary_template` | §3.1, §3.2 | A producer names only closed-vocabulary `SYSTEM_*` templates. The emitted name has the `SYSTEM_` prefix. | xfail (legacy `SYSTEM_*Frame` names) / green (prefix) |
+| `TestSec3ClosedVocabulary.test_show_text_names_closed_vocabulary_template` / `.test_show_image_names_closed_vocabulary_template` / `.test_show_face_names_closed_vocabulary_template` | §3.1 | A producer names only closed-vocabulary `SYSTEM_*` templates. | **xfail** (the producer emits `SYSTEM_*Frame` and `SYSTEM_Face` names) |
+| `TestSec3ClosedVocabulary.test_emitted_template_name_has_system_prefix` | §3.2 | The emitted template name has the `SYSTEM_` prefix. | green |
 | `TestSec33TypingRules.test_absent_optional_keys_are_omitted_not_null` | §3.3 | A producer omits absent optional keys rather than emitting JSON `null`. | xfail (`__idle: null`, `None` content keys) |
-| `TestSec35ImageDelivery.test_local_image_resolved_to_data_uri` | §3.5 | `http(s)` image URLs pass through. A local asset is resolved to a `data:` URI, never a bare filesystem path. | green (http) / xfail (local→fs path) |
+| `TestSec35ImageDelivery.test_local_image_resolved_to_data_uri` | §3.5 | `http(s)` image URLs pass through. A local asset is resolved to a `data:` URI, never a bare filesystem path. | green. **xfail** only on a client without `GUIInterface._to_wire_image` |
 | `TestSec41ProducerNamespace` | §4.1 | Every GUI Message of a producer has a context `skill_id`, and it is the producer's own identifier. | green |
 | `TestSec42Messages` | §4.2 | `gui.value.set` carries the flat content map and names its namespace in the context `skill_id`. `gui.page.show` carries `page_names`/`index` with a `SYSTEM_*` first entry. `gui.clear.namespace` names its namespace in the context `skill_id`. | green |
-| `TestSec81ProducerConformance.test_all_template_names_in_closed_vocabulary` | §8.1 | Producer-MUST roll-up: `gui.page.show` present. All template names in the closed vocabulary. | green / xfail (vocabulary) |
+| `TestSec81ProducerConformance.test_all_template_names_in_closed_vocabulary` | §8.1 | All template names are in the closed vocabulary. `.test_page_show_present_for_template_request` checks that `gui.page.show` is sent, and is green. | **xfail** (vocabulary) |
 | `TestSec32ServiceTemplateGate.test_non_system_page_not_dispatched_as_template` / `.test_system_page_is_loaded` | §3.2, §4.2, §8.3 | A recording adapter receives the `SYSTEM_*` page on its template hook and does not receive the non-`SYSTEM_` page there. A `SYSTEM_*` page activates its namespace. | green |
 | `TestSec41ServiceProducingNamespace.test_message_without_skill_id_loads_no_namespace` | §4.1 | A `gui.page.show` whose context names no `skill_id` loads no namespace. | green |
-| `TestSec41ServiceProducingNamespace.test_namespace_is_never_read_from_data` | §4.1 | A namespace named only in `data['__from']` does not replace the context `skill_id`. | xfail (`__from` fallback, permitted for one stable release cycle) |
+| `TestSec41ServiceProducingNamespace.test_namespace_is_never_read_from_data` | §4.1 | A namespace named only in `data['__from']` does not replace the context `skill_id`. | **xfail** (the service falls back to `data['__from']`) |
 | `TestSec43Sec5PerSessionRouting.test_independent_stack_per_session` | §4.3, §5.1, §8.3 | The service maintains an independent namespace stack per `session_id`. | green |
 | `TestSec43Sec5PerSessionRouting.test_absent_session_routes_to_default` / `.test_empty_session_id_routes_to_default` | §5.1 | A GUI Message with no session, or with an empty `session_id`, goes to the `"default"` session. | green |
 | `TestSec83ServiceConformance` | §8.3, §6.1, §4.3 | The service starts with zero adapters (headless). Emits `gui.namespace.removed` on clear. | green |
@@ -247,7 +241,10 @@ client transport.
 The `stable` and `testing` channels pin an ovos-gui that keeps one flat
 namespace stack and has no adapter contract. On those channels the template
 gate cell and the three `TestSec43Sec5PerSessionRouting` cells fail on their
-assertions; `test/channel_gaps/stable.txt` and `testing.txt` list them.
+assertions. The producer of those channels sets no context `skill_id`, so the two `TestSec41ProducerNamespace`
+tests and two `TestSec42Messages` tests (`test_value_set_carries_flat_content_map`,
+`test_clear_namespace_names_its_namespace_in_the_context`) fail too.
+`test/channel_gaps/stable.txt` and `testing.txt` list them.
 
 ---
 
@@ -265,8 +262,8 @@ skips.
 |-------|-----------|---------|--------|
 | `TestSec31SourceStamping` | §3.1 | Unique `context.source` stamped per inbound. A present `source` is honoured for response routing. | green (routing) / skip (stamping needs a bridge) |
 | `TestSec32OutboundRouting` | §3.2 | The orchestrator `.reply()`s with `destination` set to the inbound `source`. MSG-1 derivations swap/preserve source/destination. | green |
-| `TestSec33SiteId` | §3.3 | `site_id` survives the orchestrator round and every derivation unchanged. Opaque string round-trips. Absent yields no default. | green / xfail (defaults to `'unknown'`) |
-| `TestSec34SessionPreservation` | §3.4, §3.4.2 | Inbound session is authoritative for the round. Responses include the session. Managing-mode synthesis needs a bridge. | green / skip (synthesis) |
+| `TestSec33SiteId` | §3.3 | `site_id` survives the orchestrator round and every derivation unchanged. Opaque string round-trips. An absent `site_id` serializes as absent or empty. | green |
+| `TestSec34SessionPreservation` | §3.4, §3.4.2 | Inbound session is authoritative for the round. At least one Message of the round carries a session. Managing-mode synthesis needs a bridge. | green / skip (synthesis) |
 | `TestSec44SatelliteRegistration` | §4.4 | `ovos.skill.deregister` is the spec-named deregister topic. Disconnect emission needs a bridge. | green / skip (emission) |
 | `TestSec5Ordering` | §5 | Grace-period discard and FIFO ordering. | skip (bridge-internal, not bus-observable) |
 | `TestSec6Msg1Conformance` | §6 | Every orchestrator emission is a valid MSG-1 envelope. The carried session is a valid SESSION-1 object. | green |
@@ -277,40 +274,37 @@ skips.
 
 *Bus Message Specification.* Asserts the §7 conformance clauses against the
 runtime envelope, `ovos_bus_client.message.Message` — the type every
-component on the bus actually exchanges — rather than the reference
-`ovos_spec_tools.message.Message`. The routing, derivation and serialization
-clauses are green; the §2 unknown-key tolerance rule is not implemented by
-either envelope.
+component on the bus exchanges. One test also checks the reference
+`ovos_spec_tools.message.Message`. No test of this suite has an `xfail` mark.
 
 | Class | Clause(s) | Asserts | Status |
 |-------|-----------|---------|--------|
-| `TestSec2Envelope` | §2 | The envelope carries exactly `type`/`data`/`context`; an absent `data`/`context` is treated as empty. | green |
-| `TestSec2Envelope.test_unknown_top_level_key_ignored`, `.test_reference_ignores_unknown_top_level_key` | §2 | A consumer MUST NOT reject a Message over a top-level key it does not know, and MUST ignore the key. | **xfail** (both envelopes raise on an unknown key) |
+| `TestSec2Envelope` | §2 | The envelope carries exactly `type`/`data`/`context`. An absent `data`/`context` is treated as empty. | green |
+| `TestSec2Envelope.test_unknown_top_level_key_ignored`, `.test_reference_ignores_unknown_top_level_key` | §2 | A consumer MUST NOT reject a Message over a top-level key it does not know, and MUST ignore the key. | green |
 | `TestSec21Type` | §2.1 | `type` is a non-empty, whitespace-free string matching the topic syntax. | green |
-| `TestSec22Data` | §2.2 | `data` is a JSON object; consumers MUST NOT reject a Message on key order. | green |
-| `TestSec23Context` | §2.3 | `context` is topic-independent metadata; a consumer MUST NOT reject on unrecognised keys; an empty `context` is well-formed. | green |
-| `TestSec211IdentifierSeparator` | §2.1.1 | A topic assembled from colon-free component identifiers stays unambiguously parseable; an identifier containing `:` breaks that guarantee. | green |
-| `TestSec3Routing` | §3.2, §3.3, §3.4 | `source`/`destination` are opaque routing strings, round-tripping verbatim; `destination` MAY be an array; absence means broadcast. | green |
-| `TestSec4Session` | §4, §4.1 | `session` rides inside `Message.context`; propagation (`forward`) preserves it unchanged; a producer MUST NOT mutate an already-present session. | green |
+| `TestSec22Data` | §2.2 | `data` is a JSON object. Consumers MUST NOT reject a Message on key order. | green |
+| `TestSec23Context` | §2.3 | `context` is topic-independent metadata. A consumer MUST NOT reject on unrecognised keys. An empty `context` is well-formed. | green |
+| `TestSec211IdentifierSeparator` | §2.1.1 | A topic assembled from colon-free component identifiers stays unambiguously parseable. An identifier containing `:` breaks that guarantee. | green |
+| `TestSec3Routing` | §3.2, §3.3, §3.4 | `source`/`destination` are opaque routing strings, round-tripping verbatim. `destination` MAY be an array. Absence means broadcast. | green |
+| `TestSec4Session` | §4, §4.1 | `session` rides inside `Message.context`. Propagation (`forward`) preserves it unchanged. A producer MUST NOT mutate an already-present session. | green |
 | `TestSec51Forward` | §5.1 | `forward(T', D')` produces `{type: T', data: D', context: C}`, preserving `context` (including `source`/`destination`) unchanged. | green |
-| `TestSec52Reply` | §5.2 | `reply(T', D')` copies `C` and reverses the §3 routing keys (source/destination swap); other context keys are preserved; mutating the reply's context does not affect the source. | green |
+| `TestSec52Reply` | §5.2 | `reply(T', D')` copies `C` and reverses the §3 routing keys (source/destination swap). Other context keys are preserved. Mutating the reply's context does not affect the source. | green |
 | `TestSec53Response` | §5.3 | `response(D')` is equivalent to `reply(T + '.response', D')`, delegating to the §5.2 routing swap. | green |
-| `TestSec6Serialization` | §6 | A Message serializes to a single top-level UTF-8 JSON object; key order is not significant; a non-finite `data` number rejects rather than serializing; an unparseable payload is treated as malformed. | green |
-| `TestSec7Conformance` | §7 | Producer MUST give `data`/`context` JSON-object values when present; consumer MUST NOT require `source`, `destination`, or other optional context keys. | green |
+| `TestSec6Serialization` | §6 | A Message serializes to a single top-level UTF-8 JSON object. Key order is not significant. A non-finite `data` number rejects rather than serializing. An unparseable payload is treated as malformed. | green |
+| `TestSec7Conformance` | §7 | Producer MUST give `data`/`context` JSON-object values when present. Consumer MUST NOT require `source`, `destination`, or other optional context keys. | green |
 
 ### §3.3 producer cells, `test_msg1_producers_conformance.py`
 
 One cell per producer family that stamps `destination`, read from the literal
 frame a raw websocket reader saw on a real `ovos-messagebus`. §3.3 allows a
-string or an array. These producers each put a one-element list where a
-string belongs until ovos-bus-client#368, ovos-dinkum-listener#258 and
-ovos-docker#189 (T-2650).
+string or an array, and each of these producers addresses one component, so
+the cells require a string.
 
 The cells run only where `MSG1_PRODUCER_CELLS=1` (the integration job). The
-docker cells also need `OVOS_DOCKER_HC` naming the healthcheck script, and
-under the gate a missing script fails them instead of skipping. The
-HiveMind bridge family needs a hivemind-core between the producer and this
-bus and lives in hivemind-test-harness.
+docker cells also need `OVOS_DOCKER_HC` to name the healthcheck script, and
+with the variable set a missing script fails them instead of skipping. A
+HiveMind bridge needs a hivemind-core between the producer and this bus,
+so this repository holds no cell for it.
 
 | Class | Clause(s) | Asserts | Status |
 |-------|-----------|---------|--------|
@@ -332,9 +326,9 @@ sees what the service natively emits.
 | `TestSec5UtteranceEmission` | §5 | After transcription, the service emits `ovos.utterance.handle` carrying `utterances` + `lang`. No test checks that `lang` is the language of the decoder. | green |
 | `TestSec52SessionAssignment` | §5.2 | The service assigns a session in `context.session` on every emission. | green |
 | `TestSec51LanguageResolution.test_language_resolution_precedence` | §5.1 | The STT input language is resolved as `session.detected_lang` > `session.request_lang` > `session.lang` (first present wins). | **xfail** (reads `stt_context`/the deployment config, not the session) |
-| `TestSec6CaptureSignals` | §6.1, §6.2 | Capture start emits `ovos.listener.record.started`; capture end emits `ovos.listener.record.ended`. | green |
-| `TestSec6SleepAwoken` | §6.3, §6.4 | Sleep is requested via `ovos.listener.sleep`; waking from sleep emits `ovos.listener.awoken`. | green |
-| `TestSec65BusSurface` | §6.5 | The service subscribes to `ovos.listener.sleep` and `ovos.mic.listen`. | green |
+| `TestSec6CaptureSignals` | §6.1, §6.2 | Capture start emits `ovos.listener.record.started`. Capture end emits `ovos.listener.record.ended`. | green |
+| `TestSec6SleepAwoken` | §6.3, §6.4 | The service subscribes to `ovos.listener.sleep`. Waking from sleep emits `ovos.listener.awoken`. No test checks that the service goes to sleep. | green |
+| `TestSec65BusSurface` | §6.5 | The service subscribes to `ovos.mic.listen`. | green |
 
 Not encoded (`# not bus-observable` note): §3/§4, the STT and
 audio-transformer chains internal to acquisition.
@@ -347,19 +341,19 @@ conformance clauses and the §7 bus surface against the real
 `ovoscope.audio.PlaybackServiceHarness` with a silent `MockTTS`. The bus
 runs single-namespace (no legacy bridge) so subscriptions are read from the
 service's own handler registry, not rescued by a legacy-topic bridge. The bus
-surface is green; the §4.4 listen flag is driven by its spec name and is the
+surface is green. The §4.4 listen flag is driven by its spec name and is the
 one divergence.
 
 | Class | Clause(s) | Asserts | Status |
 |-------|-----------|---------|--------|
 | `TestSec3LocalRendering` | §3, §8 | The service subscribes to `ovos.utterance.speak`, renders, and plays. | green |
 | `TestSec5LifecycleSignals` | §5.1, §5.2 | The service emits `ovos.audio.output.started` on playback start and `ovos.audio.output.ended` on playback end. | green |
-| `TestSec44ListenFlag` | §4.4 | A Message carrying the spec field `listen: true` triggers `ovos.mic.listen` after playback; without the flag the microphone stays shut. | green / **xfail** (`test_mic_listen_after_listen_true`: the service reads only the legacy `expect_response` key) |
-| `TestSec6StopIntegration` | §6 | A stop signal on `ovos.audio.stop`/`ovos.stop` clears the queue and halts playback. | green |
+| `TestSec44ListenFlag` | §4.4 | A Message carrying the spec field `listen: true` triggers `ovos.mic.listen` after playback. Without the flag the microphone stays shut. | green / **xfail** (`test_mic_listen_after_listen_true`: the `ovos.utterance.speak` handler of the service reads only the legacy `expect_response` key) |
+| `TestSec6StopIntegration` | §6 | The service subscribes to `ovos.audio.stop` and `ovos.stop`. No test checks that the queue is cleared or that playback stops. | green |
 | `TestSec34RemoteRendering` | §3.4 | The service subscribes to `ovos.utterance.speak.b64` and emits `ovos.audio.speech` for b64 delivery. | green |
-| `TestSec41QueuedSound` | §4.1, §8 | Queued sound playback via `ovos.audio.queue` is FIFO and sequential. | green |
-| `TestSec42InstantSound` | §4.2, §8 | Instant sounds play immediately on `ovos.audio.play_sound`. | green |
-| `TestSec53SpeakingStatus` | §5.3 | A component may query speaking status via `ovos.audio.is_speaking`. | green |
+| `TestSec41QueuedSound` | §4.1, §8 | The service subscribes to `ovos.audio.queue`. It synthesises two `ovos.utterance.speak` Messages, sent one after the other, in order. No test queues a sound. | green |
+| `TestSec42InstantSound` | §4.2, §8 | The service subscribes to `ovos.audio.play_sound`. No test checks when the sound plays. | green |
+| `TestSec53SpeakingStatus` | §5.3 | The service subscribes to `ovos.audio.is_speaking`. No test checks the answer. | green |
 
 Not encoded (`# not bus-observable` note): §3.1/§3.3, the dialog/TTS
 transformer chains.
@@ -370,43 +364,40 @@ transformer chains.
 clauses and the §13 message-shape rules as ovoscope end-to-end assertions
 against ovos-core's orchestrator driving the
 `ovos-common-query-pipeline-plugin` contest, with an in-process common-query
-skill fixture (`_FakeWikiSkill`) as the answering skill. The discovery poll
-is observable and green; the answer phase (§7 onward) is blocked by an
-unrelated stack crash (the pinned plugin iterates
-`session.blacklisted_skills` unconditionally, which is `None` under the
-installed `ovos-bus-client`) — see [known-gaps.md](known-gaps.md) for the
-full divergence note.
+skill fixture (`_FakeWikiSkill`) as the answering skill. The contest runs
+and the answer is spoken. The xfail tests check the spec topic names and the
+shape of the match (see [known-gaps.md](known-gaps.md)).
 
 | Class | Clause(s) | Asserts | Status |
 |-------|-----------|---------|--------|
-| `TestSec6Poll.test_ping_broadcast` / `.test_pong_claim` | §6.1, §6.2 | The plugin broadcasts `ovos.common_query.ping` for discovery; a skill claims on `ovos.common_query.pong`. | green |
-| `TestSec6Poll.test_ping_rebroadcast_per_utterance` | §6.1 | A NEW per-utterance contest pings before broadcasting. | **xfail** (plugin pings only at load; never re-broadcasts during match) |
-| `TestSec3ReservedIntent.test_dispatch_topic_is_reserved_common_query` | §3 | The reserved `common_query` intent name dispatches on `<pipeline_id>:common_query`. | **xfail** (legacy `question:action.<skill_id>`; contest crashes) |
-| `TestSec7AnswerCollection.test_full_answer_request_topic` | §7.1 | After the poll closes, the plugin requests full answers via `<skill_id>:common_query`; `.test_full_answer_response_collected` (the skill answers on `<skill_id>.common_query.response`) is green. | **xfail** (request topic; response topic is green) |
-| `TestSec9And10WinningContest.test_match_skill_id_is_pipeline_id` / `.test_match_slots_answer` | §9, §10 | A winning answer yields a `Match` whose `skill_id` is the plugin's own `pipeline_id` and whose `slots.answer` carries the answer; `.test_winning_contest_speaks` (the answer is spoken) is green. The skill speaks it after a dispatch to it, and §10 wants the plugin to speak. | **xfail** (skill_id/slots.answer legacy shape; speak is green) |
-| `TestSec9NoWinnerReachesFallback` | §9, §14 | No surviving answer yields `match` returning `None`, so the utterance reaches fallback with no spurious speak. | green |
+| `TestSec6Poll.test_ping_broadcast` / `.test_pong_claim` | §6.1, §6.2 | The plugin broadcasts `ovos.common_query.ping` for discovery. A skill claims on `ovos.common_query.pong`. | green |
+| `TestSec6Poll.test_ping_rebroadcast_per_utterance` | §6.1 | A NEW per-utterance contest pings before broadcasting. | **xfail** (plugin pings only at load. Never re-broadcasts during match) |
+| `TestSec3ReservedIntent.test_dispatch_topic_is_reserved_common_query` | §3 | The reserved `common_query` intent name dispatches on `<pipeline_id>:common_query`. | **xfail** (legacy `question:action.<skill_id>`) |
+| `TestSec7AnswerCollection.test_full_answer_request_topic` | §7.1 | The test asserts a full-answer request on `<skill_id>:common_query` after the poll closes. The pinned spec defines `ovos.common_query.request` and `ovos.common_query.response`. `.test_full_answer_response_collected` (the skill of the suite answers on `<skill_id>.common_query.response`) is green. | **xfail** (the plugin broadcasts the legacy `question:query`) |
+| `TestSec9And10WinningContest.test_match_skill_id_is_pipeline_id` / `.test_match_slots_answer` | §9, §10 | A winning answer yields a `Match` whose `skill_id` is the plugin's own `pipeline_id` and whose `slots.answer` carries the answer. `.test_winning_contest_speaks` (the answer is spoken) is green. The skill speaks it after a dispatch to it, and §10 wants the plugin to speak. | **xfail** (skill_id/slots.answer legacy shape. Speak is green) |
+| `TestSec9NoWinnerReachesFallback` | §9, §14 | An utterance that is not a question does not pass the gate, so it reaches fallback and no common query answer is spoken. No test runs a contest with no surviving answer. | green |
 
 ## OVOS-INTENT-1 — `test_intent1_conformance.py`
 
 *Sentence Template Grammar.* Asserts the §7 conformance roles (Expander,
 Dialog renderer, slot model) against `ovos-spec-tools`, the reference
 implementation. INTENT-1 is a file-format/grammar spec with no bus surface,
-so almost every clause is asserted directly against the spec-tools API;
-one class also drives an end-to-end registration/match round. Every clause
+so almost every clause is asserted directly against the spec-tools API.
+One class also drives an end-to-end registration/match round. Every clause
 is green: `ovos-spec-tools` already conforms.
 
 | Class | Clause(s) | Asserts | Status |
 |-------|-----------|---------|--------|
-| `TestSec2InputModel` | §2 | Input-direction templates are authored in normalized form; brackets cannot be literal, no escape mechanism. | green |
-| `TestSec3_2Alternatives` | §3.2 | Parenthesised alternatives expand to one branch each; an empty branch contributes nothing. | green |
+| `TestSec2InputModel` | §2 | Input-direction templates are authored in normalized form. Brackets cannot be literal, no escape mechanism. | green |
+| `TestSec3_2Alternatives` | §3.2 | Parenthesised alternatives expand to one branch each. An empty branch contributes nothing. | green |
 | `TestSec3_3Optionals` | §3.3 | `[x]` is exactly equivalent to `(x\|)`. | green |
-| `TestSec3_4NamedSlots` | §3.4 | `{name}`/`{{name}}` fold to the same slot; slot names use the lowercase/digit/underscore charset with no leading digit. | green |
+| `TestSec3_4NamedSlots` | §3.4 | `{name}`/`{{name}}` fold to the same slot. Slot names use the lowercase/digit/underscore charset with no leading digit. | green |
 | `TestSec3_5Nesting` | §3.5 | Expansion groups nest without limit. | green |
 | `TestSec3_6Malformed` | §3.6 | A tool MUST reject unbalanced metacharacters, the empty group `()`, empty-sample templates, slot-only templates, adjacent slots, repeated slot names, and undefined/cyclic vocabulary references. | green |
 | `TestSec3_7VocabularyReference` | §3.7 | `<name>` expands to its named vocabulary as alternatives. | green |
-| `TestSec4Expansion` | §4 | A template expands to a finite sample set; slots stay opaque through expansion; whitespace is normalized and duplicates removed. | green |
+| `TestSec4Expansion` | §4 | A template expands to a finite sample set. Slots stay opaque through expansion. Whitespace is normalized and duplicates removed. | green |
 | `TestSec5_1DialogFill` | §5.1 | A `.dialog` template with an unfilled slot MUST NOT render. | green |
-| `TestSec5_5SlotConsistency` | §5.5 | A `.dialog` definition MUST NOT mix templates declaring different slot sets; an intent template MAY. | green |
+| `TestSec5_5SlotConsistency` | §5.5 | A `.dialog` definition MUST NOT mix templates declaring different slot sets. An intent template MAY. | green |
 | `TestE2EExpansionDrivesMatch` | §4, §6 | A template registered as training data, once expanded, actually drives an utterance match end-to-end. | green |
 
 ## OVOS-INTENT-2 — `test_intent2_conformance.py`
@@ -419,14 +410,14 @@ is green.
 
 | Class | Clause(s) | Asserts | Status |
 |-------|-----------|---------|--------|
-| `TestSec2FolderLayout` | §2 | Resources resolve recursively under `locale/<lang>/`; a duplicate `(role, base name)` in one lang tree is malformed; the same base name across roles is distinct; BCP-47 tags compare case-insensitively. | green |
+| `TestSec2FolderLayout` | §2 | Resources resolve recursively under `locale/<lang>/`. A duplicate `(role, base name)` in one lang tree is malformed. The same base name across roles is distinct. BCP-47 tags compare case-insensitively. | green |
 | `TestSec3CommonReader` | §3 | The reader discards a leading BOM, accepts LF and CRLF, strips lines, skips blanks and `#`-comments, and allows no inline comments. | green |
 | `TestSec4_1Intent` | §4.1 | `.intent` loads as the union of the sample sets of all its lines, slots intact. | green |
 | `TestSec4_2Dialog` | §4.2 | A `.dialog` is NOT expanded at load time. | green |
-| `TestSec4_3SlotFreeRoles` | §4.3 | `.entity`/`.voc`/`.blacklist` share the slot-free format; a slot-free role with a named slot is malformed; `.blacklist` occurrence is contiguous whole words. | green |
-| `TestSec4_4Prompt` | §4.4 | A `.prompt` substitutes only `{{name}}` (double-brace); single/lone braces pass through; an unfilled `{{name}}` stays literal; the rest of the file is kept verbatim. | green |
-| `TestSec5EmptyFile` | §5 | An empty resource file, of any role, is malformed. | green |
-| `TestE2EVocOccurrence` | §4.3 | A vocabulary's whole-word occurrence in an utterance is matched end-to-end on the live keyword pipeline. | green |
+| `TestSec4_3SlotFreeRoles` | §4.3 | `.entity`/`.voc`/`.blacklist` share the slot-free format. A slot-free role with a named slot is malformed. `.blacklist` occurrence is contiguous whole words. | green |
+| `TestSec4_4Prompt` | §4.4 | A `.prompt` substitutes only `{{name}}` (double-brace). Single and lone braces pass through. An unfilled `{{name}}` stays literal. The rest of the file is kept verbatim. | green |
+| `TestSec5EmptyFile` | §5 | An empty `.voc` and an empty `.dialog` are malformed. The other roles have no test. | green |
+| `TestE2EVocOccurrence` | §4.3 | An utterance equal to a registered phrase matches end-to-end on the `padacioso` template pipeline. No test drives a `.voc` on the keyword pipeline. | green |
 
 ## OVOS-INTENT-3 — `test_intent3_conformance.py`
 
@@ -439,11 +430,12 @@ non-testable clauses are noted with a `# note: §X` comment.
 
 | Class | Clause(s) | Asserts | Status |
 |-------|-----------|---------|--------|
-| `TestSec3Identity` | §3 | A qualified name parses unambiguously into two parts; an intent is identified by the triple (skill id, intent name, language). | green |
-| `TestSec4KeywordDefinition.test_only_optional_and_excluded_is_malformed` / `.test_vocabulary_under_two_roles_is_malformed` | §4.2 | A keyword intent's payload exposes all four constraint roles. | green / **xfail** (no validation that at least one required/one-of constraint is declared; no validation that a vocabulary appears under at most one role) |
-| `TestSec5TemplateDefinition` | §5 | A template intent is defined by sentence templates; templates in one intent share slot names. | green |
-| `TestE2EKeywordConstraints` | §4.2, §4.3 | A conformant engine MUST NOT match when a required vocabulary is absent, a one-of group is unsatisfied, or an excluded vocabulary is present; each matched vocabulary doubles as a captured slot. | green |
-| `TestE2ETemplateGeneralizes.test_unseen_phrasing_still_matches` | §5.1, §6.2, §7 | A capable engine generalizes beyond its templates to unseen phrasings; an engine reports at most one matched intent per utterance; a match result is `(qualified name, slots map)`. | green / **xfail** (padacioso is a literal matcher and does not generalize; padatious would pass) |
+| `TestSec3Identity` | §3 | A qualified name parses unambiguously into two parts. An intent is identified by the triple (skill id, intent name, language). | green |
+| `TestSec4KeywordDefinition.test_payload_exposes_all_four_roles` / `.test_open_intent_envelope_roundtrips_roles` | §4.2 | A keyword intent's payload exposes all four constraint roles. | green |
+| `TestSec4KeywordDefinition.test_only_optional_and_excluded_is_malformed` / `.test_vocabulary_under_two_roles_is_malformed` | §4.2 | A keyword intent without a required or one-of constraint, or with a vocabulary under two roles, is malformed. | **xfail** (`ovos-spec-tools` builds both without an error) |
+| `TestSec5TemplateDefinition` | §5 | Templates in one intent may declare different slot sets, and the slot set of the intent is their union. | green |
+| `TestE2EKeywordConstraints` | §4.2, §4.3, §6.2 | A conformant engine MUST NOT match when a required vocabulary is absent, a one-of group is unsatisfied, or an excluded vocabulary is present. A satisfying utterance dispatches at most one intent (§6.2). No test checks that a matched vocabulary is a captured slot. | green |
+| `TestE2ETemplateGeneralizes.test_unseen_phrasing_still_matches` | §5.1 | A capable engine generalizes beyond its templates to unseen phrasings. `.test_known_phrasing_matches_and_fills_slot` (a known phrasing matches) is green. It does not check the slot value. | green / **xfail**, not strict (padacioso is a literal matcher and does not generalize) |
 
 §5.3 (required-slot rules) and the registration-time "MUST be declared by
 some template" rule are noted `# note: engine-specific` / `# note:
@@ -457,22 +449,21 @@ per-plugin suite.
 / decay / mutation / gating rules against the integrated stack. The carrier
 (`session.intent_context` as an OVOS-SESSION-1 field, §2/§3/§4.1 propagation)
 is exercised through the real `ovos_bus_client.Session` and is green. The
-decay tick (§4) and the gating clauses (§6/§6.1) have landed against the
-installed engines and are green. The `ovos.session.sync` merge (§5.3) and
-context-supplied slot promotion (§7) are not yet consumed by ovos-core and
-are xfail — see [known-gaps.md](known-gaps.md).
+decay tick (§4) and the gating clauses (§6/§6.1) are green. The two merge
+tests that use the pre-spec topic `ovos.session.sync` (§5.3) and the
+context-supplied slot test (§7) are xfail — see [known-gaps.md](known-gaps.md).
 
 | Class | Clause(s) | Asserts | Status |
 |-------|-----------|---------|--------|
-| `TestSec2EntryCarrier` | §2 | `session.intent_context` is a flat key -> entry map carried inside the session; absence is an empty map; entry fields (including a null-valued flag entry) round-trip. | green |
+| `TestSec2EntryCarrier` | §2 | `session.intent_context` is a flat key -> entry map carried inside the session. Absence is an empty map. Entry fields (including a null-valued flag entry) round-trip. | green |
 | `TestSec3KeyShapes` | §3 | Scope is encoded in the key — a bare key is shared, a prefixed key has exactly one separator. | green |
 | `TestSec4Propagation` | §4.1 | `session.intent_context` rides forward/reply derivations and an ordinary Message unchanged. | green |
-| `TestSec53HandlerCarrierWrite` | §5.3 | A handler that writes `session.intent_context` through `SessionManager.get(message)` sees the write on `forward`/`reply`/`response`, on `CollectionMessage`/`GUIMessage` derivations, and on a later (not an earlier) derivation; a removal rides as a `null`-entry tombstone. Needs `ovos-bus-client>=2.11.4a1` (#324) and `ovos-spec-tools>=1.10.4a1`. | green |
-| `TestSec53SessionSyncMerge.test_sync_sets_entry` / `.test_sync_null_deletes_entry` | §5.3 | `ovos.session.sync` applies `intent_context` entry-by-entry: a co-present entry sets, a `null` entry deletes. | **xfail** (no sync-merge handler) |
-| `TestSec4Decay` | §4 | Per-utterance decay: `turns_remaining` decrements after a round; a dead entry is pruned before the next match. | green (decay tick landed, ovos-core#802) |
+| `TestSec53HandlerCarrierWrite` | §5.3 | A handler that writes `session.intent_context` through `SessionManager.get(message)` sees the write on `forward`/`reply`/`response`, on `CollectionMessage`/`GUIMessage` derivations, and on a later (not an earlier) derivation. A removal rides as a `null`-entry tombstone. Needs `ovos-bus-client>=2.11.4a1` (#324) and `ovos-spec-tools>=1.10.4a1`. | green |
+| `TestSec53SessionSyncMerge.test_sync_sets_entry` / `.test_sync_null_deletes_entry` | §5.3 | A push on the pre-spec topic `ovos.session.sync` applies `intent_context` entry-by-entry: a co-present entry sets, a `null` entry deletes. The spec defines the merge for the default-session store and no topic for it. The tests push a named session. | **xfail** (no sync-merge handler in `ovos-core`) |
+| `TestSec4Decay` | §4 | Per-utterance decay: `turns_remaining` decrements after a round. A dead entry is pruned before the next match. | green |
 | `TestSec6RequiresContext` | §6 | An engine MUST NOT report an intent matched unless every `requires_context` key names a live entry. | green |
 | `TestSec61ExcludesContext` | §6.1 | An engine MUST NOT report an intent matched if any `excludes_context` key names a live entry. | green |
-| `TestSec7ContextSuppliedSlot.test_context_value_fills_unfilled_slot` | §7 | A `requires_context` key naming an unfilled slot is promoted into `Match.slots`. | **xfail** (no context-supplied slot promotion) |
+| `TestSec7ContextSuppliedSlot.test_context_value_fills_unfilled_slot` | §7 | A live context entry with a value fills the unfilled slot of the same name in `Match.slots`. | **xfail** (the test templates have no `{person}` slot) |
 | `TestSec8ReadOnlyCarrier` | §8 | The orchestrator treats `session.intent_context` on ordinary messages as a read-only carrier. | green |
 
 ## OVOS-OCP-1 — `test_ocp1_conformance.py`
@@ -486,13 +477,13 @@ driven on a `FakeBus` through `ovoscope.OCPPlayerHarness` with a
 
 | Class | Clause(s) | Asserts | Status |
 |-------|-----------|---------|--------|
-| `TestSec3StateModel` | §3.1, §3.2, §3.3 | `PlayerState`/`MediaState` are fixed enumerations; loop/shuffle modes are tracked; a single writer emits idempotently (no re-emit on the same state). | green |
+| `TestSec3StateModel` | §3.1, §3.2, §3.3 | `PlayerState`/`MediaState` are fixed enumerations. Loop and shuffle modes are tracked. A single writer emits idempotently (no re-emit on the same state). | green |
 | `TestSec41Namespace` | §4.1 | All player traffic is namespaced under `ovos.common_play.`. | green |
-| `TestSec43ControlRequests.test_pause_is_noop_with_no_media` | §4.3 | Pause/resume/stop transition the player; next/stop are no-ops with no media. | green / **xfail** (pause with no media transitions to PAUSED instead of no-op) |
+| `TestSec43ControlRequests.test_pause_is_noop_with_no_media` | §4.3 | Pause/resume/stop transition the player. Next and stop are no-ops with no media. | green / **xfail** (pause with no media transitions to PAUSED instead of no-op) |
 | `TestSec44StateReports` | §4.4 | The player announces state transitions on `…player.state`. The `…media.state` test does not test the player: the stub backend of ovoscope sends that message. `…track.state` has no test. | green |
-| `TestSec6Introspection` | §6 | SEI introspection responds (informative; the MPRIS bridge itself is not bus-observable on a `FakeBus`). | green |
+| `TestSec6Introspection` | §6 | SEI introspection responds (informative. The MPRIS bridge itself is not bus-observable on a `FakeBus`). | green |
 | `TestSec7Stop` | §7 | A stop dispatch transitions now-playing to STOPPED. | green |
-| `TestSec5SessionScoping.test_now_playing_is_scoped_per_session` | §5 | The Virtual Media Player is per session; a pause for one session MUST NOT affect another. | **xfail** (single global player; see [known-gaps.md](known-gaps.md)) |
+| `TestSec5SessionScoping.test_now_playing_is_scoped_per_session` | §5 | The Virtual Media Player is per session. A pause for one session MUST NOT affect another. | **xfail** (single global player. See [known-gaps.md](known-gaps.md)) |
 
 ## OVOS-PERSONA-1 — `test_persona1_conformance.py`
 
@@ -506,12 +497,12 @@ orchestrator driving the `ovos-persona-pipeline-plugin`, with a throwaway
 | Class | Clause(s) | Asserts | Status |
 |-------|-----------|---------|--------|
 | `TestSec3PersonaIdField` | §3 | `persona_id` is the session-resident field identifying the active persona. | green |
-| `TestSec4NoPersonaMode` | §4, §7.1 | With no persona active, the persona stage returns `None` on a neutral utterance; an unsupported `persona_id` declines. | green |
-| `TestSec5Summon` | §5, §7.1 | A summon utterance is detected and claimed during match, sets `session.persona_id`, and its dispatch is answered (confirmation spoken). | green |
+| `TestSec4NoPersonaMode` | §4, §7.1 | With no persona active, the persona stage returns `None` on a neutral utterance. An unsupported `persona_id` declines. | green |
+| `TestSec5Summon` | §5, §7.1, §11 | A summon utterance is detected and claimed during match, sets `session.persona_id`, and its dispatch is answered (confirmation spoken). A summon broadcasts `ovos.persona.activated` (§11). | green |
 | `TestSec6Dismiss` | §6, §7.1 | A release intent is detected during match and clears `session.persona_id`. | green |
-| `TestSec7MatchContract` | §7.1, §7.2 | Embedded persona commands (ask/list/check) are claimed; an active persona claims a neutral (non-command) utterance; the dispatch carries the match language. No test checks `Match.lang` (§7.4): ovos-core writes the `lang` of the dispatch. | green |
-| `TestSec8Handler` | §8.1 | The persona handler generates a response and emits it on `ovos.utterance.speak`. | green |
-| `TestSec87Discovery` | §8.5, §8.7, §11 | The plugin responds to `ovos.persona.query`/`ovos.persona.list`, and broadcasts `ovos.persona.activated`/`ovos.persona.dismissed`. | green |
+| `TestSec7MatchContract` | §7.1, §7.2 | Embedded persona commands (ask/list/check) are claimed. An active persona claims a neutral (non-command) utterance. The dispatch carries the match language. No test checks `Match.lang` (§7.4): ovos-core writes the `lang` of the dispatch. | green |
+| `TestSec8Handler` | §8.1, §8.5 | The persona handler generates a response and emits it on `ovos.utterance.speak`. `ovos.persona.query` is answered on `ovos.persona.answer` (§8.5). | green |
+| `TestSec87Discovery` | §8.7 | The plugin answers `ovos.persona.list` on `ovos.persona.list.response`. | green |
 | `TestSec11DismissBroadcast` | §11 | A persona dismissed from a session broadcasts `ovos.persona.dismissed`. | green |
 
 ## OVOS-TRANSFORM-1 — `test_transform1_conformance.py`
@@ -526,17 +517,17 @@ transformers injected into each service's loaded set.
 
 | Class | Clause(s) | Asserts | Status |
 |-------|-----------|---------|--------|
-| `TestSec1ChainModel` | §1 | Every transformer in a chain always runs — no early exit; the last transformer's output is what proceeds. | green |
-| `TestSec32Utterance` | §3.2 | The utterance chain takes an input list and returns a possibly-modified list; may mutate `Message.context`; an empty (no-transcription) list is returned as-is. | green |
-| `TestSec33Metadata` | §3.3 | The metadata chain's only input and output is `Message.context`; a mutation is kept. | green |
-| `TestSec34Intent` | §3.4, §9 | The intent chain may enrich `Match.captures`; a returned `Match` whose `skill_id` differs from its input is discarded and the prior `Match` proceeds. | green |
+| `TestSec1ChainModel` | §1 | Every transformer in a chain always runs — no early exit. The last transformer's output is what proceeds. | green |
+| `TestSec32Utterance` | §3.2 | The utterance chain takes an input list and returns a possibly-modified list. May mutate `Message.context`. An empty (no-transcription) list is returned as-is. | green |
+| `TestSec33Metadata` | §3.3 | The metadata chain's only input and output is `Message.context`. A mutation is kept. | green |
+| `TestSec34Intent` | §3.4, §9 | The intent chain may enrich `Match.captures`. A returned `Match` whose `skill_id` differs from its input is discarded and the prior `Match` proceeds. | green |
 | `TestSec34Intent.test_skill_id_invariant_enforced_against_in_place_mutation` | §3.4, §9 | The identity backstop holds when the transformer mutates the `Match` it was handed instead of returning a new one. | **xfail** (the runner compares the return value against the same object) |
 | `TestSec4Ordering` | §4 | A chain runs in ascending priority order (lower number first). | green |
 | `TestPerTypeContract` | §1.1 | A transformer is a `(type, transformer_id)` pair over the six defined types. | green |
 | `TestSec30Lang.test_lang_is_a_threaded_parameter` | §3.0 | A bidirectional `lang` parameter is threaded through every chain (audio/utterance/dialog/TTS). | **xfail** (installed templates take no `lang` parameter) |
-| `TestSec7ErrorHandling` | §7 | A raising transformer is caught and treated as if it returned its input unchanged; after a wrong-shape return the output is still a list and a dict. No test checks that it is the prior output. | green |
+| `TestSec7ErrorHandling` | §7 | A raising transformer is caught and treated as if it returned its input unchanged. After a wrong-shape return the output is still a list and a dict. No test checks that it is the prior output. | green |
 | `TestSec13SelfIdentification` | §1.3 | A transformer stamps its own id onto `<type>_transformer_ids` on every Message it touches. | green |
-| `TestSec8Cancellation` | §8.1 | A transformer signals cancellation via `canceled`/`cancel_reason`, which propagate through the chain; the orchestrator stamps `cancel_by`. No test checks that a plugin sets `cancel_reason` itself, because the chain runner adds a missing one. | green |
+| `TestSec8Cancellation` | §8.1 | A transformer signals cancellation via `canceled`/`cancel_reason`, which propagate through the chain. The orchestrator stamps `cancel_by`. No test checks that a plugin sets `cancel_reason` itself, because the chain runner adds a missing one. | green |
 | `TestSec5PerSessionOverrides.test_session_carries_override_fields` | §5.1 | A session that names a chain for a type carries it on the wire as an array of strings, and a consumer reads the same chain back. A session that names no chain omits the field or sends an empty array. This is the wire round trip, not chain selection. | green |
 | `TestSec5PerSessionOverrides.test_session_denylist_suppresses_a_transformer` | §5.2, §5.3 | A transformer named in the session's `blacklisted_utterance_transformers` does not run for that session. | **xfail** (no runner reads the §5 session fields) |
 
@@ -549,7 +540,7 @@ durability (§5), ownership (§6), time (§7) and the client library (§8) again
 `ovos_bus_client.util.scheduled_events.service.ScheduledEventService`, the
 reference scheduler, and `ovos_bus_client.apis.scheduler.SchedulerClient`, its
 client. The scheduler runs in process on a `FakeBus` with its store in a
-temporary directory; no orchestrator boots. A test that needs another instant
+temporary directory. No orchestrator boots. A test that needs another instant
 patches `ScheduledEventService.now`. The clauses that bind an owner or an
 inventory holder and leave no artifact are `not-observable` in
 `test/meta/clause_ledger.tsv`, each with its reason. Needs
@@ -559,34 +550,34 @@ context out.
 | Class | Clause(s) | Asserts | Status |
 |-------|-----------|---------|--------|
 | `TestSec31Event` | §3.1, §6.1, §9.A.8 | An `event` outside `<skill_id>.<name>` (another namespace, no dot, empty name, a colon in the name, a longer skill id with the owner's as prefix) is `bad_event` and is not stored. | green |
-| `TestSec31Owner` | §3.1 | The owner is `context["skill_id"]`; a request without one is `invalid_record`; a `skill_id` in the body names nothing. | green |
+| `TestSec31Owner` | §3.1 | The owner is `context["skill_id"]`. A request without one is `invalid_record`. A `skill_id` in the body names nothing. | green |
 | `TestSec31Timing` | §3.1, §9.A.1 | Exactly one of `at`, `in`, `every`, `local`. `until` and `count` on a one-shot, and a field of the wrong kind, are `invalid_record`. | green |
 | `TestSec32Instants` | §3.2 | An instant without an offset, or not RFC 3339, is `bad_instant` in `at`, `every.start` and `until`. | green |
 | `TestSec31DataCap` | §3.1 | `data` of exactly 16384 compact bytes is accepted and one byte more is `payload_too_large`. | green |
 | `TestSec31DataCap.test_the_cap_counts_utf8_bytes_not_escapes` | §3.1 | The cap counts UTF-8 bytes of the compact serialization. | green |
-| `TestSec31Misfire.test_misfire_all_is_invalid_record` | §3.1 | `misfire` is `late` or `skip`; any other value is `invalid_record`. | **xfail** (the service accepts `all`) |
-| `TestSec31ContextOutsideTheCap.test_a_large_context_does_not_count_against_the_data_cap` | §3.1 | The cap measures `data` only; a large context does not refuse a small `data`. | green |
+| `TestSec31Misfire.test_misfire_all_is_invalid_record` | §3.1 | `misfire` is `late` or `skip`. Any other value is `invalid_record`. | **xfail** (the service accepts `all`) |
+| `TestSec31ContextOutsideTheCap.test_a_large_context_does_not_count_against_the_data_cap` | §3.1 | The cap measures `data` only. A large context does not refuse a small `data`. | green |
 | `TestSec43MissedReport.test_fired_late_is_the_one_instant_fired` | §4.3 | `fired_late` is the one instant fired under `late`. | **xfail** (the service sends an array) |
 | `TestSec4BadRecurrence` | §4 | A malformed `every` or `local`, an unknown zone, empty `days`, and a series that ends before its first occurrence are `bad_recurrence`. | green |
-| `TestSec33Identity` | §3.3, §5.2 | The pair (`skill_id`, `id`) is one schedule: a repeat replaces, never adds; two owners may share an `id`. | green |
-| `TestSec341FixedPeriod` | §3.4.1, §5.2 | Occurrences are `start + n × seconds`; a late fire does not shift the next one; a replacement with the same period and no `start` keeps the stored `start`; a new period gets a new one. | green |
+| `TestSec33Identity` | §3.3, §5.2 | The pair (`skill_id`, `id`) is one schedule: a repeat replaces, never adds. Two owners may share an `id`. | green |
+| `TestSec341FixedPeriod` | §3.4.1, §5.2 | Occurrences are `start + n × seconds`. A late fire does not shift the next one. A replacement with the same period and no `start` keeps the stored `start`. A new period gets a new one. | green |
 | `TestSec342WallClock` | §3.4.2, §7.3 | `local` is evaluated in its zone: across a transition, in a zone other than the device's, with `days`, in a DST gap (the first instant after it) and in an overlap (the first of the two). | green |
 | `TestSec343RelativeDelay` | §3.4.3 | An `in` delay does not move on a step of the wall clock. | green |
 | `TestSec35ContextReplay` | §3.5, §4.2 | The request message's context comes back on the fire unchanged but for the `scheduler` key, from the message and never from the body, through the store and a restart. | green |
-| `TestSec4Answers` | §4, §4.1 | Every request gets exactly one answer, derived with `response`; a refusal names a code of the table; cancel of a missing schedule is `ok` with `existed: false`; the shapes of `get` and `list`. | green |
+| `TestSec4Answers` | §4, §4.1 | Every request gets exactly one answer, derived with `response`. A refusal names a code of the table. Cancel of a missing schedule is `ok` with `existed: false`. The shapes of `get` and `list`. | green |
 | `TestSec4Internal` | §4, §5.1 | A store that cannot be written is `internal`, and the running state and the file stay as they were. Skipped as root. | green |
-| `TestSec43MissedReport` | §4.3 | One `ovos.scheduler.missed` per schedule with `id`, `skill_id`, `missed` oldest first, `fired_late` and `next`, before the late fire; an occurrence inside `grace_s` is on time. | green |
-| `TestSec43Policy` | §4.3, §3.1 | `late` fires the latest missed occurrence once with its original `due`; `skip` fires none; a dropped occurrence counts against `count` and is never retried; a one-shot is deleted after its fire or its report. | green |
+| `TestSec43MissedReport` | §4.3 | One `ovos.scheduler.missed` per schedule with `id`, `skill_id`, `missed` oldest first, `fired_late` and `next`, before the late fire. An occurrence inside `grace_s` is on time. | green |
+| `TestSec43Policy` | §4.3, §3.1 | `late` fires the latest missed occurrence once with its original `due`. `skip` fires none. A dropped occurrence counts against `count` and is never retried. A one-shot is deleted after its fire or its report. | green |
 | `TestSec51PersistBeforeAnswer` | §5.1, §9.A.2 | The store holds a request when its answer goes out, for `schedule`, a replacement and `cancel`. | green |
 | `TestSec53Ephemeral` | §5.3 | An `ephemeral` schedule is never written and does not survive a restart. | green |
-| `TestSec51FiredInstant` | §5.1, §9.A.9 | The due instant of a fire reaches the store before the next emission; a restart does not fire it again; the consumed count survives. | green |
+| `TestSec51FiredInstant` | §5.1, §9.A.9 | The due instant of a fire reaches the store before the next emission. A restart does not fire it again. The consumed count survives. | green |
 | `TestSec51Atomic` | §5.1 | A write that dies half way, or a failed replace, leaves the previous file. | green |
 | `TestSec51StoreContent` | §5.1 | The store carries the §3.1 records unchanged, and a replacement scheduler reads them. | green |
-| `TestSec54Replay` | §5.4, §9.A.4 | `ready` goes out before the replayed missed message and late fire, with `schedules`, `missed` and `clock`; recurring and one-shot schedules survive a restart. | green |
-| `TestSec62Scope` | §6.2, §9.A.8 | `get`, `cancel` and `list` act on the requester's schedules only; another owner's is `skill_id_mismatch`; `*` is not an owner; only a granted component lists or cancels across owners. | green |
-| `TestSec63AbsentOwner` | §6.3, §9.A.10 | A schedule whose owner never answers is restored, fired and kept; a listing of loaded skills removes nothing; only a privileged cancel does. | green |
-| `TestSec71ClockStep` | §7.1, §9.A.9 | A forward step makes the skipped occurrences misfires; a backward step, with or without a restart, does not fire a fired occurrence again. | green |
-| `TestSec72Unsynchronized` | §7.2, §9.A.9 | A clock before the newest recorded write is `unsynchronized` in `ready`; an empty store is synchronized; requests are accepted and persisted and evaluation waits; on synchronization a second `ready` goes out and the replay runs. | green |
+| `TestSec54Replay` | §5.4, §9.A.4 | `ready` goes out before the replayed missed message and late fire, with `schedules`, `missed` and `clock`. Recurring and one-shot schedules survive a restart. | green |
+| `TestSec62Scope` | §6.2, §9.A.8 | `get`, `cancel` and `list` act on the requester's schedules only. Another owner's is `skill_id_mismatch`. `*` is not an owner. Only a granted component lists or cancels across owners. | green |
+| `TestSec63AbsentOwner` | §6.3, §9.A.10 | A schedule whose owner never answers is restored, fired and kept. A listing of loaded skills removes nothing. Only a privileged cancel does. | green |
+| `TestSec71ClockStep` | §7.1, §9.A.9 | A forward step makes the skipped occurrences misfires. A backward step, with or without a restart, does not fire a fired occurrence again. | green |
+| `TestSec72Unsynchronized` | §7.2, §9.A.9 | A clock before the newest recorded write is `unsynchronized` in `ready`. An empty store is synchronized. Requests are accepted and persisted and evaluation waits. On synchronization a second `ready` goes out and the replay runs. | green |
 | `TestSec8Client` | §8, §9.O.2 | The client raises a refusal with its code, rejects a naive datetime or converts it in the zone it is given, registers the handler before the request, lists the component's own schedules, keeps routing keys and the session out of the body, derives its default `id` from the event, documents the orphaning risk, and owns its handler (cancel removes it, replacing leaves one). | green |
 
 `test/meta/clause_ledger.tsv` holds the status of each of the 55 clauses and
@@ -595,7 +586,7 @@ the mutants of the scheduler that turn its tests red.
 ## OVOS-INSTALL-1 — no suite
 
 *Plugin Installation Bus Contract.* The harness asserts nothing about this spec.
-It has no conformance suite, no cell and no clause-level status.
+It has no conformance suite and no cell. Its clauses are `todo` in `test/meta/clause_ledger.tsv`.
 [known-gaps.md](known-gaps.md) names each section, so the absence is recorded
 rather than implied. Read the shipped installing services (ovos-core
 `skill_installer.py`, ovos-utils `ServiceInstaller`) as untested against
@@ -604,7 +595,7 @@ INSTALL-1, not as conformant.
 ## OVOS-TOOLS-1 — no suite
 
 *Agent Tools Bus Contract.* The harness asserts nothing about this spec. It has
-no conformance suite, no cell and no clause-level status.
+no conformance suite and no cell. Its clauses are `todo` in `test/meta/clause_ledger.tsv`.
 [known-gaps.md](known-gaps.md) names each section, so the absence is recorded
 rather than implied. Read the shipped toolbox and tool services as untested
 against TOOLS-1, not as conformant.
@@ -627,13 +618,14 @@ only one that can observe a cross-version break at all.
 | Cell | Skill venv | Core venv | Asserts | Status |
 |------|-----------|-----------|---------|--------|
 | `old-skill/old-core` | `ovos-workshop==9.3.1a2` | `ovos-core==2.5.5a2` + `ovos-padatious==2.0.0a1` | suffixed dispatch reaches the suffixed binding | green (control) |
-| `old-skill/new-core` | `ovos-workshop==9.3.1a2` | `ovos-core@dev` + `ovos-padatious>=2.0.1a2` | canonical dispatch must reach a suffixed-only binding | green (the bus client of the core side sends a suffixed twin frame, [bus-client#271](https://github.com/OpenVoiceOS/ovos-bus-client/pull/271)) |
-| `new-skill/old-core` | `ovos-workshop@dev` | `ovos-core==2.5.5a2` + `ovos-padatious==2.0.0a1` | suffixed dispatch reaches the dual binding | green (control; goes red on [workshop#500](https://github.com/OpenVoiceOS/ovos-workshop/pull/500)) |
+| `old-skill/new-core` | `ovos-workshop==9.3.1a2` | `ovos-core@dev` + `ovos-padatious>=2.0.1a2` | canonical dispatch must reach a suffixed-only binding | green (the bus client of the core side sends a suffixed twin frame) |
+| `new-skill/old-core` | `ovos-workshop@dev` | `ovos-core==2.5.5a2` + `ovos-padatious==2.0.0a1` | canonical dispatch reaches the canonical binding, because the skill registers the canonical name | green (control) |
 | `new-skill/new-core` | `ovos-workshop@dev` | `ovos-core@dev` + `ovos-padatious>=2.0.1a2` | canonical dispatch fires the handler exactly once | green (control + double-fire guard) |
 
-The cells `old-skill/old-core-new-matchers` and `new-skill/old-core-new-matchers`
-have fixed `xfail` markers. [ci.md](ci.md#back-compat-cells-with-a-fixed-xfail-marker)
-lists them and the other kinds of marker.
+The table shows the four cells that cross the skill and core sides. The workflow also builds matcher cells
+and channel cells (see [ci.md](ci.md#the-mixed-version-back-compat-matrix-workflow)). The cells
+`old-skill/old-core-new-matchers` and `new-skill/old-core-new-matchers` have fixed `xfail` markers.
+[ci.md](ci.md#back-compat-cells-with-a-fixed-xfail-marker) lists them and the other kinds of marker.
 
 Every cell also asserts its own pins: the bindings the skill venv actually
 made, and whether the core venv canonicalizes at registration. A release that
@@ -810,7 +802,7 @@ clause in that case, so `tested_xfail` counts the row.
 
 A pull request that changes `test/meta/architecture.sha` runs `sync` and
 reviews each removed line. A removed line can hold a mapping that the changed
-spec no longer supports.
+spec does not support.
 
 The share of `tested` rows in the total is the share of clauses that have a
 test. A test id shows only what that test asserts.
@@ -819,12 +811,9 @@ test. A test id shows only what that test asserts.
 
 ## See also
 
-- [known-gaps.md](known-gaps.md) — the live `xfail` clauses, with the
-  spec-vs-impl detail.
-- [writing-conformance-tests.md](writing-conformance-tests.md) — how a
-  clause becomes a row in this table.
-- [adoption.md](adoption.md) — which OVOS repos actually adopt each spec's
-  wire surface, not just which suite proves it.
+- [known-gaps.md](known-gaps.md): the `xfail` clauses, with what the spec requires and what the stack does.
+- [writing-conformance-tests.md](writing-conformance-tests.md): how a clause becomes a row on this page.
+- [adoption.md](adoption.md): which repositories use the topics of each spec.
 
 ---
-[← Writing conformance tests](writing-conformance-tests.md) · [Home](../README.md) · [CI →](ci.md)
+[← Writing conformance tests](writing-conformance-tests.md) · [Home](index.md) · [Adoption →](adoption.md)

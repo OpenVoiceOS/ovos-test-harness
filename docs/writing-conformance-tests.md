@@ -1,17 +1,19 @@
 # Writing conformance tests
+<!-- agent-hint
+covers: rules for a conformance test, the shared helpers, the xfail rules, the checks that enforce them
+source: test/conformance/_conformance.py, test/conformance/test_pipeline1_conformance.py, test/conformance/test_stop1_conformance.py, test/test_docstring_xfail_sync.py, test/test_docs_tracker_sync.py, test/meta/test_spec_corpus_coverage.py
+generated: no
+verify: python3 docs/check_examples.py
+see: coverage.md
+-->
 
-A conformance test in `ovos-test-harness` is a single, traceable assertion
-that a running OVOS stack exhibits one behavior a
-[`OpenVoiceOS/architecture`](https://github.com/OpenVoiceOS/architecture)
-spec clause mandates. These conventions keep every test auditable back to
-the law it enforces. Follow them when you add a clause or a new spec suite.
+A conformance test asserts one behaviour that a spec clause requires. Follow these rules when you add a clause or a suite.
 
 ## One spec section per test class
 
-Each test class maps to one section of one spec, and its class docstring
-states which. Each test method checks one MUST/SHOULD clause and quotes
-that clause in its docstring, with the section number. From the PIPELINE-1
-suite:
+Each test class maps to one section of a spec, and its docstring says which.
+Each method checks one MUST or SHOULD clause, and its docstring quotes the clause with its section number.
+This example is from the PIPELINE-1 suite:
 
 ```python
 class TestSec95EndMarker(TestCase):
@@ -20,149 +22,106 @@ class TestSec95EndMarker(TestCase):
 
     def test_exactly_one_handled_on_no_match(self):
         """No-match path terminates with exactly one end-marker (§6.4, §9.5)."""
-        recs = capture(_MC, utterance("zxqw blah blah", "p1-eof-nm", [PADACIOSO_HIGH]), 4.0)
+        recs = capture(_MC, utterance("zxqw blah blah", "p1-eof-nm", [PADACIOSO_HIGH]), 4.0, eof_types=None)
         self.assertEqual(types(recs).count("ovos.utterance.handled"), 1)
 ```
 
-A reader can go from the test name, to the quoted clause, to the exact `§`
-in the architecture Markdown without guessing. The suite module docstring
-also carries a coverage map (clause to green/xfail status), so the whole
-spec's coverage is visible at the top of the file.
+The module docstring holds a coverage map with one line per clause, marked `green`, `xfail` or `skip`.
+`test/test_docstring_xfail_sync.py` fails when the number of `xfail` lines differs from the number of `xfail` marks.
 
-## The `_conformance.py` helpers
+## Shared helpers
 
-All suites share [`test/conformance/_conformance.py`](../test/conformance/_conformance.py)
-(the leading underscore stops pytest from collecting it). It provides the
-small, uniform vocabulary every test is written in.
+The suites share `test/conformance/_conformance.py`. The leading underscore keeps pytest from collecting it.
 
 | Helper | What it does |
 |--------|--------------|
-| `ENTRY_TOPIC` | `SpecMessage.UTTERANCE.value`, `"ovos.utterance.handle"`. The spec entry topic the orchestrator subscribes to. |
-| `use_spec_namespace(dual_emit=True)` / `reset_namespace()` | Drive the REAL back-compat flags `websocket.modernize` / `websocket.emit_legacy` (default `True`, matching production dual-emit). Pass `dual_emit=False` to disable the bridge entirely, so a spec topic only appears if code emits it natively — real V1-native evidence, not bridge echo. Call from `setUpModule` / `tearDownModule`, before `get_minicroft()` (the flags are read once at bus-client construction). |
-| `utterance(text, session_id, pipeline, **session_fields)` | Build an entry `Message` on `ENTRY_TOPIC` for one session, with an explicit `session.pipeline`. |
-| `capture(mc, message, timeout)` | Emit `message` and return every bus `Message` seen within `timeout` (subscribes to the `FakeBus` catch-all, so the full ordered sequence is captured). |
-| `types(recs)` | The ordered list of `msg_type` strings. |
-| `first(recs, msg_type)` | The first captured `Message` of a type, or `None`. |
-| `PADACIOSO_HIGH`, `STOP_HIGH` | The pipeline-stage ids used to drive matching and the stop cascade. |
+| `ENTRY_TOPIC` | The spec entry topic, `ovos.utterance.handle` |
+| `PADACIOSO_HIGH` | Pipeline stage id of the padacioso high confidence matcher |
+| `STOP_HIGH` | Pipeline stage id of the stop plugin |
+| `use_spec_namespace` | `use_spec_namespace(dual_emit=True)` sets the bus flags `websocket.modernize` and `websocket.emit_legacy` |
+| `reset_namespace` | Restores those flags |
+| `wait_ready` | `wait_ready(mc, settle, timeout)` waits for the minicroft to be ready, then sleeps `settle` seconds |
+| `utterance` | `utterance(text, session_id, pipeline, lang="en-US", **session_fields)` builds an entry Message |
+| `capture` | `capture(mc, message, timeout=5.0, eof_types=..., settle=0.5)` emits and returns every Message |
+| `capture_emissions` | `capture_emissions(bus, action, settle=0.2, prefix=None)` records what `action` emits |
+| `record_into` | Attaches a recorder to a bus |
+| `assert_absent` | Asserts that a topic did not appear, and that the turn did run |
+| `deserialize_errors` | Returns the records of messages that did not deserialize |
+| `types` | The list of topic names of the captured Messages |
+| `first` | The first captured Message of a topic, or `None` |
 
-A test is therefore almost always: build an `utterance(...)`,
-`capture(...)` the bus, and assert on `types(...)` / `first(...)`.
+`capture` returns shortly after an end marker arrives (`ovos.utterance.handled`, `ovos.utterance.cancelled`,
+`mycroft.skill.handler.complete` or `complete_intent_failure`). Pass `eof_types=None` to wait for the full `timeout`,
+for example when a test counts messages that arrive late.
 
-## The spec-namespace injection model
+`assert_absent` needs a positive control. A plain `assertNotIn` passes when nothing ran at all.
 
-The suites assert the spec (`ovos.*`) topic names. `ovos-core` subscribes
-`ovos.utterance.handle` (`ENTRY_TOPIC`) unconditionally — it does not depend
-on any namespace flag — so tests inject the utterance there (PIPELINE-1
-§9.1), not on the legacy `recognizer_loop:utterance`, regardless of dual-emit
-mode.
+Two environment variables tune the start of a minicroft: `OVOS_CONFORMANCE_BOOT_SETTLE` (default 2.0 seconds)
+and `OVOS_CONFORMANCE_READY_TIMEOUT` (default 30 seconds).
 
-```python
-ENTRY_TOPIC = SpecMessage.UTTERANCE.value  # "ovos.utterance.handle"
-```
+## Namespaces
 
-What `use_spec_namespace()` actually controls is the dual-emit bridge —
-`websocket.modernize` / `websocket.emit_legacy` — not the entry point. An
-earlier version of this function wrote `Configuration()["legacy_namespace"]`,
-a key no repo in the stack reads; every suite therefore ran under full
-production dual-emit no matter what the function claimed, and a "spec topic
-observed" assertion could be satisfied by the `modernize` bridge mirroring a
-legacy emission rather than by conformant code. `use_spec_namespace(
-dual_emit=True)` (the default) keeps that production-matching dual-emit
-mode; `use_spec_namespace(dual_emit=False)` disables the bridge outright, so
-a spec-topic assertion under that mode is real evidence the orchestrator
-emits it natively — see `test_stop1_dual_emit_off_conformance.py` for an
-example pairing.
+`ovos-core` subscribes `ovos.utterance.handle` in every mode, so a test sends its utterance there.
+`use_spec_namespace()` controls the bridge between legacy and spec topic names.
 
-## Assert against `SpecMessage`, never string literals
+With `dual_emit=True`, a spec topic on the bus can come from the bridge.
+With `dual_emit=False`, a spec topic can only come from code that emits it.
+`test_stop1_dual_emit_off_conformance.py` uses the second mode.
+Call the function in `setUpModule`, before `get_minicroft()`, because the bus client reads the flags once.
 
-Topic names asserted by a conformance test must be provably the spec's.
-Import them from `ovos-spec-tools`:
+## Topic names
+
+Take topic names from `SpecMessage` of `ovos-spec-tools`:
 
 ```python
 from ovos_spec_tools import SpecMessage
 ENTRY_TOPIC = SpecMessage.UTTERANCE.value
 ```
 
-Using `SpecMessage` rather than a hard-coded `"ovos.utterance.handle"` ties
-the assertion to the spec vocabulary. If the spec's canonical name changes,
-it changes in `ovos-spec-tools`, and the test moves with it, instead of
-silently asserting a name that drifted out of the spec. A test that asserts
-a literal proves only that the literal matched, not that the spec topic was
-honored.
+If `SpecMessage` has no member for a topic, write the topic string of the spec and cite the section.
 
-## The `xfail` discipline
+## The xfail rules
 
-This is the most important convention. It keeps the suite honest about the
-difference between the spec and today's implementation.
-
-A conformance test always asserts the spec's topic name or message shape.
-Where the current implementation still emits a legacy `mycroft.*` (or
-colon-shaped) name because the migration is pending, the test is decorated:
+A test asserts the topic name and shape that the spec requires. When the stack does not do that yet, mark the test:
 
 ```python
 @pytest.mark.xfail(strict=True,
-                   reason="ovos-core self-dispatches the legacy 'stop:global'; "
-                          "STOP-1 §3.1/§5.2 use '<stop_plugin_id>:global_stop'")
-def test_global_stop_dispatch_topic(self):
-    """Global stop is dispatched on ``<stop_plugin_id>:global_stop`` (§3.1, §5.2)."""
-    recs = capture(_MC, utterance("stop", "stop-global-disp", [STOP_HIGH]), 4.0)
-    self.assertTrue(any(t.endswith(":global_stop") for t in types(recs)))
+                   reason="ovos-core does not reject registrations naming the "
+                          "reserved 'stop'; STOP-1 §2 / INTENT-4 §5.3 MUST")
+def test_reserved_stop_registration_not_dispatched(self):
 ```
 
-The rules:
+1. **Assert the spec behaviour.** Never assert the legacy behaviour as correct.
+2. **Name both sides in `reason`.** Say what the stack does and which clause it must meet.
+3. **Use `strict=True`.** When the stack meets the clause, the test fails with `[XPASS(strict)]`.
+   Remove the mark then.
+4. **Use `strict=False` only for a result that depends on the installed stack,** and say why in `reason`.
+5. **Do not mark a clause that passes.**
 
-1. **The assertion is the spec behavior.** The body asserts `:global_stop`
-   (what STOP-1 mandates), never the legacy `stop:global`. The harness must
-   never record the legacy behavior as conformant.
-2. **The `reason` cites both sides.** It names the legacy topic the
-   implementation currently emits and the exact spec clause it must meet.
-   The `reason` is the canonical record of the gap.
-   [known-gaps.md](known-gaps.md) is generated from these strings.
-3. **`strict=True`.** The gap is deterministic, so the moment the
-   implementation honors the spec the test fails with `[XPASS(strict)]`.
-   That failure is the signal to delete the marker and convert the clause
-   to plain green. Use `strict=False` only for a gap that depends on the
-   installed stack, and say why in the `reason`.
-4. **No `xfail` for behavior the stack already satisfies.** Those tests
-   assert plainly and stay green.
+Do not guard a clause with `skipif` on a feature probe, such as a `hasattr` on a class.
+A probe on an internal name can go stale, and then the test skips on every run.
+A strict `xfail` cannot hide in this way.
 
-Do not guard a clause with a `skipif` on a feature probe (a `hasattr` on a
-class, a key in a serialized session). A probe on an internal name goes stale
-when the producer ships the feature under another name, and the test then
-skips on every run while the report stays green. A strict `xfail` cannot
-hide in this way: it fails the run when the clause starts to pass.
+## Drivers
 
-## Drivers: keep them deterministic
+Use drivers that give the same result on each run on a `FakeBus`.
 
-The suites prefer drivers that are deterministic on a `FakeBus`.
-
-- **Intent dispatch** is driven by the pure-python `padacioso` matcher, with
-  intents registered straight on the bus via
-  `ovoscope.register_padatious_intent`. No skill packages or native
-  matchers are required for the basic flows.
-- **Stop** is driven by the in-core stop pipeline, which is deterministic
-  and needs no external matcher.
-- **Converse** and **fallback** use real fixture skills
-  (`ovos-skill-parrot`, `ovos-skill-fallback-unknown`) because those
-  round-trips need a real `can_converse` or fallback handler.
+- **Intent dispatch:** the `padacioso` matcher, with intents registered by `ovoscope.register_padatious_intent`.
+- **Stop:** the stop pipeline of `ovos-core`.
+- **Converse and fallback:** the test skills `ovos-skill-parrot` and `ovos-skill-fallback-unknown`.
 
 ## Checklist for a new clause
 
-- [ ] One class per spec section; the class docstring names the section.
-- [ ] The method docstring quotes the MUST/SHOULD clause and cites the `§`.
-- [ ] Topic names come from `SpecMessage`, not literals.
-- [ ] Inject on the spec entry topic (`use_spec_namespace()` + `ENTRY_TOPIC`).
-- [ ] If the implementation is behind, use `xfail(strict=True)` asserting
-      the spec behavior, with a `reason` that cites the legacy topic and the
-      spec clause. Never assert the legacy behavior.
-- [ ] No `skipif` on a feature probe: a clause that the stack does not meet is an `xfail`.
-- [ ] Add the clause to the module's coverage-map docstring and to
-      [coverage.md](coverage.md).
+- [ ] The class names the spec section.
+- [ ] The method quotes the clause and cites the section with `§`.
+- [ ] Topic names come from `SpecMessage`, where it has them.
+- [ ] A missing behaviour is a strict `xfail` with a `reason`.
+- [ ] The module coverage map has a line for the clause.
+- [ ] [coverage.md](coverage.md) names the test class or test.
+- [ ] [known-gaps.md](known-gaps.md) has a section for the spec of a new `xfail`.
+- [ ] `test/meta/clause_ledger.tsv` has the status of the clause.
 
-## See also
-
-- [coverage.md](coverage.md) — the full per-clause coverage record.
-- [known-gaps.md](known-gaps.md) — the live `xfail` gaps.
+`test/test_docs_tracker_sync.py` and `test/meta/test_spec_corpus_coverage.py` check the two documentation pages.
 
 ---
-[← Testing branch combinations](testing-combos.md) · [Home](../README.md) · [Coverage →](coverage.md)
+[← Testing branch combinations](testing-combos.md) · [Home](index.md) · [Coverage →](coverage.md)
