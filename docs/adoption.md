@@ -54,9 +54,9 @@ The per-plugin status of the registration topics is in the OVOS-INTENT-4 (per-pl
 | Repo | Role | State | Evidence |
 |------|------|-------|----------|
 | ovos-core | consumes `ovos.intent.register.keyword`/`.template` into its intent manifest | adopted | [ovos_core/intent_services/manifest.py#L36](https://github.com/OpenVoiceOS/ovos-core/blob/996b4483772491c0c7d19ae0c0496115446ee2ea/ovos_core/intent_services/manifest.py#L36) |
-| ovos-workshop | skill base classes still register via the legacy `padatious:register_intent`/`register_entity` calls | transitional (legacy `padatious:register_intent`) | [ovos_workshop/intents.py#L377](https://github.com/OpenVoiceOS/ovos-workshop/blob/c933068bce3809c253191f978556e3431af68120/ovos_workshop/intents.py#L377) |
+| ovos-workshop | skill base classes emit the legacy `padatious:register_intent`/`register_entity` topics and also `ovos.intent.register.template` and `ovos.intent.register.keyword` | transitional (emits the legacy and the spec topics) | [ovos_workshop/intents.py#L377](https://github.com/OpenVoiceOS/ovos-workshop/blob/c933068bce3809c253191f978556e3431af68120/ovos_workshop/intents.py#L377) |
 | ovos-markov-pipeline-plugin | consumes `ovos.intent.register.template`, `.deregister`, `.disable` | adopted | [ovos_markov_pipeline/__init__.py#L606](https://github.com/OpenVoiceOS/ovos-markov-pipeline-plugin/blob/42601b1f1a1c7c3c0f3af44ba890363aba84c1a3/ovos_markov_pipeline/__init__.py#L606) |
-| padacioso | consumes the template registration topic via the `SpecMessage.INTENT_REGISTER_TEMPLATE` enum value (`ovos.intent.register.template`, §6), alongside the legacy in-process registration path | transitional (legacy in-process `register_intent`) | [padacioso/opm.py#L84](https://github.com/OpenVoiceOS/padacioso/blob/f03d12a4b3bf422ea7d9ce6a5886ce12008605a5/padacioso/opm.py#L84) |
+| padacioso | consumes the template registration topic via the `SpecMessage.INTENT_REGISTER_TEMPLATE` enum value (`ovos.intent.register.template`, §6), alongside the legacy bus topics `padatious:register_intent` and `padatious:register_entity` | transitional (also consumes the legacy topics) | [padacioso/opm.py#L84](https://github.com/OpenVoiceOS/padacioso/blob/f03d12a4b3bf422ea7d9ce6a5886ce12008605a5/padacioso/opm.py#L84) |
 | ovos-control-panel | queries `ovos.intent.list` for its intent-inspection admin view | adopted (consumer) | [ovos_webui/intents.py#L58](https://github.com/OpenVoiceOS/ovos-control-panel/blob/5acd9ed153239c3e6439d06e0ea57ed866fac310/ovos_webui/intents.py#L58) |
 
 ## OVOS-CONVERSE-1
@@ -102,7 +102,7 @@ Canonical topics: `gui.page.show`, `gui.value.set`, `gui.clear.namespace`.
 | ovos-plugin-manager | emits `gui.clear.namespace` from the GUI plugin template | adopted | [ovos_plugin_manager/templates/gui.py#L77](https://github.com/OpenVoiceOS/ovos-plugin-manager/blob/1abb27e0ff412d9d2d8931e82d38fb821b5283c1/ovos_plugin_manager/templates/gui.py#L77) |
 | ovos-gui | consumes `gui.page.show` and dispatches the active page to the adapter plugins | adopted | [ovos_gui/namespace.py#L302](https://github.com/OpenVoiceOS/ovos-gui/blob/5cc881d552c29303d7a4d85ff5e0bed5bfd57227/ovos_gui/namespace.py#L302) |
 | ovos-gui-api-client | emits `gui.page.show` from its client library | adopted | [ovos_gui_api_client/__init__.py#L525](https://github.com/OpenVoiceOS/ovos-gui-api-client/blob/622486798ba92a7b7bdc3cb4f3fed58eef54c259/ovos_gui_api_client/__init__.py#L525) |
-| ovos-gui-plugin-ag-ui | consumes `gui.value.set` / `gui.clear.namespace` to drive AG-UI state deltas | adopted | [ovos_gui_plugin_ag_ui/__init__.py#L258](https://github.com/OpenVoiceOS/ovos-gui-plugin-ag-ui/blob/e7a3e92ae1df1e3f3a89dbfffa68e06785f5e35a/ovos_gui_plugin_ag_ui/__init__.py#L258) |
+| ovos-gui-plugin-ag-ui | sends AG-UI state deltas from the adapter hooks that ovos-gui calls for `gui.value.set` / `gui.clear.namespace` | adopted (adapter hooks) | [ovos_gui_plugin_ag_ui/__init__.py#L258](https://github.com/OpenVoiceOS/ovos-gui-plugin-ag-ui/blob/e7a3e92ae1df1e3f3a89dbfffa68e06785f5e35a/ovos_gui_plugin_ag_ui/__init__.py#L258) |
 
 ## OVOS-BRIDGE-1
 
@@ -113,8 +113,8 @@ family of repos. `hivemind-core` (published as `HiveMind-core`, org
 
 | Repo | Role | State | Evidence |
 |------|------|-------|----------|
-| HiveMind-core | stamps `context["source"]`/`context["peer"]` on every message injected from an external client, the bridge identity-stamping duty (§3.1) | adopted | [hivemind_core/protocol.py#L2400](https://github.com/JarbasHiveMind/HiveMind-core/blob/8c3e7436d4f1709aac9c22c7cd85680fab5a0601/hivemind_core/protocol.py#L2400) |
-| HiveMind-core | preserves `"session"` in `message.context` across the bridge boundary when relaying an inbound message | adopted | [hivemind_core/protocol.py#L2924](https://github.com/JarbasHiveMind/HiveMind-core/blob/8c3e7436d4f1709aac9c22c7cd85680fab5a0601/hivemind_core/protocol.py#L2924) |
+| HiveMind-core | stamps `context["source"]`/`context["peer"]` on every message injected from an external client, the bridge identity-stamping duty (§3.1) | adopted | [hivemind_core/protocol.py#L3002](https://github.com/JarbasHiveMind/HiveMind-core/blob/8c3e7436d4f1709aac9c22c7cd85680fab5a0601/hivemind_core/protocol.py#L3002) |
+| HiveMind-core | sets `"session"` in `message.context` of an inbound message from the session of the client, with a `session_id` of the connection for a client that is not an admin | adopted | [hivemind_core/protocol.py#L2924](https://github.com/JarbasHiveMind/HiveMind-core/blob/8c3e7436d4f1709aac9c22c7cd85680fab5a0601/hivemind_core/protocol.py#L2924) |
 | hivescope | asserts `context["source"]` identity in its bridge conformance test harness | adopted (consumer, test tooling) | [hivescope/assertions.py#L1015](https://github.com/JarbasHiveMind/hivescope/blob/618ea5cf35968604f6aaa0d1a93838fd3289306f/hivescope/assertions.py#L1015) |
 
 ## OVOS-MSG-1
@@ -198,7 +198,7 @@ the one-owner/one-handler registration binding the spec does mandate.
 
 | Repo | Role | State | Evidence |
 |------|------|-------|----------|
-| ovos-spec-tools | defines the `Intent` model (name, required/optional slots, one bound handler) this spec's data model maps onto | adopted (definition model) | [ovos_spec_tools/intent.py#L75](https://github.com/OpenVoiceOS/ovos-spec-tools/blob/fa72252852d977e90fe972508c18f07b937812f8/ovos_spec_tools/intent.py#L75) |
+| ovos-spec-tools | defines the `Intent` model (a name and the four role lists `requires`, `at_least_one`, `optional` and `excludes`) this spec's data model maps onto | adopted (definition model) | [ovos_spec_tools/intent.py#L75](https://github.com/OpenVoiceOS/ovos-spec-tools/blob/fa72252852d977e90fe972508c18f07b937812f8/ovos_spec_tools/intent.py#L75) |
 | ovos-workshop | `intent_handler` decorator binds exactly one handler function to one intent, the one-owner rule this spec mandates | adopted (consumer) | [ovos_workshop/decorators/__init__.py#L64](https://github.com/OpenVoiceOS/ovos-workshop/blob/c933068bce3809c253191f978556e3431af68120/ovos_workshop/decorators/__init__.py#L64) |
 
 ## OVOS-CONTEXT-1
@@ -222,7 +222,7 @@ Canonical topics: `ovos.common_play.play`/`.pause`/`.resume`/`.stop`/`.next`/`.p
 | ovos-plugin-manager | audio-backend template emits `ovos.common_play.player.state` | adopted | [ovos_plugin_manager/templates/audio.py#L284](https://github.com/OpenVoiceOS/ovos-plugin-manager/blob/1abb27e0ff412d9d2d8931e82d38fb821b5283c1/ovos_plugin_manager/templates/audio.py#L284) |
 | ovos-workshop | `ovos.common_play.play` is emitted by the `OVOSCommonPlaybackSkill` base class | adopted | [ovos_workshop/skills/common_play.py#L458](https://github.com/OpenVoiceOS/ovos-workshop/blob/c933068bce3809c253191f978556e3431af68120/ovos_workshop/skills/common_play.py#L458) |
 | ovos-bus-client | `ovos.common_play.play` is forwarded by the `OCPInterface` API | adopted | [ovos_bus_client/apis/ocp.py#L391](https://github.com/OpenVoiceOS/ovos-bus-client/blob/e2acc6845d8fbd79a4652be0321aab947e2aa57f/ovos_bus_client/apis/ocp.py#L391) |
-| ovos-skill-alerts | consumes `ovos.common_play.play` to trigger an alarm's audio | adopted (consumer) | [util/media.py#L74](https://github.com/OpenVoiceOS/ovos-skill-alerts/blob/411bade969f22d4bb26eff8b00c6c2822fc0aa59/util/media.py#L74) |
+| ovos-skill-alerts | emits `ovos.common_play.play` to start the audio of an alarm | adopted (producer) | [util/media.py#L74](https://github.com/OpenVoiceOS/ovos-skill-alerts/blob/411bade969f22d4bb26eff8b00c6c2822fc0aa59/util/media.py#L74) |
 | ovoscope | drives `ovos.common_play.play` and asserts the resulting state topics in its test harness | adopted (consumer, test tooling) | [ovoscope/media.py#L459](https://github.com/OpenVoiceOS/ovoscope/blob/3243d18bdc6017be08064ff46de36d7838eaa18c/ovoscope/media.py#L459) |
 
 ## OVOS-PERSONA-1
@@ -253,8 +253,9 @@ topic. **Not adopted.**
 
 ## OVOS-SCHEDULER-1
 
-Canonical topics: `ovos.scheduler.schedule`, `.cancel`, `.list`, `.fire`,
-`.missed` (each request with a `.response` counterpart).
+Canonical topics: `ovos.scheduler.schedule`, `.cancel`, `.get` and `.list`
+(each with a `.response` counterpart), `ovos.scheduler.missed` and `ovos.scheduler.ready`. A fire goes out on
+the `event` topic of the schedule.
 
 The harness tests the reference scheduler of `ovos-bus-client` with
 `test_scheduler1_conformance.py` (see [coverage.md](coverage.md)). This page

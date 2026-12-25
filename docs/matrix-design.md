@@ -50,13 +50,14 @@ The matrix crosses four axes. It drops the product of all components by three ru
 |------|-------|-------|
 | **S**, skill container | `ovos-workshop==9.3.1a2` | `ovos-workshop` at `dev` |
 | **C**, core with the in-core pipelines and its bus client | `ovos-core==2.5.5a2` | `ovos-core` at `dev` |
-| **M**, matcher plugins | `ovos-padatious==2.0.0a1` | `ovos-padatious>=2.0.1a2`, `ovos-adapt-parser>=1.4.0a1` |
+| **M**, matcher plugins | `ovos-padatious==2.0.0a1` | `ovos-padatious>=2.0.1a2`, and `ovos-adapt-parser>=1.4.0a1` where the venv installs it |
 | **A**, audio side | the `speak` and `recognizer_loop:audio_output_*` topics | the AUDIO-1 topics |
 
 `ovos-core` does not declare `ovos-padatious` or `ovos-adapt-parser` as a runtime dependency, so a deployer can
 install an old matcher on a new core, or a new matcher on an old core.
 `ovos-adapt-parser==1.3.4a1` caps `ovos-spec-tools` below both core floors, so the old side of M holds
-`padatious` only. `adapt` appears in the skew cells.
+`padatious` only. `adapt` is in the skew cells and in the two
+`old-core-new-matchers` cells. `venv_core_new` installs none.
 
 The axes give 16 cell ids. The matrix builds 10 boundary cells: the 8 S×C×M combinations with A at `new`,
 and 2 skew cells. A skew cell has the same id as a cell without the skew. The 4 channel cells (§2.5) pin one
@@ -78,8 +79,8 @@ side from a constraints file and are outside the ids.
 
 ## §2.4 — the pruning rules
 
-Each test states the axes it depends on with `@pytest.mark.axes(...)`. `conftest.py` deselects the test when each
-of those axes is at `new` in the cell. The main scenarios are:
+A test can state the axes it depends on with `@pytest.mark.axes(...)`. A test with no such mark runs in each cell.
+`conftest.py` deselects a marked test when each of those axes is at `new` in the cell. The main scenarios are:
 
 | Scenario | S | C | M | A |
 |----------|---|---|---|---|

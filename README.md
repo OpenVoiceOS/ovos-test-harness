@@ -30,8 +30,8 @@ uv pip install --prerelease=allow -r requirements.txt pytest-timeout "ovos-media
 pytest test/ -v --tb=short -rxX --ignore=test/skills_fleet --timeout=180
 ```
 
-The `--prerelease=allow` option is necessary because some version floors, such as `ovoscope>=1.6.23a1`,
-match only prereleases. Some tests need environment variables or a second virtual environment.
+The `--prerelease=allow` option is necessary because packages in the stack depend on prereleases of other
+packages. Some tests need environment variables or a second virtual environment.
 They skip without them. [docs/ci.md](docs/ci.md) describes that setup.
 
 Run one suite while you work on it:

@@ -1,7 +1,7 @@
 # Testing branch combinations
 <!-- agent-hint
 covers: how to test unmerged branches together with a pull request
-source: requirements.txt, .github/workflows/integration.yml, .github/workflows/channel_compat.yml, .github/workflows/backcompat_matrix.yml, test/conformance/test_fallback1_conformance.py
+source: requirements.txt, .github/workflows/integration.yml, .github/workflows/channel_compat.yml, .github/workflows/backcompat_matrix.yml, test/conformance/test_audio_out_conformance.py
 generated: no
 verify: python3 docs/check_examples.py
 see: ci.md
@@ -18,19 +18,19 @@ The harness installs the refs that you name.
 
 ## Steps
 
-The example closes the FALLBACK-1 §3.1 gap. The spec topic is `ovos.fallback.register`, and `ovos-core` consumes
-`ovos.skills.fallback.register`. Suppose a branch of `ovos-core` consumes the spec topic.
+The example closes the AUDIO-1 §4.4 gap. The spec field is `listen`, and `ovos-audio` reads `expect_response` on
+`ovos.utterance.speak`. Suppose a branch of `ovos-audio` reads the spec field.
 
 1. In `requirements.txt`, change the ref of the repository to your branch:
 
    ```diff
-   -git+https://github.com/OpenVoiceOS/ovos-core@dev
-   +git+https://github.com/OpenVoiceOS/ovos-core@<your-branch>
+   -git+https://github.com/OpenVoiceOS/ovos-audio@dev
+   +git+https://github.com/OpenVoiceOS/ovos-audio@<your-branch>
    ```
 
 2. Open a pull request against `dev`.
 3. Read the `integration` check. If the branch meets the clause,
-   `TestSec4Registration::test_spec_register_topic_consumed` fails with `[XPASS(strict)]`.
+   `TestSec44ListenFlag::test_mic_listen_after_listen_true` fails with `[XPASS(strict)]`.
 4. Delete its `xfail` mark, and set the line for this clause in [coverage.md](coverage.md) and
    [known-gaps.md](known-gaps.md) to match.
 5. After the branch merges, set the ref back to `@dev`.

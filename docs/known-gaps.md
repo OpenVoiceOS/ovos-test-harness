@@ -105,6 +105,9 @@ The §7 test registers templates with no `{person}` slot. The §7 rule applies t
 - **The stack:** `ovos-core` consumes `ovos.skills.fallback.register`.
 - **Test:** `TestSec4Registration.test_spec_register_topic_consumed`
 
+The test registers the id `spec.fb.skill` with no skill behind it, at a priority that no stage of its pipeline
+covers. A change of the topic in `ovos-core` does not make it pass.
+
 ### §6.1: topic names of the willingness poll
 
 - **Spec requires:** the plugin broadcasts one `ovos.fallback.ping` for each round, and each skill answers on
@@ -217,8 +220,9 @@ No suite cites §5.4 (mouth shapes), and no test asserts it.
 
 - **Spec requires:** an orchestrator with several sessions keeps the now-playing, queue and transport state of
   each session separate.
-- **The stack:** the `OCPMediaPlayer` of `ovos-media` holds one `NowPlaying` and one `PlayerState` and does not
-  read `context.session`. The test asserts that the state is keyed by `session_id`.
+- **The stack:** the `OCPMediaPlayer` of `ovos-media` holds one `NowPlaying` and one `PlayerState`. By default it
+  acts on the `default` session only and ignores playback commands from other sessions. With
+  `media.validate_source: false` all sessions share the one player. The test asserts that the state is keyed by `session_id`.
 - **Test:** `TestSec5SessionScoping.test_now_playing_is_scoped_per_session`
 
 ### §4.3: pause with no media is a no-op

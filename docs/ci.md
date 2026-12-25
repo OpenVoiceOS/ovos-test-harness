@@ -23,7 +23,7 @@ on Python 3.11. It does not use the shared `gh-automations` workflows. Its steps
 
 1. Install the system packages `swig` and `libfann-dev`, which `padatious` needs to build.
 2. `pip install --pre -r requirements.txt`, then `pytest-timeout`, `ovos-media>=2.0.1a1` and `ovos-messagebus`.
-   `--pre` is necessary because every release of `ovoscope` at or above the floor is a prerelease.
+   `--pre` lets pip take the prereleases of each package in the stack.
 3. Clone `base/files` of `ovos-docker`, for a docker producer cell of OVOS-MSG-1.
 4. Build the `venv_wire_twin_old` virtual environment of the back-compat suite.
 5. Upload `pip freeze` as `stack-freeze`.
@@ -52,7 +52,8 @@ uv pip install --python .venv/bin/python --prerelease=allow -r requirements.txt 
 .venv/bin/pytest test/ -v --tb=short -rxX --ignore=test/skills_fleet --timeout=180
 ```
 
-The install needs prereleases because `requirements.txt` sets floors that only prereleases satisfy.
+`--prerelease=allow` is necessary because packages in the stack depend on prereleases of other packages, and uv
+does not take those by default.
 
 To run one spec suite:
 
@@ -230,7 +231,9 @@ OVOS_CHANNEL=stable pytest test/ -rsxX --timeout=180 \
 
 ### Known-gap baselines
 
-The channels lag behind `dev`, so many tests fail there. A file for each channel lists these failures:
+The `stable` and `testing` channels lag behind `dev`, so many tests fail there. A file for each channel lists the
+known failures. A file with empty sections, such as the one of `alpha`, means that the channel has no known
+failure:
 [`stable.txt`](../test/channel_gaps/stable.txt), [`testing.txt`](../test/channel_gaps/testing.txt) and
 [`alpha.txt`](../test/channel_gaps/alpha.txt). The variable `OVOS_CHANNEL` turns the file on.
 
