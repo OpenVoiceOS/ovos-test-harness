@@ -232,10 +232,10 @@ OVOS_CHANNEL=stable pytest test/ -rsxX --timeout=180 \
 ### Known-gap baselines
 
 The `stable` and `testing` channels lag behind `dev`, so many tests fail there. A file for each channel lists the
-known failures. A file with empty sections, such as the one of `alpha`, means that the channel has no known
-failure:
-[`stable.txt`](../test/channel_gaps/stable.txt), [`testing.txt`](../test/channel_gaps/testing.txt) and
-[`alpha.txt`](../test/channel_gaps/alpha.txt). The variable `OVOS_CHANNEL` turns the file on.
+known failures: [`stable.txt`](../test/channel_gaps/stable.txt),
+[`testing.txt`](../test/channel_gaps/testing.txt) and [`alpha.txt`](../test/channel_gaps/alpha.txt).
+A file with empty sections, such as `alpha.txt`, means that the channel has no known failure.
+The variable `OVOS_CHANNEL` turns the file on.
 
 | Section | Meaning | What the harness does |
 |---------|---------|-----------------------|

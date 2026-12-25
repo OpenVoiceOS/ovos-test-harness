@@ -59,14 +59,16 @@ Two strict gaps are in the validation of definitions, and one non-strict gap is 
 
 - **Spec requires:** "A keyword intent MUST declare at least one required or one-of constraint: an intent with
   only optional and excluded constraints … is malformed."
-- **The stack:** `IntentBuilder` and `Intent` of `ovos-spec-tools` do no validation and build that definition.
+- **The stack:** `IntentBuilder.build()` and `Intent.to_keyword_payload()` of `ovos-spec-tools` log a warning for
+  that definition and still return it. Only a direct call of `Intent.validate()` raises `MalformedIntent`.
 - **Test:** `TestSec4KeywordDefinition.test_only_optional_and_excluded_is_malformed`
 
 ### §4.2: a vocabulary must appear under at most one role
 
 - **Spec requires:** "A vocabulary MUST appear under at most one role within a single intent … [listing it twice]
   is contradictory and malformed."
-- **The stack:** `IntentBuilder` and `Intent` accept a vocabulary under two roles.
+- **The stack:** `IntentBuilder.build()` and `Intent.to_keyword_payload()` log a warning for a vocabulary under two
+  roles and still return the definition. Only a direct call of `Intent.validate()` raises `MalformedIntent`.
 - **Test:** `TestSec4KeywordDefinition.test_vocabulary_under_two_roles_is_malformed`
 
 ### §5.1: template generalization depends on the engine
@@ -384,7 +386,8 @@ packages that the core venv resolved. When a release closes the gap, that test f
 1. Point the `requirements.txt` line at the branch that closes the gap
    ([testing-combos.md](testing-combos.md)).
 2. Open a pull request. The run fails with `[XPASS(strict)]` for each closed clause.
-3. Remove the `xfail` mark in the same pull request, and update this page and [coverage.md](coverage.md).
+3. Remove the `xfail` mark in the same pull request, set its line in the coverage map of the module docstring to
+   `green`, and update this page and [coverage.md](coverage.md).
 4. After the branch merges, set the ref back to `@dev`.
 
 ## See also

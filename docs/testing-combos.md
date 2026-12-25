@@ -31,8 +31,8 @@ The example closes the AUDIO-1 §4.4 gap. The spec field is `listen`, and `ovos-
 2. Open a pull request against `dev`.
 3. Read the `integration` check. If the branch meets the clause,
    `TestSec44ListenFlag::test_mic_listen_after_listen_true` fails with `[XPASS(strict)]`.
-4. Delete its `xfail` mark, and set the line for this clause in [coverage.md](coverage.md) and
-   [known-gaps.md](known-gaps.md) to match.
+4. Delete its `xfail` mark, set its line in the coverage map of the module docstring to `green`, and set the line
+   for this clause in [coverage.md](coverage.md) and [known-gaps.md](known-gaps.md) to match.
 5. After the branch merges, set the ref back to `@dev`.
 
 ## Which checks read your refs

@@ -102,7 +102,7 @@ Canonical topics: `gui.page.show`, `gui.value.set`, `gui.clear.namespace`.
 | ovos-plugin-manager | emits `gui.clear.namespace` from the GUI plugin template | adopted | [ovos_plugin_manager/templates/gui.py#L77](https://github.com/OpenVoiceOS/ovos-plugin-manager/blob/1abb27e0ff412d9d2d8931e82d38fb821b5283c1/ovos_plugin_manager/templates/gui.py#L77) |
 | ovos-gui | consumes `gui.page.show` and dispatches the active page to the adapter plugins | adopted | [ovos_gui/namespace.py#L302](https://github.com/OpenVoiceOS/ovos-gui/blob/5cc881d552c29303d7a4d85ff5e0bed5bfd57227/ovos_gui/namespace.py#L302) |
 | ovos-gui-api-client | emits `gui.page.show` from its client library | adopted | [ovos_gui_api_client/__init__.py#L525](https://github.com/OpenVoiceOS/ovos-gui-api-client/blob/622486798ba92a7b7bdc3cb4f3fed58eef54c259/ovos_gui_api_client/__init__.py#L525) |
-| ovos-gui-plugin-ag-ui | sends AG-UI state deltas from the adapter hooks that ovos-gui calls for `gui.value.set` / `gui.clear.namespace` | adopted (adapter hooks) | [ovos_gui_plugin_ag_ui/__init__.py#L258](https://github.com/OpenVoiceOS/ovos-gui-plugin-ag-ui/blob/e7a3e92ae1df1e3f3a89dbfffa68e06785f5e35a/ovos_gui_plugin_ag_ui/__init__.py#L258) |
+| ovos-gui-plugin-ag-ui | sends an AG-UI state delta from the adapter hook that ovos-gui calls for `gui.value.set`, and a state snapshot from the hook for `gui.clear.namespace` | adopted (adapter hooks) | [ovos_gui_plugin_ag_ui/__init__.py#L258](https://github.com/OpenVoiceOS/ovos-gui-plugin-ag-ui/blob/e7a3e92ae1df1e3f3a89dbfffa68e06785f5e35a/ovos_gui_plugin_ag_ui/__init__.py#L258) |
 
 ## OVOS-BRIDGE-1
 
