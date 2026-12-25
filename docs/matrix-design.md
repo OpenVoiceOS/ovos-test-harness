@@ -1,290 +1,177 @@
-# The mixed-version matrix — axis model and pruning rules
+# Matrix design
+<!-- agent-hint
+covers: the axes of the mixed-version matrix, the pins, the pruning rules, the audio simulator, how to add a cell
+source: test/backcompat/build_venvs.sh, test/backcompat/cells.py, test/backcompat/conftest.py, test/backcompat/audio_process.py, test/backcompat/findings.py
+generated: no
+verify: python3 docs/check_examples.py
+see: ci.md
+-->
 
-`test/backcompat/` proves the spec stack survives being installed at *two
-different vintages at once* — an old skill talking to a new core, a new
-matcher plugin under an old core, and so on. This page is the normative
-source for that matrix's design: the axes, why the naive cartesian product
-is pruned down, and how to add a cell. `test/backcompat/cells.py`,
-`test/backcompat/conftest.py`, `test/backcompat/driver.py`,
-`test/backcompat/findings.py`, `test/backcompat/test_mixed_version_matrix.py`
-and [`ci.md`](ci.md) all cite section numbers on this page — keep them in
-sync when you change the shape of the matrix.
+This page gives the design of `test/backcompat/`, which runs a skill side and a core side of different vintages
+together. Code and tests cite the section numbers on this page, so keep the numbers when you change the matrix.
 
-This page vendors only what the code depends on. It does not carry the
-original spec-boundary archaeology (commit-by-commit evidence for each
-version boundary) or CI-budget projections — those were investigation notes,
-not part of the running design.
+## §1.1 — a pin marks a behaviour boundary
 
-## §1.1 — spec-boundary pins are commit-verified, not guessed
+The pins of [`build_venvs.sh`](../test/backcompat/build_venvs.sh) mark releases where the behaviour on the bus
+changes. The header of the script gives the reason for each pin, and this page does not copy it.
+When you move a boundary, find the first release that holds the commit, and change the pin and the comment together.
 
-Every `==`/`>=` pin in [`build_venvs.sh`](../test/backcompat/build_venvs.sh)
-marks a real behaviour boundary — a specific commit, verified against
-`origin/dev` of the pinned repo, that changed what's observable on the bus.
-`build_venvs.sh`'s header comment carries the one-line reason for each pin;
-this page does not duplicate it. If you're re-pinning a boundary (a release
-moved, a fix landed), verify the new boundary commit yourself — walking
-`git log --ancestry-path <commit>..origin/dev --grep="Increment Version"` to
-find the first release containing it — and update both the pin and its
-header comment together.
+## §1.2 — components that cannot drift apart
 
-## §1.2 — components that cannot drift independently
+The `converse`, `fallback` and `stop` pipelines are inside `ovos-core`, as `opm.pipeline` entry points.
+pip installs a distribution as a unit, so no cell can hold a new core with an old stop pipeline.
+This is why the matrix has one core axis and not one axis for each pipeline.
 
-`converse`, `fallback`, and `stop` are not separate packages — they ship
-inside `ovos-core` as `opm.pipeline` entry points
-(`ovos_core/intent_services/*_service.py`). A container is resolved as a
-unit, so anything living in the same distribution as `ovos-core`, or pulled
-in by one of its floors, moves with it. There is no reachable "new core, old
-stop pipeline" cell — that mix cannot be installed, not just isn't tested.
-This is why the matrix has a **core stack** axis (`ovos-core` + its in-core
-pipelines + whatever bus-client version its floor resolves), not one axis
-per pipeline.
+## §1.3 — floors are lower bounds, so the old side is pinned
 
-## §1.3 — floors are lower bounds; matrix venvs pin whole cohorts
+Packages declare `ovos-bus-client` as a floor. A rebuild of an old skill container therefore installs a current
+bus client, and only a constraints file of the distribution gives an old one. The channel cells (§2.5) cover
+that case. A floating dependency in a boundary venv can change the axis that the venv holds, so each old venv
+pins its cohort:
 
-Every `ovos-bus-client` dependency in the fleet (`ovos-workshop`,
-`ovos-audio`, the matcher plugins) is declared as a floor
-(`ovos_bus_client>=X`), never capped. A real deployment that rebuilds an old
-skill container therefore resolves a *current* bus client; only a distro
-constraints file produces an old one. The 4 channel cells (§2.5) cover that
-case.
+| Venv | Pins |
+|------|------|
+| `venv_skill_old` | `ovos-workshop==9.3.1a2`, `ovos-bus-client==2.7.1a1`, `ovos-spec-tools==1.10.0a1`, `ovos-config==2.3.11a2`, `ovos-plugin-manager==2.11.6a1`, `ovos-utils==0.14.0a1` |
+| `venv_core_old` | `ovos-core==2.5.5a2`, `ovos-padatious==2.0.0a1`, `ovos-workshop==9.2.3a1`, `ovos-bus-client==2.7.0a1`, `ovos-spec-tools==1.10.0a1`, `ovos-config==2.3.11a2`, `ovos-plugin-manager==2.11.6a1`, `ovos-utils==0.14.0a1` |
 
-The matrix's boundary venvs do NOT rely on that float. A floating dependency
-inside a boundary venv can silently flip the axis the venv exists to hold
-still (a floated `ovos-bus-client` 2.8 brings the intent-topic bridge into a
-"vintage" skill venv, changing its dispatch spelling). So each boundary venv
-pins its whole cohort by date anchor: every package pinned to its latest
-release at or before the anchor package's release date. The anchor is
-`ovos-core` for the C-axis venvs and `ovos-workshop` for `venv_skill_old`.
-When a pin needs to move, re-derive it from the anchor date — never float it.
+Other transitive dependencies float. The new venvs follow `@dev` and floor pins.
 
-## §2.1 — the four axes and why the naive cartesian is out
+## §2.1 — the four axes
 
-Eight named components crossed pairwise would be 256 cells. Three rules
-collapse that:
+The matrix crosses four axes. It drops the product of all components by three rules:
 
-- **R1 — coherent stacks.** Anything resolved as one distribution collapses
-  onto one axis (§1.2 is the concrete case: core + in-core pipelines +
-  resolved bus-client).
-- **R2 — drop the spec-inert axis.** `ovos-messagebus` never depends on
-  `ovos-spec-tools` and only changes transport (tornado vs. websockets, TLS).
-  Crossing it against every cell buys nothing; it runs once, as a transport
-  smoke variant on the reference cell, not as a matrix axis.
-- **R3 — prune version-inert (axis, scenario) pairs.** A scenario is only
-  crossed against an axis that can actually change its outcome — see the
-  pruning table in §2.4.
+- **R1, coherent stacks.** What installs as one distribution is on one axis (§1.2).
+- **R2, inert components.** `ovos-messagebus` does not depend on `ovos-spec-tools` and only changes transport,
+  so the matrix does not cross it.
+- **R3, inert pairs.** A scenario is crossed only against an axis that can change its result (§2.4).
 
-That leaves four axes, each independently reachable by real package
-resolution (not a contrivance — a deployer can actually end up running this
-combination):
+| Axis | `old` | `new` |
+|------|-------|-------|
+| **S**, skill container | `ovos-workshop==9.3.1a2` | `ovos-workshop` at `dev` |
+| **C**, core with the in-core pipelines and its bus client | `ovos-core==2.5.5a2` | `ovos-core` at `dev` |
+| **M**, matcher plugins | `ovos-padatious==2.0.0a1` | `ovos-padatious>=2.0.1a2`, `ovos-adapt-parser>=1.4.0a1` |
+| **A**, audio side | the `speak` and `recognizer_loop:audio_output_*` topics | the AUDIO-1 topics |
 
-| Axis | `old` | `new` | Independently reachable? |
-|---|---|---|---|
-| **S — skill container** | `ovos-workshop==9.3.1a2` | `ovos-workshop @ dev` | yes — a frozen skill image is the whole premise of this matrix |
-| **C — core stack** (core + in-core converse/fallback/stop + resolved bus-client) | `ovos-core==2.5.5a2` | `ovos-core @ dev` | yes |
-| **M — matcher plugins** (padatious + adapt) | `ovos-padatious==2.0.0a1`, `ovos-adapt-parser==1.3.4a1` | `ovos-padatious>=2.0.1a2`, `ovos-adapt-parser>=1.4.0a1` | yes for padatious in both directions — `ovos-core`'s runtime `dependencies` name neither matcher package, only its `[test]` extra does, so both old-matcher/new-core and new-matcher/old-core are real deployments. Adapt's old vintage does **not** co-resolve with either core pin this matrix uses (its `ovos-spec-tools` cap is below both core floors) — see `build_venvs.sh`'s header for the verbatim resolver error. So the old side of the M axis is padatious-only, and adapt appears only via the skew sub-cells below. |
-| **A — audio side** | pre-#165 `ovos-audio` 1.x contract (behavioural, via the `audio_process.py` simulator) | AUDIO-1 §5 contract | yes — `ovos-audio` is not a runtime dependency of core (`mycroft` extra only) |
+`ovos-core` does not declare `ovos-padatious` or `ovos-adapt-parser` as a runtime dependency, so a deployer can
+install an old matcher on a new core, or a new matcher on an old core.
+`ovos-adapt-parser==1.3.4a1` caps `ovos-spec-tools` below both core floors, so the old side of M holds
+`padatious` only. `adapt` appears in the skew cells.
 
-`2×2×2×2 = 16` boundary cells, plus the 4 channel cells (§2.5), which pin
-the whole stack off a live OVOS distro constraints file instead of crossing
-individual axes.
+The axes give 16 cell ids. The matrix builds 10 boundary cells: the 8 S×C×M combinations with A at `new`,
+and 2 skew cells. A skew cell has the same id as a cell without the skew. The 4 channel cells (§2.5) pin one
+side from a constraints file and are outside the ids.
 
-## §2.2 — reachable mixes, and the matcher skew
+## §2.2 — reachable mixes
 
-| Candidate mix | Reachable by real resolution? | Verdict |
-|---|---|---|
-| old S / new C | yes — frozen skill image, upgraded host | IN (the historic red cell) |
-| new S / old C | yes — new skill installed into an old host | IN (the ovos-workshop#500 tripwire) |
-| new C / old M | yes — matchers are deployer-installed, no floor from core | IN — the padatious 2.0.0a1 cell |
-| old C / new M | yes — `ovos-padatious>=2.0.1a2` has no core ceiling | IN — canonical dispatch from an *old* core |
-| padatious-new / adapt-old skew (and inverse) | yes, but only affects registration spelling | IN, registration/dispatch scenario only — **and only in the padatious-old/adapt-new direction**: the inverse does not co-resolve with either core pin this matrix uses (§2.1's M row) |
-| old S with an old bus-client | no — every bus-client floor in the fleet is a lower bound, so a real container always resolves a current client. Only reachable via a distro constraints file. | OUT of the boundary tier; covered by the 4 channel cells |
-| any mix × old messagebus | reachable but semantically inert (R2) | OUT — becomes a transport smoke variant |
-| old C / new in-core pipeline | impossible — same distribution (§1.2) | OUT |
+| Mix | Can a real install give it? | Verdict |
+|-----|------------------------------|---------|
+| old S, new C | yes, an old skill image on an upgraded host | in |
+| new S, old C | yes, a new skill on an old host | in |
+| new C, old M | yes, a deployer installs the matchers | in |
+| old C, new M | yes, `ovos-padatious` has no upper core bound | in |
+| `padatious` old, `adapt` new (skew) | yes | in |
+| `padatious` new, `adapt` old (skew) | no, it does not resolve with either core pin | out |
+| old S with an old bus client | only through a constraints file | covered by the channel cells |
+| any mix with an old `ovos-messagebus` | yes, but it has no effect (R2) | out |
+| new core with an old in-core pipeline | no, one distribution (§1.2) | out |
 
-## §2.4 — the pruning table
+## §2.4 — the pruning rules
 
-`X` = cross this scenario against this axis. `–` = inert for this scenario;
-run once on the reference cell only. This is what
-[`conftest.py`](../test/backcompat/conftest.py)'s `pytest_collection_modifyitems`
-hook applies via each test's `@pytest.mark.axes(...)` marker
-(`cells.is_redundant` is the underlying predicate).
+Each test states the axes it depends on with `@pytest.mark.axes(...)`. `conftest.py` deselects the test when each
+of those axes is at `new` in the cell. The main scenarios are:
 
-| Scenario | S (skill) | C (core) | M (matchers) | A (audio) |
-|---|---|---|---|---|
-| register/dispatch | **X** | **X** | **X** | – |
-| converse | **X** | **X** | – | – |
-| get_response (answer) | **X** | **X** | – | – |
-| get_response (timeout) | **X** | **X** | – | **X** (a missed listen-flag / `ovos.mic.listen` changes the timeout path) |
-| speak + wait_while_speaking | **X** | – | – | **X** |
-| session + CONTEXT-1 round-trip | **X** | **X** | – | – |
-| common_query fan-out | **X** | **X** | – | – |
-| fallback | **X** | **X** | – | – |
-| stop | **X** | **X** | – | – |
+| Scenario | S | C | M | A |
+|----------|---|---|---|---|
+| Register and dispatch | X | X | X | |
+| Converse | X | X | | |
+| get_response with an answer | X | X | | |
+| get_response with a timeout | X | X | | X |
+| speak with wait | X | | | X |
+| Session and CONTEXT-1 round trip | X | X | | |
+| common_query fan-out | X | X | | |
+| Fallback | X | X | | |
+| Stop | X | X | | |
 
-Two guards sit on top of the plain "all crossed axes are reference" pruning
-rule (`cells.is_redundant`'s docstring has the full reasoning):
+`cells.is_redundant` has two guards:
 
-- **the all-reference cell is never redundant, for anything.** Pruning
-  means "don't re-prove what an already-crossed axis showed elsewhere"; it
-  is never license to drop the positive control itself (Part 4 rule 5).
-- **an axis with no live probe wired never counts as reference.** Axis A is
-  nominally `"new"` in every alias, but the audio probe only produces a real
-  observation while `audio_process.py` is actually running for that test —
-  see `cells.UNPROBED_AXES`.
+- The all-`new` cell is never redundant. It is the positive control (Part 4 rule 5).
+- An axis in `UNPROBED_AXES` never counts as `new`. Axis A is there, because the audio probe sees a value only
+  while the audio simulator runs.
 
-## §2.5 — cell identity and adding a new cell
+## §2.5 — cell identity and how to add a cell
 
-A cell is a 4-tuple, one vintage per axis:
-
-```
-S{old|new}-C{old|new}-M{old|new}-A{old|new}
-```
-
-`cells.py` is the single source of truth for cell identity — `cell_id()`
-builds one, `axis_values()` parses one back apart, `is_redundant()` decides
-which scenarios a cell actually needs to run. The original four combo names
-(`old-skill/old-core`, `old-skill/new-core`, `new-skill/old-core`,
-`new-skill/new-core`) are kept as aliases in `cells.BOUNDARY_ALIASES`
-resolving to a 4-tuple, so `BACKCOMPAT_COMBO` and the CI matrix entries
-don't need to change names. The worked example:
+A cell id holds one vintage for each axis, `S{old|new}-C{old|new}-M{old|new}-A{old|new}`.
+`cells.py` owns cell identity: `cell_id()` builds an id, `axis_values()` reads one and `is_redundant()` decides.
+The combo names are aliases in `cells.BOUNDARY_ALIASES`. For example:
 
 ```python
 "old-skill/old-core": cell_id("old", "old", "old", "new"),
-#                                S      C      M      A
-# M is "old" here even though the combo name only varies S and C:
-# today's core_old pin also pins padatious 2.0.0a1 (its contemporary
-# release), so the M axis is welded to C for this particular alias.
 ```
 
-Channel cells (`stable-skill/dev-core`, `dev-skill/stable-core`,
-`testing-skill/dev-core`, `dev-skill/testing-core`) are a separate tier —
-they pin the whole stack off a live OVOS distro constraints file rather than
-crossing individual axes, so `cells.resolve_cell()` returns `None` for them
-and axis pruning does not apply.
+M is `old` here because `venv_core_old` also pins `ovos-padatious==2.0.0a1`.
 
-**To add a new cell:**
+Channel cells are a separate tier. `cells.resolve_cell()` returns `None` for them, and axis pruning does not
+apply to them.
 
-1. **Pick the axis values.** Decide which of S/C/M/A move and which stay at
-   `REFERENCE` ("new"/dev). Check §2.2's reachability table first — a mix
-   that cannot really be installed is not a cell, however interesting it
-   would be to test.
-2. **Add a `build_venvs.sh` venv** for any axis combination that isn't
-   already built. Follow the existing `mkvenv` calls: an exact `==` pin on
-   the `old` side, a `>=` floor (or `@dev`/`$CORE_SPEC`) on the `new` side.
-   Add the venv name to `ALL_BOUNDARY_VENVS` (or `ALL_CHANNEL_VENVS` if it's
-   a channel venv) and document the pin choice — which commit crossed the
-   boundary, why the old side stops there — in the script's header comment
-   block, next to the existing pins.
-3. **Add the `COMBOS` entry** in `test_mixed_version_matrix.py`, pointing at
-   the venv pair (or triple, with audio) `build_venvs.sh` now builds. Follow
-   the file's existing worked comments for how a combo's expected-vintage
-   values are read off real symbols (`hasattr(opm, "_dealias_intent_name")`,
-   `skill.bound_topics`), never off a version string — a version-string
-   check can't tell a stale pin from a real regression.
-4. **Add the alias to `cells.BOUNDARY_ALIASES`** (or `cells.CHANNEL_CELLS`
-   for a channel combo), resolving your combo name to the 4-tuple cell id
-   from step 1. If the cell also needs a matcher skew (padatious and adapt
-   at different vintages), record the adapt vintage in `cells.MATCHER_SKEW`
-   too — see the skew note in `cells.py`.
-5. **Pin the venv cohort.** A cell's venvs must be internally consistent —
-   don't let two `old` pins on the same axis drift apart between two combos
-   that both claim `Sold-...`. Reuse an existing venv rather than building a
-   near-duplicate whenever the pin is identical.
-6. **Name the boundary.** Every test exercising the new cell needs an
-   `xfail` (if it's expected to fail) whose reason names the real boundary
-   commit/PR it's blocked on — never a bare "known issue". See Part 4 rule 5
-   and `findings.py` for how that reason string becomes a findings-feed
-   record.
-7. **Verify collection.** `pytest test/backcompat/ --collect-only` should
-   show your new combo's tests with the markers you expect, and
-   `test_cells.py` should still pass — it's the adversarial check that a
-   mislabeled or unwired cell fails loudly instead of silently agreeing with
-   whatever the fixture expects.
+To add a cell:
 
-A probe that decides whether a check runs — a `hasattr` gate, a version
-feature-detect, anything a test calls before deciding to skip — is asserted
-at the end of the vintage range where its answer is known, not left as a
-skip condition alone. The cell whose vintage guarantees the capability is
-present asserts the probe is `True`; the cells on the other side of the
-boundary keep skipping, since the probe is genuinely expected `False` there
-and asserting it would just restate the boundary. A probe with only a skip
-side and no assertion side goes wrong the same way a mislabeled cell does,
-except quieter: a renamed or dropped symbol turns every guarded cell into a
-skip instead of a failure, and a matrix that only ever skips more looks
-identical to one that is working.
+1. Pick the axis values, and check in §2.2 that a real install gives that mix.
+2. Add a venv to `build_venvs.sh` if none has the combination: an `==` pin on an old side, a floor or `@dev`
+   on a new side. Add its name to `ALL_BOUNDARY_VENVS` or `ALL_CHANNEL_VENVS`, and record the reason in the
+   header comment of the script.
+3. Add the combo to `COMBOS` in `test_mixed_version_matrix.py`. Read the expected values from real symbols, such
+   as `skill.bound_topics`, and not from a version string.
+4. Add the alias to `cells.BOUNDARY_ALIASES`, or to `cells.CHANNEL_CELLS`. For a matcher skew, add the `adapt`
+   vintage to `cells.MATCHER_SKEW`.
+5. Add the cell to `ALL_CELLS` in [`backcompat_matrix.yml`](../.github/workflows/backcompat_matrix.yml).
+6. Give each expected failure an `xfail` whose reason names the boundary that blocks it (Part 4 rule 5).
+7. Run `pytest test/backcompat/ --collect-only` and `test_cells.py`.
 
-## §2.6 — the audio axis uses a simulator, not real `ovos-audio`
+A probe that decides whether a check runs, such as a `hasattr` gate, also needs a cell that asserts the probe is
+`True`. Without that assertion, a renamed symbol turns each guarded test into a skip.
 
-Standing up real `ovos-audio` needs a TTS plugin and a sound device.
-Instead, `test/backcompat/audio_process.py` runs as a third process in a
-third venv (`venv_audio`, pinning only `ovos-bus-client`) and implements
-only the AUDIO-1 §5 output lifecycle contract at a chosen vintage:
+## §2.6 — the audio axis uses a simulator
 
-- `A=old` — subscribes to the legacy `speak` topic, emits
-  `recognizer_loop:audio_output_start` / `..._end` (the pre-#165
-  `ovos-audio` 1.x contract).
-- `A=new` — subscribes to `SpecMessage.SPEAK`, emits
-  `SpecMessage.AUDIO_OUTPUT_STARTED` / `..._ENDED`, and `SpecMessage.MIC_LISTEN`
-  on the listen flag (today's `ovos_audio/playback.py` behaviour).
+`test/backcompat/audio_process.py` runs as a third process in `venv_audio`, which pins no version of
+`ovos-bus-client`. It implements the output lifecycle of AUDIO-1 at the vintage that `BACKCOMPAT_AUDIO_VINTAGE`
+names:
 
-Because the axis is behavioural rather than a package pin, `venv_audio` also
-doubles as the knob for testing `OVOS_BUS_EMIT_LEGACY=false` end to end —
-the same kill-switch pattern the intent-registration tests already use.
+- `old`: it subscribes to `speak` and emits `recognizer_loop:audio_output_start` and
+  `recognizer_loop:audio_output_end`.
+- `new`: it subscribes to `SpecMessage.SPEAK` and emits `AUDIO_OUTPUT_STARTED` and `AUDIO_OUTPUT_ENDED`. It also
+  emits `MIC_LISTEN` when the data of the message has a true `expect_response`.
 
-## §3.1 / §3.2 — CI budget notes
+## §3.1 / §3.2 — build budget and triggers
 
-Building every venv in every job is wasteful once there are more than a
-couple of cells: `build_venvs.sh <target> [venv-name ...]` accepts specific
-venv names so a CI job builds only the pair (or triple) its cell actually
-needs, instead of the whole set — see the script's own header comment for
-the full venv list and the caching rule (boundary venvs are cacheable on the
-script's hash; channel venvs must never be cached, since re-resolving live
-distro constraints every run is their entire purpose). [`ci.md`](ci.md)
-documents the trigger tiers actually wired up in
-[`backcompat_matrix.yml`](../.github/workflows/backcompat_matrix.yml) today
-— that's the operational source of truth, not this page.
+`build_venvs.sh <target> [venv-name ...]` builds only the venvs that you name, so a job builds only those of its
+cell. Do not cache the channel venvs: each run must resolve the live constraints again.
+[ci.md](ci.md#cells) gives the cells that each trigger runs.
 
-## Part 2 / Part 4 rule 5 — positive controls are mandatory per cell
+## Part 2 / Part 4 rule 5 — a positive control for each cell
 
-A red cell is only trustworthy if a green cell would have been believable.
-Every cell — including the all-reference one, which never gets pruned (see
-the guard in §2.4) — needs its own positive control alongside its `xfail`s:
-`test_core_dispatches_the_topic_this_combo_expects`,
-`test_pins_are_the_intended_vintage`, and their per-scenario equivalents.
-Without a positive control, a silently broken fixture reads as a compat
-finding instead of a fixture bug.
-
-The rest of the xfail discipline (`xfail(strict=True)` always, never a bare
-skip, structured reasons, never deleting a red cell to make a PR green) is
-enforced in `driver.py`'s `boundary_xfail` helper and `CONTRIBUTING.md`; see
-those for the mechanics.
+A red result has meaning only if a green result was possible. Each cell needs a positive control next to its
+`xfail` tests, such as `test_core_dispatches_the_topic_this_combo_expects` and
+`test_pins_are_the_intended_vintage`. Without one, a broken fixture reads as a compatibility finding.
 
 ## §4.2 — the findings feed
 
-`test/backcompat/conftest.py`'s `pytest_terminal_summary` hook calls
-`test/backcompat/findings.py` to write one JSON record per `xfail`ed or
-`xpass`ed test in a cell's run:
+The `pytest_terminal_summary` hook of `test/backcompat/conftest.py` calls `findings.py`, which writes one record
+for each test that xfailed or xpassed:
 
 ```json
 {
   "cell": "Sold-Cnew-Mnew-Anew",
   "scenario": "test/backcompat/test_mixed_version_matrix.py::test_the_skill_handler_runs",
   "axes": ["S", "C", "M"],
-  "boundary": "<the xfail reason's boundary= field, or a best-effort parse of free text>",
+  "boundary": "<from the xfail reason>",
   "blocked_on": "ovos-bus-client#271",
   "owner": "ovos-bus-client",
   "outcome": "xfail"
 }
 ```
 
-Each CI job uploads its file as a `backcompat-findings-<cell>` artifact. A
-final `summarize` job downloads all of them, groups by **boundary** (a
-boundary is a unit of compat work; a cell is not), and renders
-`FINDINGS/SPRINT.md`, with an XPASS section first — those are the free wins,
-a fix that already shipped and just needs its marker dropped. `summarize`
-makes no GitHub writes; it only uploads the file and echoes it into
-`$GITHUB_STEP_SUMMARY`. See [`ci.md`](ci.md#the-findings-feed-and-findingssprintmd)
-for how this fits into the wider workflow.
+Each job uploads its file as `backcompat-findings-<job-index>`. A `summarize` job groups the records by boundary
+and renders `FINDINGS/SPRINT.md`. See [ci.md](ci.md#the-findings-feed-and-findingssprintmd).
 
 ---
-[← CI](ci.md) · [Home](../README.md) · [Testing branch combinations →](testing-combos.md)
+[← CI](ci.md) · [Home](index.md)

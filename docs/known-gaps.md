@@ -1,609 +1,322 @@
 # Known conformance gaps
+<!-- agent-hint
+covers: the clauses that the stack does not meet, the sections with no test, the known-red back-compat cells
+source: test/conformance, test/meta/uncited-sections.txt, test/backcompat/cells.py, test/backcompat/conftest.py, test/backcompat/build_venvs.sh, test/channel_gaps
+generated: no
+verify: python3 docs/check_examples.py
+see: coverage.md
+-->
 
-This page catalogues the clauses where the
-[`OpenVoiceOS/architecture`](https://github.com/OpenVoiceOS/architecture)
-specs mandate one behavior but the current ovos-core stack still does the
-legacy thing.
+This page lists the clauses where an [`OpenVoiceOS/architecture`](https://github.com/OpenVoiceOS/architecture)
+spec requires one behaviour and the stack under test does another.
 
-Each is recorded in the suite as
-`@pytest.mark.xfail(strict=True, reason=...)`, asserting the spec behavior,
-with a `reason` that cites the legacy topic and the spec clause.
+Each gap has a test marked `@pytest.mark.xfail(strict=True, reason=...)`. The test asserts the spec behaviour.
+The `reason` in the decorator holds the full text, and this page gives the short form or a quote.
 
-The markers are strict: when the implementation meets the clause, the test
-passes, pytest reports the pass as a failure, and the run is red until the
-marker is removed. A red cell with the text `[XPASS(strict)]` is a closed gap,
-not a regression. `tools/xfail_count.py` prints the count of strict markers
-that apply. See [ci.md](ci.md#interpreting-results).
+When the stack meets the clause, the test passes, pytest reports that pass as a failure, and the run is red
+until you remove the mark. A red run with the text `[XPASS(strict)]` is a closed gap and not a regression.
+`tools/xfail_count.py` prints the count of the strict marks that apply.
+See [ci.md](ci.md#interpreting-results).
 
-A `strict=False` marker is the exception. It is for a cell where the installed
-stack decides the result, so the same test can fail on one stack and pass on
-another: the known-red cells of the back-compat matrix
-(`test/backcompat/conftest.py`) and each conformance test whose `reason` says
-why it is not strict. A third place is channel mode: the root `conftest.py`
-replaces the marker of each `[xpass]` node id of the channel gap file with a
-non-strict one (see [ci.md](ci.md#known-gap-baselines)). `pytest.ini` sets no `xfail_strict`, so each marker
-states its own strictness.
+A `strict=False` mark is the exception. It is for a test whose result depends on the installed stack:
 
-The framing for every gap is the same: the spec mandates X, current core
-emits or consumes the legacy Y. The test asserts X and is marked `xfail`. The harness never records Y as
-conformant.
+- The known-red cells of the back-compat matrix (`test/backcompat/conftest.py`).
+- A conformance test whose `reason` says why it is not strict.
+- In channel mode, each `[xpass]` node id of the channel gap file. The root `conftest.py` replaces its mark
+  with a non-strict one (see [ci.md](ci.md#known-gap-baselines)).
 
-These reasons are the canonical record of the gap. They are kept verbatim
-from the test decorators so this page stays accurate.
-
-## OVOS-MSG-1
-
-### §2: unknown top-level keys MUST be ignored, not rejected
-
-- **Spec mandates:** "A consumer that receives a Message carrying top-level
-  keys it does not know MUST NOT reject the Message on that ground alone, and
-  MUST ignore those keys." A Message is malformed only when it cannot be parsed
-  as a JSON object or when a defined key carries a value of the wrong type.
-
-- **Current impl:** the MSG-1 reference envelope (`ovos_spec_tools.message`),
-  which `ovos-bus-client` adopted, raises `MalformedMessage` on any top-level
-  key outside `type`/`data`/`context`. A single emitter of an additive
-  envelope extension therefore severs valid traffic for every consumer, which
-  is the outcome the clause's informative note exists to prevent.
-
-- **Test:** `TestSec2Envelope.test_unknown_top_level_key_ignored`,
-  `TestSec2Envelope.test_reference_ignores_unknown_top_level_key`
-
-- **`reason`:** `"OVOS-MSG-1 §2 MUST: a consumer that receives a Message carrying top-level keys it does not know MUST NOT reject the Message on that ground alone, and MUST ignore those keys. ovos-bus-client's Message.deserialize (the MSG-1 reference envelope, ovos_spec_tools/message.py) raises MalformedMessage on any unknown top-level key."`
+`pytest.ini` sets no `xfail_strict`, so each mark states its own strictness.
 
 ## OVOS-STOP-1
 
-> §3.1/§5.2 (global stop dispatched on `<stop_plugin_id>:global_stop`) is
-> now green against the STOP-1 conformance branch and no longer listed
-> here. `TestSec5GlobalStop.test_global_stop_dispatch_topic` is plain
-> conformance. The per-skill stop clauses (§4.2/§4.3, pong collection,
-> `<skill_id>:stop` dispatch, active-vs-global selection) are green.
-
 ### §2: reserved intent name `stop`
 
-- **Spec mandates:** a registration naming the reserved `stop` is malformed
-  and MUST NOT be indexed, so it never becomes matchable (STOP-1 §2, with
-  INTENT-4 §5.3 / PIPELINE-1 §7.3).
-
-- **Current core:** does not reject such a registration.
-
+- **Spec requires:** a registration that names the reserved `stop` is malformed and must not be indexed
+  (STOP-1 §2, with INTENT-4 §5.3 and PIPELINE-1 §7.3).
+- **The stack:** `ovos-core` does not reject that registration.
 - **Test:** `TestSec2ReservedName.test_reserved_stop_registration_not_dispatched`
-
-- **`reason`:** `"ovos-core does not reject registrations naming the reserved 'stop'; STOP-1 §2 / INTENT-4 §5.3 MUST"`
 
 ## OVOS-INTENT-4
 
-INTENT-4 defines a fixed registration/introspection bus contract under
-`ovos.intent.*` / `ovos.entity.*`. Against the `ovos-workshop`
-INTENT-4-producer branch, the ovos-core INTENT-4 §10 manifest consumer, and
-the padacioso §6 template consumer (@dev), most of it is now green.
+| Clause | Spec requires | The stack | Test |
+|--------|---------------|-----------|------|
+| §5 | `ovos.intent.register.keyword` makes an intent matchable | keyword registration goes through the legacy `padatious:register_intent` and `register_intent` topics | `TestSec5KeywordRegistration` |
 
-§6 template registration, §8.5 `ovos.intent.disable`, and §10.1/§10.2
-introspection (`ovos.intent.list` / `ovos.intent.describe`) all pass and
-are no longer listed. Only the §5 keyword-registration spec topic remains a
-gap.
-
-The driver in the suite is `PADACIOSO_HIGH` (a template engine), so
-keyword registration via the spec topic is not matchable through it, and
-core still consumes keyword registration via the legacy path.
-
-| Clause | Spec mandates | Current core (the `reason`) | Test |
-|--------|---------------|------------------------------|------|
-| §5 | `ovos.intent.register.keyword` makes an intent matchable | consumes keyword registration via the legacy `padatious:register_intent`/`register_intent` | `TestSec5KeywordRegistration` |
-
-> §2 (registrations are fire-and-forget, no ack/`.response`) is green: the
-> current core already satisfies it. The deregistration/re-arm consumer has
-> landed, so §7 (`ovos.entity.register`), §8.2 (`ovos.intent.deregister`),
-> §8.3 (`ovos.entity.deregister`), §8.4 (`ovos.skill.deregister`), and
-> §8.5 `ovos.intent.enable` are now green and no longer listed above.
-
-### OVOS-INTENT-4: per-plugin registration compliance (`test_intent4_plugins_conformance.py`)
-
-The per-plugin suite proves each matcher consumes the spec registration
-topic (§5 keyword / §6 template) and stays back-compatible. A plugin's spec
-test is xfail when its installed ref does not yet carry the INTENT-4
-consumer.
-
-| Plugin | Test | `reason` |
-|--------|------|----------|
-| adapt | `…_adapt.test_spec_registration_is_matchable` | `"adapt INTENT-4 adoption pending on @dev (kept @dev, load-bearing for the INTENT-3 suite)"`. adapt is pinned `@dev` because its `@dev` carries the #47 None-blacklist guard the INTENT-3 orchestrator suite needs. The §5 spec consumer lives only on its `feat/intent-4-adoption` branch. |
-| padacioso | `…_padacioso.test_spec_registration_is_matchable` | `"padacioso INTENT-4 adoption pending on @dev (kept @dev, load-bearing PADACIOSO_HIGH driver)"`. padacioso is pinned `@dev` because it is the `PADACIOSO_HIGH` driver with the unhashable-Session lru_cache fix the orchestrator suites depend on. The §6 spec consumer lives only on its `feat/intent-4-adoption` branch. |
-
-> Only the adapt and padacioso spec tests are xfail. Both are deliberately
-> kept `@dev` because they are load-bearing for the orchestrator suites.
-> Every other per-plugin case is green: the spec test for palavreado /
-> nebulento / markov / linha-fina / padatious / m2v (INTENT-4 adoption
-> merged to `@dev`), and the legacy back-compat test for all eight plugins.
+The suite drives the `padacioso` pipeline, which is a template engine.
 
 ### Sections with no test
 
-No suite cites §8.6 (`ovos.skill.loaded`) and §10.3 (`ovos.skills.list`), and no test asserts them. Both sections entered the spec after the suite was written.
+No suite cites §8.6 (`ovos.skill.loaded`) and §10.3 (`ovos.skills.list`), and no test asserts them.
 
 ## OVOS-INTENT-3
 
-The identity triple (§3), the keyword constraint payload (§4.2), the template
-definition (§5), and the matching-semantics end-to-end clauses (§4.2, §4.3,
-§6.2, §7) are green against `ovos-spec-tools` and the live adapt/padacioso
-pipelines. Three gaps remain, all in the definition/validation layer that
-`ovos-spec-tools`'s `IntentBuilder`/`Intent` leaves unvalidated, plus one
-engine-capability gap.
+Two strict gaps are in the validation of definitions, and one non-strict gap is an engine capability.
 
-### §4.2: a keyword intent MUST declare a required/one-of constraint
+### §4.2: a keyword intent must declare a required or one-of constraint
 
-- **Spec mandates:** "A keyword intent MUST declare at least one required or
-  one-of constraint: an intent with only optional and excluded constraints …
-  is malformed."
-
-- **Current impl:** `ovos-spec-tools` `IntentBuilder`/`Intent` is a
-  dependency-light data model with no validation and builds such a
-  definition without error.
-
+- **Spec requires:** "A keyword intent MUST declare at least one required or one-of constraint: an intent with
+  only optional and excluded constraints … is malformed."
+- **The stack:** `IntentBuilder` and `Intent` of `ovos-spec-tools` do no validation and build that definition.
 - **Test:** `TestSec4KeywordDefinition.test_only_optional_and_excluded_is_malformed`
 
-- **`reason`:** `"INTENT-3 §4.2 MUST: 'A keyword intent MUST declare at least one required or one-of constraint: an intent with only optional and excluded constraints … is malformed'; ovos-spec-tools IntentBuilder/Intent is a dependency-light data model with no validation and builds such a definition without error"`
+### §4.2: a vocabulary must appear under at most one role
 
-### §4.2: a vocabulary MUST appear under at most one role
-
-- **Spec mandates:** "A vocabulary MUST appear under at most one role within
-  a single intent … [listing it twice] is contradictory and malformed."
-
-- **Current impl:** `ovos-spec-tools` `IntentBuilder`/`Intent` performs no
-  cross-role validation and accepts a vocabulary listed under two roles.
-
+- **Spec requires:** "A vocabulary MUST appear under at most one role within a single intent … [listing it twice]
+  is contradictory and malformed."
+- **The stack:** `IntentBuilder` and `Intent` accept a vocabulary under two roles.
 - **Test:** `TestSec4KeywordDefinition.test_vocabulary_under_two_roles_is_malformed`
 
-- **`reason`:** `"INTENT-3 §4.2 MUST: 'A vocabulary MUST appear under at most one role within a single intent … [listing it twice] is contradictory and malformed'; ovos-spec-tools IntentBuilder/Intent performs no cross-role validation and accepts a vocabulary under two roles"`
+### §5.1: template generalization depends on the engine
 
-### §5.1: template intent generalization is engine-specific
-
-- **Spec view:** "a capable engine generalizes beyond [the templates] and
-  recognizes unseen phrasings" — framed as expected/SHOULD, not a MUST
-  (§1.1 leaves matching unconstrained).
-
-- **Current impl:** the padacioso driver this suite uses is a literal
-  matcher and does not generalize to an unseen phrasing; a neural engine
-  (padatious) would pass this.
-
-- **Test:** `TestE2ETemplateGeneralizes.test_unseen_phrasing_still_matches`
-
-- **`reason`:** `"INTENT-3 §5.1: 'a capable engine generalizes beyond [the templates] and recognizes unseen phrasings'. Generalization is an engine capability the spec frames as expected/SHOULD, not a MUST (§1.1 leaves matching unconstrained); the padacioso driver this harness uses is a literal matcher and does not generalize to 'could you play something relaxing'. A neural engine (padatious) would pass this."`
+- **Spec view:** "a capable engine generalizes beyond [the templates] and recognizes unseen phrasings".
+  §1.1 leaves matching unconstrained, so this is not a MUST.
+- **The stack:** the `padacioso` driver matches literally and does not generalize.
+- **Test:** `TestE2ETemplateGeneralizes.test_unseen_phrasing_still_matches`, marked `strict=False`
 
 ### Sections with no test
 
-No suite cites §5.6 (required keywords, the `.required` resource), and no test asserts it. The section entered the spec after the suite was written.
+No suite cites §5.6 (required keywords, the `.required` resource), and no test asserts it.
 
 ## OVOS-CONTEXT-1
 
-The carrier clauses (§2 entry/`session.intent_context` field, §3 key
-shapes, §4.1 forward/reply propagation, §8 read-only carry-through) are
-green. They ride on `ovos-bus-client`'s spec session.
+`ovos-core` uses the legacy frame-based `IntentContextManager`. The other clauses of the suite pass.
 
-The engine gating clauses (§6 `requires_context`, §6.1 `excludes_context`)
-are now green too, against the merged per-engine gating (padacioso `@dev`
-+ `ovos-spec-tools` `gate_satisfied`).
-
-`TestSec6RequiresContext` and `TestSec61ExcludesContext` register an
-intent carrying the gate declaration inline and assert both directions:
-suppression when the gate is unsatisfied and a match when it is satisfied.
-A pass cannot come from an engine that never consults the gate.
-
-The remaining gaps are orchestrator-side. ovos-core still uses the legacy
-frame-based `IntentContextManager`, and the flat decaying
-`session.intent_context` model is not yet consumed, awaiting the
-CONTEXT-1 store PR:
-
-| Clause | Spec mandates | Test |
-|--------|---------------|------|
-| §5.3 | `ovos.session.sync` merges `intent_context` entry-by-entry (set / null-delete) | `TestSec53SessionSyncMerge` |
-| §4 | per-utterance decay: prune dead entries before match, decrement `turns_remaining` after | `TestSec4Decay` |
-| §7 | a `requires_context` key naming an unfilled slot is promoted into `Match.slots` | `TestSec7ContextSuppliedSlot` |
+| Clause | Spec requires | The stack | Test |
+|--------|---------------|-----------|------|
+| §5.3 | `ovos.session.sync` merges `intent_context` entry by entry (set, or delete on `null`) | `ovos-core` has no merge handler | `TestSec53SessionSyncMerge` |
+| §7 | a `requires_context` key that names an unfilled slot is promoted into `Match.slots` | the engines do not fill a slot from context | `TestSec7ContextSuppliedSlot` |
 
 ## OVOS-FALLBACK-1
 
 ### §4: registration topic name
 
-- **Spec mandates:** a fallback skill registers on `ovos.fallback.register`.
-
-- **Current core:** consumes `ovos.skills.fallback.register`.
-
+- **Spec requires:** a fallback skill registers on `ovos.fallback.register`.
+- **The stack:** `ovos-core` consumes `ovos.skills.fallback.register`.
 - **Test:** `TestSec4Registration.test_spec_register_topic_consumed`
 
-- **`reason`:** `"ovos-core consumes 'ovos.skills.fallback.register'; FALLBACK-1 §4 defines 'ovos.fallback.register'"`
+### §6.1: broadcast query in place of a query for each skill
 
-### §6.1: broadcast vs per-skill query
+- **Spec view:** the query goes to each skill (`<skill_id>.fallback.ping`).
+- **The stack:** `ovos-core` sends one broadcast `ovos.skills.fallback.ping`, and each skill answers on
+  `ovos.skills.fallback.pong`.
 
-- **Spec view:** the query cycle is expressed per-skill
-  (`<skill_id>.fallback.ping`).
-
-- **Current core:** uses a single broadcast `ovos.skills.fallback.ping` /
-  `ovos.skills.fallback.pong` query plus a per-skill `.response`. The
-  suite's §6 query/response tests assert the broadcast topics core emits
-  today and are therefore green. The per-skill-query shape is tracked in
-  the suite's coverage map as the pending FALLBACK-1 §6.1 form, to be
-  asserted when core moves to it.
+The §6 tests of the suite assert the broadcast topics, so they pass. No test asserts the query for each skill.
 
 ## OVOS-GUI-1
 
-The GUI-1 suite asserts the spec wire shape against the installed
-`GUIInterface` producer and the `ovos_gui.namespace.NamespaceManager`
-service. The producer predates the closed-vocabulary model of GUI-1. The
-service follows the per-session routing model on the alpha channel only.
+The suite checks the `GUIInterface` producer and the `ovos_gui.namespace.NamespaceManager` service.
 
 ### §3.1 / §8.1: closed template vocabulary
 
-- **Spec mandates:** a producer names only the `SYSTEM_*` templates of the
-  closed §3.4 catalogue (`SYSTEM_text`, `SYSTEM_image`, `SYSTEM_face`, and
-  others).
-
-- **Current impl:** `GUIInterface` emits legacy CamelCase frame names
-  (`SYSTEM_TextFrame`, `SYSTEM_ImageFrame`, `SYSTEM_Face`, and others)
-  outside the catalogue.
-
+- **Spec requires:** a producer names only the `SYSTEM_*` templates of the §3.4 catalogue (`SYSTEM_text`,
+  `SYSTEM_image`, `SYSTEM_face` and others).
+- **The stack:** `GUIInterface` emits CamelCase frame names (`SYSTEM_TextFrame`, `SYSTEM_ImageFrame`,
+  `SYSTEM_Face` and others).
 - **Tests:** `TestSec3ClosedVocabulary.test_show_{text,image,face}_names_closed_vocabulary_template`,
   `TestSec81ProducerConformance.test_all_template_names_in_closed_vocabulary`
 
-- **`reason`:** `"GUI-1 §3.1 MUST name only closed-vocabulary templates; …emits the legacy 'SYSTEM_*Frame' …not the spec 'SYSTEM_*'"`
+### §3.3: an absent optional key is omitted, never `null`
 
-### §3.3: absent optional keys omitted, never null
-
-- **Spec mandates:** a producer omits an absent optional key rather than
-  emitting it as JSON `null`.
-
-- **Current impl:** `GUIInterface` emits `'__idle': None` and sets unset
-  optional content keys (`title`/`caption`/`fill`, and others) to `None`.
-
+- **Spec requires:** a producer omits an absent optional key and does not emit it as JSON `null`.
+- **The stack:** `GUIInterface` emits `'__idle': None` and sets unset content keys (`title`, `caption`, `fill`
+  and others) to `None`.
 - **Test:** `TestSec33TypingRules.test_absent_optional_keys_are_omitted_not_null`
 
-### §3.5: local image resolved to a `data:` URI (closed on alpha, open on stable)
+### §3.5: a local image resolves to a `data:` URI
 
-- **Spec mandates:** a producer resolves a local asset to a `data:` URI and
-  MUST NOT place a bare filesystem path on the wire.
+- **Spec requires:** a producer resolves a local asset to a `data:` URI and never puts a bare file path on the wire.
+- **The stack:** this is a gap only where the client has no `GUIInterface._to_wire_image`. `ovos-bus-client`
+  2.11.21a1 adds that method. The stable channel pins an older client.
+- **Test:** `TestSec35ImageDelivery.test_local_image_resolved_to_data_uri`. The mark has a condition on the method,
+  so the test is a plain assertion where the method exists.
 
-- **What closed it:** ovos-bus-client 2.11.21a1 added
-  `GUIInterface._to_wire_image` and calls it from `show_image`, citing the
-  clause at the call site. 2.11.20a1 still emitted the absolute path.
+### §4.1: the producing namespace comes from the context only
 
-      2.11.19a1  no _to_wire_image   uploaded 2026-09-23T23:44:59
-      2.11.20a1  no _to_wire_image   uploaded 2026-09-24T14:38:07
-      2.11.21a1  _to_wire_image      uploaded 2026-09-24T23:25:23
-
-  Driven both ways against the real package: on 2.11.21a1 the `image` key
-  carries a `data:` URI and the test passes; on 2.11.20a1 it carries the
-  absolute path of the test file and the test fails.
-
-- **Why it reddened CI rather than passing quietly:** the marker was
-  `xfail(strict=True)`, so the day the gap closed the cell turned red. dev's
-  last green `integration` run was 2026-09-24 16:12, between the two
-  releases, which is why dev looked healthy while the next push would not
-  have been.
-
-- **Still open on the stable channel.** The channels do not move together:
-  the stable stack resolves ovos-bus-client 1.3.7 and emits the path.
-  Removing the mark outright reddened the `stable` job, which is the
-  channels disagreeing rather than the gap being open or closed fleet-wide.
-
-- **Test:** `TestSec35ImageDelivery.test_local_image_resolved_to_data_uri`.
-  The mark is conditional on `_producer_resolves_local_assets()`, a probe on
-  `GUIInterface._to_wire_image` rather than a version compare, so the clause
-  is a plain assertion wherever the capability is installed and stays xfail
-  where it is not. The assertion itself is now the clause rather than the
-  weaker "http or data:" it carried before: a local asset has no http
-  reading, so that form passed any path beginning with those four letters.
-
-### §4.1: producing namespace read from the context only
-
-- **Spec mandates:** the GUI service reads the producing namespace from the
-  `skill_id` of the Message context, never from `data`, and ignores a GUI
-  Message whose context names no `skill_id`.
-
-- **Current impl:** `ovos_gui.gui1.producing_namespace` falls back to
-  `data['__from']` when the context names no `skill_id`. The architecture
-  appendix `divergences.md`, "Producing namespace (GUI-1)", permits that
-  fallback for one stable release cycle. The gap closes when ovos-gui
-  removes the fallback after that cycle.
-
+- **Spec requires:** the GUI service reads the namespace from the context `skill_id`, never from `data`, and
+  ignores a GUI Message whose context names no `skill_id`.
+- **The stack:** `ovos_gui.gui1.producing_namespace` falls back to `data['__from']`. The architecture appendix
+  `divergences.md`, "Producing namespace (GUI-1)", permits that fallback for one stable release cycle.
 - **Test:** `TestSec41ServiceProducingNamespace.test_namespace_is_never_read_from_data`
 
-### §3.2 / §4.2 / §8.3: service dispatches only `SYSTEM_*` templates (closed on alpha, open on stable and testing)
+### §3.2 / §4.2 / §8.3: templates and pages, on the stable and testing channels
 
-- **Spec mandates:** the GUI service recognises a template by the
-  `SYSTEM_` prefix and MUST NOT dispatch to adapters as a template a
-  `gui.page.show` whose first page is not `SYSTEM_*`. It MAY reject that
-  page or route it to a deployment-specific legacy path.
-
-- **What closed it:** ovos-gui 1.6.0a1 hands a `SYSTEM_*` page to the
-  adapter hook `dispatch_template` and a non-`SYSTEM_` page to
-  `on_legacy_page`.
-
-- **Still open on the stable and testing channels.** Their ovos-gui has no
-  adapter contract: `NamespaceManager.handle_show_page` loads any page name
-  and sends it to the QML client. The cell fails there on its assertion and
-  is listed in `test/channel_gaps/`.
-
+- **Spec requires:** the GUI service recognises a template by the `SYSTEM_` prefix. It does not send a
+  `gui.page.show` whose first page is not `SYSTEM_*` to an adapter as a template.
+- **The stack:** the `ovos-gui` of the `dev` stack meets this clause. The `ovos-gui` of the stable and testing
+  channels has no adapter contract and loads any page name. The failing cell is in `test/channel_gaps/`.
 - **Test:** `TestSec32ServiceTemplateGate.test_non_system_page_not_dispatched_as_template`
 
-### §4.3 / §5.1 / §8.3: independent namespace stack per `session_id` (closed on alpha, open on stable and testing)
+### §4.3 / §5.1 / §8.3: one namespace stack for each `session_id`, on the stable and testing channels
 
-- **Spec mandates:** the GUI service maintains an independent namespace
-  stack per `session_id` and routes a GUI Message solely by its
-  `session_id`. An absent or empty `session_id` is `"default"`.
-
-- **What closed it:** ovos-gui 1.6.0a1 keeps one `GUISession` per
-  `session_id` in `NamespaceManager.sessions`. Each one holds its own
-  `loaded_namespaces` and `active_namespaces`.
-
-- **Still open on the stable and testing channels.** Their
-  `NamespaceManager` keeps a single flat
-  `loaded_namespaces`/`active_namespaces` and never reads
-  `context.session`, so two sessions share one stack. The cells fail there
-  on their assertions and are listed in `test/channel_gaps/`.
-
+- **Spec requires:** the GUI service keeps a namespace stack for each `session_id`. An absent or empty
+  `session_id` is `"default"`.
+- **The stack:** the `dev` stack meets this clause. The `NamespaceManager` of the stable and testing channels keeps
+  one flat stack and does not read `context.session`. The failing cells are in `test/channel_gaps/`.
 - **Tests:** `TestSec43Sec5PerSessionRouting.test_independent_stack_per_session`,
-  `.test_absent_session_routes_to_default`,
-  `.test_empty_session_id_routes_to_default`
+  `.test_absent_session_routes_to_default`, `.test_empty_session_id_routes_to_default`
 
 ### Sections with no test
 
-No suite cites §5.4 (notifications) and §6.9.1 (ambient data), and no test asserts them. Both sections entered the spec after the suite was written.
+No suite cites §5.4 (notifications) and §6.9.1 (ambient data), and no test asserts them.
 
 ### §4.1: the diagnostic for a Message with no `skill_id` has no test
 
-§4.1 takes the producing namespace from the context `skill_id`. The suite
-asserts that a producer sets it and that the service ignores a Message with
-none. No test asserts the second half of that rule: the service MUST emit an
-observable diagnostic that names the `type` of the ignored Message.
+The suite asserts that a producer sets the context `skill_id` and that the service ignores a Message with none.
+No test asserts that the service emits a diagnostic that names the `type` of the ignored Message.
 
 ## OVOS-BRIDGE-1
 
-The bus-observable composition primitives the bridge relies on (MSG-1
-`.reply()` source/destination swap, `site_id` survival through
-derivations, session preservation across the orchestrator round) are
-already conformant in the stack. One gap remains:
+The composition rules that a bridge uses pass: the source and destination swap of MSG-1 `.reply()`, `site_id`
+through derivations, and session preservation through the orchestrator round.
 
-### §3.3: absent `site_id` MUST NOT infer a default
-
-- **Spec mandates:** when neither client nor bridge supplies a `site_id`
-  the field is absent. Consumers treat absence as an unknown group and
-  MUST NOT infer a default.
-
-- **Current impl:** `ovos-bus-client` `Session` defaults `site_id` to the
-  sentinel string `'unknown'` instead of leaving the field absent.
-
-- **Test:** `TestSec33SiteId.test_absent_site_id_yields_no_default`
-
-- **`reason`:** `"BRIDGE-1 §3.3 MUST NOT infer a default: an unsupplied site_id is absent; ovos-bus-client Session defaults site_id to the sentinel string 'unknown' instead of leaving the field absent"`
-
-The bridge's own MUSTs that require a bridge component to exist (§3.1
-source stamping, §3.4.2 managing-mode synthesis, §4.4 disconnect
-deregister emission, §5 grace-period discard) are not executable here.
-
-No bridge is installed (the reference implementation is HiveMind), and
-they are recorded as `# not bus-observable (no bridge in stack)` skips
-rather than gaps.
+The clauses that need a bridge component do not run here: §3.1 source stamping, §3.4.2 managing-mode synthesis,
+§4.4 disconnect deregister emission and §5 grace-period discard. The stack has no bridge (the reference one is
+HiveMind), so the suite records them as skips.
 
 ## OVOS-AUDIO-IN-1
 
-### §5.1: STT input-language resolution order
+### §5.1: input language of speech-to-text
 
-- **Spec mandates:** select the STT input language as
-  `session.detected_lang` > `session.request_lang` > `session.lang` (first
-  present, non-empty wins), reflected on the emitted utterance's `data.lang`
-  (`stt_lang` normally matches).
-
-- **Current impl:** `OVOSDinkumVoiceService._stt_text` resolves the language
-  from `stt_context.get("lang")` or the deployment config default, and never
-  consults `session.detected_lang` / `session.request_lang` / `session.lang`.
-
+- **Spec requires:** the input language is `session.detected_lang`, then `session.request_lang`, then
+  `session.lang`, and the first present value wins.
+- **The stack:** `OVOSDinkumVoiceService._stt_text` takes the language from `stt_context` or from the
+  configuration, and does not read those session fields.
 - **Test:** `TestSec51LanguageResolution.test_language_resolution_precedence`
-
-- **`reason`:** `"AUDIO-IN-1 §5.1 MUST resolve the STT input language as detected_lang > request_lang > lang from the session; OVOSDinkumVoiceService._stt_text resolves it from stt_context.get('lang') or the deployment config default and never consults session.detected_lang / session.request_lang / session.lang"`
 
 ## OVOS-AUDIO-1
 
 ### §4.4: the listen flag is named `listen`
 
-- **Spec mandates:** "When a received Message carries `listen: true`, the audio
-  output service MUST emit `ovos.mic.listen` after all audio for that utterance
-  has completed and after `ovos.audio.output.ended`." The field is `listen`,
-  defined by OVOS-PIPELINE-1 §9.6.
-
-- **Current impl:** `ovos_audio/service.py` reads `expect_response` off the
-  `ovos.utterance.speak` payload, so a producer that sends the spec field gets
-  no microphone re-open and the follow-up turn is lost.
-
+- **Spec requires:** "When a received Message carries `listen: true`, the audio output service MUST emit
+  `ovos.mic.listen` after all audio for that utterance has completed and after `ovos.audio.output.ended`."
+  OVOS-PIPELINE-1 §9.6 defines the field.
+- **The stack:** `ovos_audio/service.py` reads only `expect_response` on that path, so a producer that sends
+  `listen` gets no microphone re-open.
 - **Test:** `TestSec44ListenFlag.test_mic_listen_after_listen_true`
-
-- **`reason`:** `"OVOS-AUDIO-1 §4.4 MUST: when a received ovos.utterance.speak carries listen: true, the audio output service MUST emit ovos.mic.listen after playback and after ovos.audio.output.ended. ovos_audio/service.py reads only the legacy expect_response key on that path, so the spec field never re-opens the microphone."`
 
 ### Sections with no test
 
-No suite cites §5.4 (mouth shapes), and no test asserts it. The section entered the spec after the suite was written.
+No suite cites §5.4 (mouth shapes), and no test asserts it.
 
 ## OVOS-OCP-1
 
-### §5: per-session now-playing isolation
+### §5: now-playing state for each session
 
-- **Spec mandates:** the Virtual Media Player is per session. An orchestrator
-  serving multiple concurrent sessions MUST keep each session's now-playing,
-  queue, and transport state isolated — a `pause` for session A MUST NOT
-  affect session B.
-
-- **Current impl:** the `ovos-media` `OCPMediaPlayer` holds a single global
-  `NowPlaying` and one `PlayerState`, and does not read `context.session` to
-  select a per-session player, so two concurrent sessions collide on one
-  player. This is the design-probe counterpart of GUI-1's
-  `TestSec43Sec5PerSessionRouting`: a single `OCPPlayerHarness` cannot host
-  two concurrent player instances, so the test asserts the structural
-  precondition isolation requires (state keyed by `session_id`).
-
+- **Spec requires:** an orchestrator with several sessions keeps the now-playing, queue and transport state of
+  each session separate.
+- **The stack:** the `OCPMediaPlayer` of `ovos-media` holds one `NowPlaying` and one `PlayerState` and does not
+  read `context.session`. The test asserts that the state is keyed by `session_id`.
 - **Test:** `TestSec5SessionScoping.test_now_playing_is_scoped_per_session`
 
-- **`reason`:** `"OVOS-OCP-1 §5 MUST keep each session's now-playing / queue / transport state isolated (a pause for session A MUST NOT affect session B); the ovos-media OCPMediaPlayer holds a single global NowPlaying and one PlayerState and does not read context.session to select a per-session player, so two concurrent sessions collide on one player"`
+### §4.3: pause with no media is a no-op
 
-### §4.3: pause with no media MUST be a no-op
-
-- **Spec mandates:** "issuing pause with nothing playing is a no-op, not an
-  error."
-
-- **Current impl:** the `ovos-media` `OCPMediaPlayer` transitions to PAUSED
-  on a bare pause request with no now-playing media, instead of doing
-  nothing.
-
+- **Spec requires:** "issuing pause with nothing playing is a no-op, not an error."
+- **The stack:** the player goes to PAUSED on a pause request with no media.
 - **Test:** `TestSec43ControlRequests.test_pause_is_noop_with_no_media`
-
-- **`reason`:** `"OVOS-OCP-1 §4.3 MUST: 'issuing pause with nothing playing is a no-op, not an error'; the ovos-media player transitions to PAUSED on a bare pause request with no now-playing media."`
 
 ## OVOS-COMMON-QUERY-1
 
-The discovery poll (§6.1 ping / §6.2 pong), the no-winner path (§9 → fallback,
-no spurious speak), and the skill-side spec response topic (§7.1
-`<skill_id>.common_query.response`) are green. The answer phase (§7 onward) is
-not reachable in the pinned stack: `ovos-common-query-pipeline-plugin` 1.1.13a1
-iterates `session.blacklisted_skills` unconditionally, which defaults to `None`
-under `ovos-bus-client>=2.4`, so every winning-contest path raises
-`TypeError: 'NoneType' object is not iterable` before completing. Each clause
-below therefore carries both its spec-vs-legacy divergence AND that crash.
+The plugin runs the contest and speaks the answer. The gaps are in topic names and in the shape of the match.
 
-| Clause | Spec mandates | Test | `reason` |
-|--------|---------------|------|----------|
-| §6.1 | broadcast the ping for each accepted utterance (gate → poll → collect) | `TestSec6Poll.test_ping_rebroadcast_per_utterance` | `"COMMON-QUERY-1 §6.1 MUST broadcast the ping for each accepted utterance (gate -> poll -> collect); the pinned plugin pings only once at load for discovery and never re-broadcasts during match, so no per-utterance ping is observable"` |
-| §3 | dispatch the winning contest on `<pipeline_id>:common_query` | `TestSec3ReservedIntent.test_dispatch_topic_is_reserved_common_query` | `"COMMON-QUERY-1 §3 MUST dispatch the winning contest on '<pipeline_id>:common_query'; the pinned plugin would dispatch legacy 'question:action.<skill_id>', and in this stack the contest crashes (blacklisted_skills None) before any dispatch"` |
-| §7.1 | request full answers via `<skill_id>:common_query` | `TestSec7AnswerCollection.test_full_answer_request_topic` | `"COMMON-QUERY-1 §7.1 MUST request full answers via '<skill_id>:common_query'; the pinned plugin uses legacy broadcast 'question:query', and the contest crashes (blacklisted_skills None) before requesting anyway"` |
-| §9 | `Match.skill_id` = the plugin's own `pipeline_id` | `TestSec9And10WinningContest.test_match_skill_id_is_pipeline_id` | `"COMMON-QUERY-1 §9 MUST set Match.skill_id = the plugin's own pipeline_id; the pinned plugin sets skill_id = the answering skill, and the contest crashes (blacklisted_skills None) before any dispatch"` |
-| §9 | `slots.answer` = the selected answer string | `TestSec9And10WinningContest.test_match_slots_answer` | `"COMMON-QUERY-1 §9 MUST carry slots.answer = the selected answer string; the pinned plugin carries the answer in match_data/callback_data, and the contest crashes (blacklisted_skills None) before any dispatch"` |
+| Clause | Spec requires | The stack | Test |
+|--------|---------------|-----------|------|
+| §6.1 | a ping for each accepted utterance | one ping when the plugin loads | `TestSec6Poll.test_ping_rebroadcast_per_utterance` |
+| §3 | dispatch on `<pipeline_id>:common_query` | dispatch on `question:action.<skill_id>` | `TestSec3ReservedIntent.test_dispatch_topic_is_reserved_common_query` |
+| §7.1 | full answers requested on `<skill_id>:common_query` | broadcast `question:query` | `TestSec7AnswerCollection.test_full_answer_request_topic` |
+| §9 | `Match.skill_id` is the `pipeline_id` of the plugin | `skill_id` is the answering skill | `TestSec9And10WinningContest.test_match_skill_id_is_pipeline_id` |
+| §9 | `slots.answer` holds the answer | the answer is in `match_data` and `callback_data` | `TestSec9And10WinningContest.test_match_slots_answer` |
 
 ## OVOS-TRANSFORM-1
 
-The chain semantics (§1 run-to-completion, §4 ascending-priority order), the
-per-type IO contracts (§3.2 utterance, §3.3 metadata, §3.4 intent-capture
-enrichment), error handling (§7), the `<type>_transformer_ids` stamp (§1.3),
-and cancellation (§8.1) are green against the ovos-core transformer services.
-The clause ledger lists the parts of §7 and §8 that no test covers.
-The §5.1 preference fields make the round trip on the wire. Three behavior
-gaps remain.
+The chain rules (§1, §4), the input and output contracts for each type (§3.2, §3.3, §3.4), error handling (§7),
+the `<type>_transformer_ids` stamp (§1.3) and cancellation (§8.1) pass against the transformer services of
+`ovos-core`. The clause ledger lists the parts of §7 and §8 that no test covers. The §5.1 preference fields make
+the round trip on the wire. Three gaps remain.
 
-### §3.4 / §9: the identity backstop misses an in-place mutation
+### §3.4 / §9: the identity check misses a change in place
 
-- **Spec mandates:** if a transformer returns a `Match` whose `skill_id` or
-  `intent_name` differs from its input, the orchestrator MUST treat it as a §7
-  shape violation — discard the output and proceed with the prior `Match`
-  unchanged.
-
-- **Current impl:** `IntentTransformersService.transform` enforces the
-  invariant by comparing the returned `Match` against the input one, which
-  catches a transformer that builds a new `Match`. A transformer that assigns
-  to `intent.skill_id` and returns the object it was handed compares equal to
-  itself, so the hijacked identity is dispatched.
-
+- **Spec requires:** if a transformer returns a `Match` with a different `skill_id` or `intent_name`, the
+  orchestrator discards the output and keeps the prior `Match`.
+- **The stack:** `IntentTransformersService.transform` compares the returned `Match` with the input. A transformer
+  that changes its input and returns the same object passes the check.
 - **Test:** `TestSec34Intent.test_skill_id_invariant_enforced_against_in_place_mutation`
 
-- **`reason`:** `"OVOS-TRANSFORM-1 §3.4 / §9 MUST: a transformer that changes the dispatch identity is a §7 shape violation — the orchestrator MUST discard the output and proceed with the prior Match unchanged. IntentTransformersService.transform compares the returned Match against the input Match, so a transformer that mutates its input in place and returns the same object passes the check and the hijacked skill_id is dispatched."`
+### §5.2 / §5.3: no runner reads the session transformer fields
 
-### §5.2 / §5.3: no runner reads the per-session transformer fields
-
-- **Spec mandates:** twelve session fields select the chain per session — six
-  `<type>_transformers` preference fields and six
-  `blacklisted_<type>_transformers` policy fields, composed by §5.3 so policy
-  overrides preference.
-
-- **Current impl:** `ovos-bus-client` registers the six preference fields but
-  none of the six policy fields, and the runner services resolve their chain
-  once from deployer configuration into the process-wide
-  `TransformersService.plugins` list. Neither channel is read off the session,
-  so every session on an orchestrator runs the same chain.
-
+- **Spec requires:** session fields select the chain for each session, six preference fields and six
+  `blacklisted_<type>_transformers` policy fields.
+- **The stack:** the runner services resolve their chain once from the deployer configuration and do not read the
+  session, so each session runs the same chain.
 - **Test:** `TestSec5PerSessionOverrides.test_session_denylist_suppresses_a_transformer`
 
-- **`reason`:** `"OVOS-TRANSFORM-1 §5.2/§5.3 MUST: the policy channel blacklisted_<type>_transformers denies a transformer for the session that carries it. The session carries the field, but the runner services resolve their chain once from deployer config into the process-wide TransformersService.plugins list and never read the session off the context, so a per-session denylist carried on the wire has no effect."`
+### §3.0: `lang` goes through each chain
 
-### §3.0: bidirectional `lang` threaded through every chain
-
-- **Spec mandates:** the orchestrator threads a bidirectional `lang` parameter
-  through the audio / utterance / dialog / TTS chains (input AND output of each
-  transform call).
-
-- **Current impl:** the installed transformer templates take no `lang`
-  parameter — `UtteranceTransformer.transform(utterances, context)`,
-  `DialogTransformer.transform(dialog, context)`, and so on.
-
+- **Spec requires:** the orchestrator passes a `lang` parameter through the audio, utterance, dialog and TTS
+  chains, into and out of each transform call.
+- **The stack:** the transformer templates take no `lang` parameter.
 - **Test:** `TestSec30Lang.test_lang_is_a_threaded_parameter`
-
-- **`reason`:** `"OVOS-TRANSFORM-1 §3.0 MUST: the orchestrator threads a bidirectional lang parameter through the audio/utterance/dialog/TTS chains (input AND output of each transform call). The installed transformer templates take no lang parameter."`
 
 ### Sections with no test
 
-No suite cites §3.7 (typed-slots transformers), and no test asserts it. The section entered the spec after the suite was written.
+No suite cites §3.7 (typed-slots transformers), and no test asserts it.
 
 ## OVOS-SCHEDULER-1
 
 ### §3.1: `misfire` accepts a value outside `late` and `skip`
 
-- **Spec mandates:** `misfire` is `late` (default) or `skip`; a scheduler
-  "validate[s] every field of §3.1" (§9#1).
-
-- **Current impl:** `ovos-bus-client` accepts `misfire: "all"` and fires every
-  missed occurrence.
-
+- **Spec requires:** `misfire` is `late` (default) or `skip`, and a scheduler validates each field of §3.1 (§9).
+- **The stack:** `ovos-bus-client` accepts `misfire: "all"` and fires each missed occurrence
+  (OpenVoiceOS/ovos-bus-client#476).
 - **Test:** `TestSec31Misfire.test_misfire_all_is_invalid_record`
-
-- **`reason`:** `"OpenVoiceOS/ovos-bus-client#476: ovos-bus-client accepts misfire `all` and fires every missed occurrence; SCHEDULER-1 §3.1 lists only `late` and `skip`, and §9 requires a scheduler to validate every field of §3.1"`
 
 ### §4.3: `fired_late` is one instant
 
-- **Spec mandates:** `fired_late` is "the instant fired under `late`, if any".
-  `missed` is the array in the same sentence.
-
-- **Current impl:** `ovos-bus-client` sends `fired_late` as an array, empty
-  when nothing fired late. Under `late` at most one occurrence fires per
-  schedule, so the array has one item.
-
+- **Spec requires:** `fired_late` is "the instant fired under `late`, if any", and `missed` is the array.
+- **The stack:** `ovos-bus-client` sends `fired_late` as an array (OpenVoiceOS/ovos-bus-client#499).
 - **Test:** `TestSec43MissedReport.test_fired_late_is_the_one_instant_fired`
 
-- **`reason`:** `"OpenVoiceOS/ovos-bus-client#499: ovos-bus-client sends `fired_late` as an array of instants; SCHEDULER-1 §4.3 says it is \"the instant fired under `late`\", one instant, and types `missed` as the array"`
+### A question about the text
 
-  If the array is the intended shape, the text changes first (a specification
-  change, which needs Miro's approval), and the test follows it.
-
-### Questions about the text, not gaps in the stack
-
-This does not carry an xfail. The suite asserts the part of the clause that has
-one reading and names the rest here.
-
-- §4.2 says a request that carries no context fires with the `scheduler` key
-  alone. §3.1 makes a request with no `context["skill_id"]` `invalid_record`.
-  A request always carries at least the `skill_id`, so the fire carries it too.
-  The suite asserts the second rule.
+§4.2 says that a request with no context fires with the `scheduler` key alone. §3.1 makes a request with no
+`context["skill_id"]` `invalid_record`, so each fire also carries `skill_id`. The suite asserts the second rule.
+This question has no `xfail` mark.
 
 ## OVOS-INTENT-1
 
 ### Sections with no test
 
-No suite cites §5.6 (typed slots), and no test asserts it. The section entered
-the spec after the suite was written.
+No suite cites §5.6 (typed slots), and no test asserts it.
 
 ## OVOS-INTENT-2
 
 ### Sections with no test
 
-No suite cites §2.3 (resource parity across locales) and §4.5 (the `.required`
-resource), and no test asserts them. Both sections entered the spec after the
-suite was written.
+No suite cites §2.3 (resource parity across locales) and §4.5 (the `.required` resource), and no test asserts them.
 
 ## OVOS-SESSION-1
 
 ### Sections with no test
 
-No test asserts §2.3 (the closed set of session fields) and §2.5 (a malformed
-session carrier). The suite file is shared with OVOS-SESSION-2 and cites §2.3
-and §2.5 of that spec only. The ledger rows of SESSION-1 §2.5 are `gap`.
+No test asserts §2.3 (the closed set of session fields) and §2.5 (a malformed session carrier). The suite file is
+shared with OVOS-SESSION-2 and cites §2.3 and §2.5 of that spec only. The clause ledger rows of SESSION-1 §2.5
+are `gap`.
+
+## OVOS-SESSION-2
+
+### §6.5: a default client puts no session on the wire
+
+- **Spec requires:** a client on the default session that adopted no session from a Message sends no session
+  (§2.5, §6.5).
+- **The stack:** `ovos-bus-client` puts a session that it builds from its configuration on the wire
+  (OpenVoiceOS/ovos-bus-client#451).
+- **Tests:** `TestSec65DefaultClientDoesNotSynthesise.test_sync_client_emits_no_synthesised_session` and
+  `.test_async_client_emits_no_synthesised_session`
 
 ## OVOS-PIPELINE-1
 
 ### Sections with no test
 
-No suite cites §4.5 (the candidate poll) and §9.7 (the `ovos.policy.denied`
-diagnostic), and no test asserts them. Both sections entered the spec after the
-suite was written.
+No suite cites §4.5 (the candidate poll) and §9.7 (the `ovos.policy.denied` diagnostic), and no test asserts them.
 
 ## OVOS-INSTALL-1
 
@@ -611,246 +324,49 @@ The spec has no conformance suite. No section of `install-1.md` is asserted:
 §1 (scope), §2, §2.1, §2.2 and §2.3 (topics, addressing and service names),
 §3 (request), §4, §4.1 and §4.2 (reply topics and errors), §5 (enablement),
 §6 (fan-out), §7, §7.1, §7.2, §7.3 and §7.4 (conformance of a service and of a
-client), and §8 (pre-spec forms). Nothing about the shipped installing services
-should be read as conformant until it is.
+client), and §8 (pre-spec forms).
 
 ## OVOS-TOOLS-1
 
 The spec has no conformance suite. No section of `tools-1.md` is asserted:
 §1 (scope), §2 (governing rule), §3 (tool definition), §4, §4.1 and §4.2 (the
 toolbox topics), §5 (tool service topics), §6 (predecessor topic) and §7
-(conformance). Nothing about the shipped toolbox should be read as conformant
-until it is.
+(conformance).
 
 ## Back-compat matrix: known-red cells
 
-The mixed-version matrix (`test/backcompat/`) has a second kind of gap: a
-cell that is a real deployment shape, builds, and cannot run. The record is
-`KNOWN_RED_CELLS` in `test/backcompat/cells.py`. `conftest.py` runs every
-scenario in such a cell under `xfail(strict=False)` with the recorded
-reason, so the job is green and the log still names each scenario that
-fails. One test per entry, marked `known_red_tripwire` in
-`test/backcompat/test_known_red_cells.py`, runs plain and asserts the
-reason is still true against the packages the core venv resolved. The day
-a release closes the gap, that test fails, which is the signal to drop the
-entry and run the cell plain.
+The mixed-version matrix (`test/backcompat/`) has a second kind of gap: a cell that is a real deployment shape,
+builds, and cannot run. The record is `KNOWN_RED_CELLS` in `test/backcompat/cells.py`.
+`conftest.py` marks each scenario of such a cell `xfail(strict=False)` with the recorded reason, so the job is
+green and the log names each scenario that fails. One test for each entry, marked `known_red_tripwire` in
+`test/backcompat/test_known_red_cells.py`, runs without the mark. It asserts that the reason is true against the
+packages that the core venv resolved. When a release closes the gap, that test fails. Then remove the entry.
 
-### Retired 2026-09-25: the two channel cells are carried by #271's emit-side twin
+### C=old, M=new: the `ovos-core` 2.5.5a2 cohort cannot run current matchers
 
-- **Cells:** `stable-skill/dev-core`, `testing-skill/dev-core`.
-
-- **What the guard said:** the OVOS distro constraints file pins an
-  ovos-workshop below the 9.3.2a1 canonical-binding boundary, so the skill
-  side is suffixed-only against a dev core that canonicalizes at
-  registration. `xfail(strict=True)`, with "XPASS here means the channel
-  moved its pin past the boundary".
-
-- **Why it went red:** the cells started passing, through four pushes at dev
-  1f5ee23, and strict xfail turns a pass into a failure. The channel had
-  not moved its pin. Every clause of the reason was still true at the head
-  that reported the XPASS: ovos-workshop 3.4.0, ovos-bus-client 1.3.7, and
-  ovos-padatious 2.2.5a1 still carrying `_dealias_intent_name`, so the
-  matcher still folds and the primary dispatch is still canonical.
-
-- **What actually carries them:** ovos-bus-client#271 has two rules, and the
-  guard was retired against one of them. The receive-side rule
-  canonicalizes suffixed traffic inside a modern client, and it cannot reach
-  these cells, because the constraints file pins their client at 1.3.7. The
-  emit-side rule sends a marked `.intent`-suffixed twin for every canonical
-  intent topic, from whichever process calls `emit()` — here the dev core,
-  whose client is 2.11.x. The skill's suffixed-only binding hears the twin.
-  That is the frozen-image case the twin was written for.
-
-- **Measured (T-4536, dev 1f5ee23, the venv pair built locally):**
-
-      #271 mirror present (skill-side, receive-side probe)=False
-      #271 mirror present (driver-side, emitter-side probe)=True
-      OVOS_BUS_EMIT_LEGACY unset -> both handler tests XPASS
-      OVOS_BUS_EMIT_LEGACY=0     -> both handler tests XFAIL
-
-  The kill switch is the proof: with the twin off the gap comes straight
-  back, so the twin is the whole of what closes it.
-
-- **What replaces the guard:**
-  `test_the_channel_cells_ride_the_emitter_side_twin` in
-  `test_mixed_version_matrix.py`. It asserts the client is still below #271
-  on the skill side, that the driver still emits the twin, that the matcher
-  still folds, and that the skill still binds the suffixed topic — so the
-  day any of those four moves, the reason is re-read rather than silently
-  outlived.
-
-- **The fleet finding stands:** a real stable or testing channel container
-  still resolves ovos-bus-client 1.3.7, which is below #271. It is carried
-  by the core it talks to, not by anything in its own image. A deployment
-  that sets `OVOS_BUS_EMIT_LEGACY=0` breaks every such skill.
-
-### C=old, M=new: the ovos-core 2.5.5a2 cohort cannot run current matchers
-
-- **Cells:** `old-skill/old-core-new-matchers`, `new-skill/old-core-new-matchers`
+- **Cells:** `old-skill/old-core-new-matchers` and `new-skill/old-core-new-matchers`
   (venv `venv_core_old_matchers_new`).
-
-- **The two sets:** the core cohort is ovos-core 2.5.5a2 with
-  ovos-bus-client 2.7.0a1. That bus client emits `SpecMessage.SESSION_SYNC`
-  on connect (removed in ovos-spec-tools 1.11.0a2, spec-tools#138) and calls
-  `SessionManager._store` (removed in 1.10.1a1, spec-tools#116), so it needs
-  ovos-spec-tools<=1.10.0a1. The matcher side is ovos-padatious 2.2.0a1
-  (ovos-padatious-pipeline-plugin#158), which imports `REGISTERED_TYPES`,
-  present from ovos-spec-tools 1.11.0a1 (spec-tools#137). No release
-  satisfies both.
-
-- **What the cell shows:** `build_venvs.sh` floors ovos-spec-tools with the
-  matchers on this venv (`>=1.11.0a1`) and pins only the core packages to the
-  cohort, so the venv resolves (2026-09-18: padatious 2.2.0a1, spec-tools
-  1.13.0a1, bus-client 2.7.0a1). At run time the core's bus client raises
-  `AttributeError('SESSION_SYNC')` on connect and reconnect-loops. Measured
-  with the cell run plain: 13 failed, 2 errors, 58 passed. Under the entry:
-  1 passed (the tripwire), 20 xfailed, 58 xpassed.
-
-- **Why no pin fixes it:** an upper bound on padatious (`<2.2.0a1`) keeps the
-  cell green and hides the break; the fleet ships floor pins only. Moving the
-  spec-tools pin alone breaks the bus client. Before 2026-09-17 the cell was
-  green because padatious 2.1.5a1 and below imported nothing above 1.10.0a1.
-
-- **What closes it:** an ovos-core cohort whose bus client runs on
-  ovos-spec-tools>=1.11.0a1 becomes the C=old vintage (which moves every
-  venv that pins 2.5.5a2), or a padatious release that imports nothing above
-  1.10.0a1. Until then ovos-padatious's own floor (declared `>=1.5.0a1`
-  through 2.2.0a1) makes uv resolve the pair; the floor bump in
-  ovos-padatious-pipeline-plugin makes uv refuse it at resolve time instead.
-
-- **`reason`:** see `KNOWN_RED_CELLS` in `test/backcompat/cells.py`; the
-  string is the canonical record.
-
-## Follow-up: MUST-clause enumeration (INTENT-1/2/3/4, SESSION-1/2)
-
-A spot-enumeration of each spec's MUST / MUST NOT clauses against its
-conformance suite. The high-priority **[C]** clauses from the original sweep
-now carry real conformance tests (or a strict-xfail where the installed stack
-diverges); see the disposition below. The clauses still listed as remaining
-need a capability the local stack cannot drive deterministically — a
-strict-xfail added blind could XPASS on the CI stack and fail the run for the
-wrong reason — so they stay documented here for a further follow-up.
-Prioritized: **[C]** = correctness/security critical, **[N]** = normal.
-
-### OVOS-INTENT-4 — malformed-registration rejection (§3.2 / §5.3 / §6.2)
-
-**Now covered** (`test_intent4_conformance.py`):
-
-- **[C]** §5.3 / §6.2 / §3.2 — `TestSec53MalformedRejection`: a malformed
-  registration (`ovos.intent.register.template` with no `samples`,
-  `ovos.entity.register` with an empty value-set) draws no `.response`/`.error`
-  (§2 fire-and-forget holds for malformed too), is not indexed, and does not
-  crash or corrupt the orchestrator — a subsequent well-formed registration on
-  the same skill still matches (the bus-observable proxy for "MUST NOT index +
-  no crash").
-- **[C]** §8 — `TestSec8DeregisterUnregistered`: deregistering a
-  never-registered skill is a no-op (no ack/error, a later registration still
-  matches).
-
-**Remaining** (not bus-observable / not deterministic here):
-
-- **[C]** §5.3 WARN-log companion: "MUST log the rejection at WARN with
-  `skill_id`, the offending value, and the rule violated" (spec §294, §361,
-  §398, §728). A logging obligation with no bus emission — not observable
-  through the harness. Would need a log-capture fixture.
-- **[C]** §5.2 finer descriptors: combined `required` and `one_of` MUST NOT
-  both be empty (spec §278); every vocabulary descriptor MUST carry a
-  non-empty `samples` array (§284, §286). The keyword-engine §5 spec topic is
-  itself still an xfail against `PADACIOSO_HIGH` (a template driver), so the
-  per-descriptor keyword-rejection path is not deterministically drivable in
-  this combo; the template `samples`-missing case is the one exercised above.
-  The per-role overlap rule (§281) is covered as an xfail in the INTENT-3 suite.
-- §2 / §11: `intent_name` MUST NOT be one reserved by another spec (§276) — the
-  `stop` case **is** covered (STOP-1 §2 xfail); other reserved names
-  (`common_query`, `converse`) are not enumerated.
-
-### OVOS-SESSION-1 — wire-shape MUSTs (§2.1 / §3.1 / §5 / §6)
-
-**Now covered** (`test_session_conformance.py`):
-
-- **[C]** §2.1 — `TestSec21OmissionAndNull`: an omitted field resolves to the
-  deployment default, and an explicit `null` is treated as omitted (not a
-  deferral sentinel) — the consumer substitutes the default and does not reject
-  (spec §64, §71). Green against the installed bus-client.
-- **[C]** §3.1 keying (spec §227) — `TestSec31PerSessionKeying`: per-session
-  state is keyed on `session_id`; an active handler in session A is not visible
-  to session B. This is the generic form of the MUST the GUI-1 §5 and OCP-1 §5
-  xfails track for those two consumers.
-- **[C]** §3.1 identity — `TestSec31SessionIdentity`: an empty/absent session
-  MUST resolve to `session_id: "default"` (spec §95, §99). Green on
-  `ovos-bus-client>=2.11.47a1`. The stable and testing channels pin an older
-  release that mints a random uuid.
-
-**Remaining** (need a capability not present / not deterministic here):
-
-- **[C]** §6: within `session`, "numbers MUST be finite (no NaN, no
-  infinities)" and "a consumer that cannot parse `session` as a JSON object
-  MUST treat it as malformed" (spec §574, §578). MSG-1 covers this for the
-  envelope; the session-object-specific path is not separately asserted (JSON
-  cannot carry NaN on the wire, so driving it needs a crafted non-JSON payload).
-- **[C]** §4.1 default materialization on derivation: a materialized default
-  MUST set `session_id: "default"` and MUST NOT populate no-behaviour fields
-  (spec §553). Needs an orchestrator derivation from a no-`session` source; not
-  cleanly drivable in this combo.
-- **[N]** §5: `secondary_langs` MUST NOT contain `lang` and MUST NOT contain
-  duplicates (spec §301); `request_lang` MUST NOT be treated as a guarantee
-  (§400). Language-signal invariants — unasserted.
-- **[N]** §7 (derivation): "a consumer that derives a Message MUST NOT strip
-  session fields it does not understand" (spec §536). BRIDGE-1 asserts session
-  **preservation** through the orchestrator round; the unknown-field-preservation
-  MUST on an arbitrary consumer derivation is not separately asserted.
-
-### OVOS-SESSION-2 — ownership / statelessness MUSTs
-
-**Now covered** (`test_session_conformance.py`):
-
-- **[C]** §2.1 (spec §543) — `TestSec21BusStateless`: the message bus is
-  stateless with respect to session — a Message carrying a session is delivered
-  to a bus observer byte-identical; the bus does not interpret, mutate, or
-  persist it.
-- **[C]** §5.1 (spec §347, §355) — `TestPreSpecSessionSyncShim`: the retiring
-  pre-spec `ovos.session.sync` push folds `Message.data.session` (or
-  `context.session`) field-by-field into the default session, merging
-  `intent_context` entry-by-entry per CONTEXT-1 §5.3, and reflects the merged
-  state on the next round. `SessionManager.handle_session_sync`
-  (`ovos-bus-client>=2.11.13a1`) is the fold; ovos-core carries no core-side
-  handler for the push at all (PR #935, merged 164455c, `ovos-core>=3.2.10a1`).
-
-**Remaining**:
-
-- **[N]** a client MUST make every round self-sufficient via the session
-  (spec §625); a component MUST NOT rely on async bus events for session state
-  (§596). Client-contract MUSTs — no client in the stack, not bus-observable;
-  listed for completeness.
-
-### OVOS-INTENT-1 / INTENT-2 / INTENT-3
-
-INTENT-1 (grammar) and INTENT-2 (locale formats) are asserted against
-`ovos_spec_tools` clause-by-clause and are thoroughly covered (see their
-coverage maps — every §2–§5 MUST/MUST NOT has a green or xfail row). INTENT-3
-covers the identity triple, the four constraint roles, and the match MUSTs;
-its two validation MUSTs (§4.2 declare-a-constraint, §4.2 role-overlap) are
-already xfail. No additional uncovered MUSTs were found in these three beyond
-the INTENT-4 registration-validation overlap noted above (INTENT-3 §5.3
-required-slot rules are noted engine-specific in that suite).
+- **The conflict:** the core cohort is `ovos-core` 2.5.5a2 with `ovos-bus-client` 2.7.0a1. That client emits
+  `SpecMessage.SESSION_SYNC` on connect and calls `SessionManager._store`, so it needs
+  `ovos-spec-tools` 1.10.0a1 or older. `ovos-padatious` 2.2.0a1 imports `REGISTERED_TYPES`, which is
+  present from `ovos-spec-tools` 1.11.0a1. No release satisfies both.
+- **The build:** `build_venvs.sh` gives this venv `ovos-spec-tools>=1.11.0a1` with the new matchers, so the venv
+  resolves. At run time the client of the core raises `AttributeError('SESSION_SYNC')` when it connects.
+- **What closes it:** an `ovos-core` cohort whose client runs with `ovos-spec-tools` 1.11.0a1 or later, or an
+  `ovos-padatious` release that imports nothing above 1.10.0a1.
 
 ## How a gap closes
 
-1. Pin the implementation branch(es) that close the gap in
-   `requirements.txt` ([testing-combos.md](testing-combos.md)).
-
-2. Open a PR. CI runs the suite. Each closed clause fails with
-   `[XPASS(strict)]` until its marker is removed in the same PR.
-
-3. After the impl branch merges and the ref is flipped to `@dev`, remove
-   the `xfail` marker so the clause becomes a plain green conformance
-   requirement.
+1. Point the `requirements.txt` line at the branch that closes the gap
+   ([testing-combos.md](testing-combos.md)).
+2. Open a pull request. The run fails with `[XPASS(strict)]` for each closed clause.
+3. Remove the `xfail` mark in the same pull request, and update this page and [coverage.md](coverage.md).
+4. After the branch merges, set the ref back to `@dev`.
 
 ## See also
 
-- [coverage.md](coverage.md): every clause and its status.
-- [writing-conformance-tests.md](writing-conformance-tests.md#the-xfail-discipline):
-  the discipline these markers follow.
+- [coverage.md](coverage.md): each clause and its status.
+- [writing-conformance-tests.md](writing-conformance-tests.md#the-xfail-rules): the rules that the marks follow.
 
 ---
-[← CI](ci.md) · [Home](../README.md)
+[← Adoption](adoption.md) · [Home](index.md) · [CI →](ci.md)
