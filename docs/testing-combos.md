@@ -18,7 +18,7 @@ The harness installs the refs that you name.
 
 ## Steps
 
-The example closes the FALLBACK-1 §4 gap. The spec topic is `ovos.fallback.register`, and `ovos-core` consumes
+The example closes the FALLBACK-1 §3.1 gap. The spec topic is `ovos.fallback.register`, and `ovos-core` consumes
 `ovos.skills.fallback.register`. Suppose a branch of `ovos-core` consumes the spec topic.
 
 1. In `requirements.txt`, change the ref of the repository to your branch:

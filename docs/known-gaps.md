@@ -10,7 +10,8 @@ see: coverage.md
 This page lists the clauses where an [`OpenVoiceOS/architecture`](https://github.com/OpenVoiceOS/architecture)
 spec requires one behaviour and the stack under test does another.
 
-Each gap has a test marked `@pytest.mark.xfail(strict=True, reason=...)`. The test asserts the spec behaviour.
+Each gap has a test marked `@pytest.mark.xfail(strict=True, reason=...)`. The test asserts the spec behaviour, and a
+note says where a test differs from the pinned spec.
 The `reason` in the decorator holds the full text, and this page gives the short form or a quote.
 
 When the stack meets the clause, the test passes, pytest reports that pass as a failure, and the run is red
@@ -83,24 +84,33 @@ No suite cites §5.6 (required keywords, the `.required` resource), and no test 
 
 | Clause | Spec requires | The stack | Test |
 |--------|---------------|-----------|------|
-| §5.3 | `ovos.session.sync` merges `intent_context` entry by entry (set, or delete on `null`) | `ovos-core` has no merge handler | `TestSec53SessionSyncMerge` |
-| §7 | a `requires_context` key that names an unfilled slot is promoted into `Match.slots` | the engines do not fill a slot from context | `TestSec7ContextSuppliedSlot` |
+| §5.3 | the merge into the default-session store is entry by entry (set, or delete on `null`) | `ovos-core` has no merge handler for `ovos.session.sync`, the topic that the test uses | `TestSec53SessionSyncMerge` |
+| §7 | a live context entry with a value fills the unfilled slot of the same name in `Match.slots` | the engines do not fill a slot from context | `TestSec7ContextSuppliedSlot` |
+
+The spec defines no `ovos.session.sync` topic. The two §5.3 tests push a named session on it.
+`ovos-bus-client` merges such a push only into a session that its process holds.
+`TestSec23DefaultStoreAcrossUtterances` checks the merge into the default-session store through utterances,
+and it has no mark.
+
+The §7 test registers templates with no `{person}` slot. The §7 rule applies to a slot of the intent definition.
 
 ## OVOS-FALLBACK-1
 
-### §4: registration topic name
+### Registration topic name
 
-- **Spec requires:** a fallback skill registers on `ovos.fallback.register`.
+- **Spec requires:** a fallback skill registers on `ovos.fallback.register` (FALLBACK-1, section 3.1).
 - **The stack:** `ovos-core` consumes `ovos.skills.fallback.register`.
 - **Test:** `TestSec4Registration.test_spec_register_topic_consumed`
 
-### §6.1: broadcast query in place of a query for each skill
+### §6.1: topic names of the willingness poll
 
-- **Spec view:** the query goes to each skill (`<skill_id>.fallback.ping`).
+- **Spec requires:** the plugin broadcasts one `ovos.fallback.ping` for each round, and each skill answers on
+  `ovos.fallback.pong`.
 - **The stack:** `ovos-core` sends one broadcast `ovos.skills.fallback.ping`, and each skill answers on
   `ovos.skills.fallback.pong`.
 
-The §6 tests of the suite assert the broadcast topics, so they pass. No test asserts the query for each skill.
+The §6 tests of `test_fallback1_conformance.py` assert the legacy topic names, so they pass.
+No test in that file asserts `ovos.fallback.ping` or `ovos.fallback.pong`.
 
 ## OVOS-GUI-1
 
@@ -222,9 +232,13 @@ The plugin runs the contest and speaks the answer. The gaps are in topic names a
 |--------|---------------|-----------|------|
 | §6.1 | a ping for each accepted utterance | one ping when the plugin loads | `TestSec6Poll.test_ping_rebroadcast_per_utterance` |
 | §3 | dispatch on `<pipeline_id>:common_query` | dispatch on `question:action.<skill_id>` | `TestSec3ReservedIntent.test_dispatch_topic_is_reserved_common_query` |
-| §7.1 | full answers requested on `<skill_id>:common_query` | broadcast `question:query` | `TestSec7AnswerCollection.test_full_answer_request_topic` |
+| §7.1 | full answers requested on `ovos.common_query.request`, with the target `skill_id` in the payload | broadcast `question:query` | `TestSec7AnswerCollection.test_full_answer_request_topic` |
 | §9 | `Match.skill_id` is the `pipeline_id` of the plugin | `skill_id` is the answering skill | `TestSec9And10WinningContest.test_match_skill_id_is_pipeline_id` |
 | §9 | `slots.answer` holds the answer | the answer is in `match_data` and `callback_data` | `TestSec9And10WinningContest.test_match_slots_answer` |
+
+The §7.1 tests assert `<skill_id>:common_query` and `<skill_id>.common_query.response`.
+These are not the topics of the pinned spec. A stack that meets §7.1 can still fail
+`test_full_answer_request_topic`.
 
 ## OVOS-TRANSFORM-1
 
@@ -307,10 +321,13 @@ are `gap`.
 
 - **Spec requires:** a client on the default session that adopted no session from a Message sends no session
   (§2.5, §6.5).
-- **The stack:** `ovos-bus-client` puts a session that it builds from its configuration on the wire
-  (OpenVoiceOS/ovos-bus-client#451).
+- **The stack:** `ovos-bus-client` puts its own session on each Message that has none, and a default-session
+  client builds that session from its configuration.
 - **Tests:** `TestSec65DefaultClientDoesNotSynthesise.test_sync_client_emits_no_synthesised_session` and
   `.test_async_client_emits_no_synthesised_session`
+
+`ovos-bus-client` is a library. The code that creates the bus client is the client, and §6.5 is a rule for the
+client. The two tests assert the rule on the library.
 
 ## OVOS-PIPELINE-1
 

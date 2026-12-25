@@ -36,10 +36,14 @@ Tests, as the workflows in `.github/workflows/` run them:
 .venv/bin/pytest test/ -v --tb=short -rxX --ignore=test/skills_fleet --timeout=180 --timeout-method=thread
 # backcompat_matrix.yml, in the core venv that build_venvs.sh makes
 pytest test/backcompat/ -v --tb=short -rxX --timeout=300 --timeout-method=thread
+# backcompat_matrix.yml, the two-vintages job
+pytest test/backcompat/test_two_skill_vintages.py -v --tb=short -rxX --timeout=300 --timeout-method=thread
 # channel_compat.yml, with OVOS_CHANNEL=stable, testing or alpha
 pytest test/ -v --tb=short -rsxX --timeout=180 --timeout-method=thread --ignore=test/backcompat --ignore=test/skills_fleet
+# integration.yml, second step
+pytest -v --tb=short test/skills_fleet/test_findings_counts.py test/skills_fleet/test_retired_intents_not_in_corpus.py test/skills_fleet/test_fleet_harness_isolation.py
 # skills_fleet.yml
-pytest test/skills_fleet/test_fleet_routing.py -v --tb=short -rxX --timeout=2400 --session-timeout=17400
+pytest test/skills_fleet/test_fleet_routing.py -v --tb=short -rxX --timeout=2400 --timeout-method=thread --session-timeout=17400 --splits 4 --group <n> --splitting-algorithm least_duration
 ```
 
 No workflow runs a linter.

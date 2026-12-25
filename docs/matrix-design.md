@@ -8,12 +8,13 @@ see: ci.md
 -->
 
 This page gives the design of `test/backcompat/`, which runs a skill side and a core side of different vintages
-together. Code and tests cite the section numbers on this page, so keep the numbers when you change the matrix.
+together. Code and tests cite section numbers of this design, so keep the numbers when you change the matrix.
+The citations of §2.3, Part 1, Part 4.1 and Part 4.2 have no section on this page.
 
 ## §1.1 — a pin marks a behaviour boundary
 
 The pins of [`build_venvs.sh`](../test/backcompat/build_venvs.sh) mark releases where the behaviour on the bus
-changes. The header of the script gives the reason for each pin, and this page does not copy it.
+changes. The comments of the script give the reason for each pin, and this page does not copy them.
 When you move a boundary, find the first release that holds the commit, and change the pin and the comment together.
 
 ## §1.2 — components that cannot drift apart
@@ -160,7 +161,7 @@ for each test that xfailed or xpassed:
 
 ```json
 {
-  "cell": "Sold-Cnew-Mnew-Anew",
+  "cell": "Sold-Cold-Mnew-Anew",
   "scenario": "test/backcompat/test_mixed_version_matrix.py::test_the_skill_handler_runs",
   "axes": ["S", "C", "M"],
   "boundary": "<from the xfail reason>",

@@ -131,15 +131,16 @@ BACKCOMPAT_SKILL_PYTHON=/tmp/venvs/venv_skill_old/bin/python \
 With no venv names, `build_venvs.sh` builds them all. The boundary cells also set `BACKCOMPAT_AUDIO_PYTHON`
 to the Python of `venv_audio`. Without `BACKCOMPAT_COMBO`, the mixed-version tests skip.
 
-Two test files need a client that is older than `ovos-spec-tools`:
+Three test files need a client that is older than `ovos-spec-tools`:
 
 | Variable | Virtual environment | Test file |
 |----------|---------------------|-----------|
-| `BACKCOMPAT_WIRE_TWIN_PYTHON` | `venv_wire_twin_old`: `ovos-bus-client==1.5.0` | `test_wire_twin_old_listener.py` |
+| `BACKCOMPAT_WIRE_TWIN_PYTHON` | `venv_wire_twin_old`: `ovos-bus-client==1.5.0` | `test_wire_twin_old_listener.py`, `test_fallback_twin_quadrants.py` (Q1 cells) |
 | `BACKCOMPAT_SKILL_TWIN_PYTHON` | `venv_skill_twin_old`: the same client with `ovos-workshop==7.0.9a1` | `test_fallback_poll_two_vintages.py` |
 
-The workflow sets both only in the `old-skill/new-core` and `new-skill/new-core` cells. In those cells the test
-process is the core side, which sends the legacy wire twin.
+`backcompat_matrix.yml` sets both only in the `old-skill/new-core` and `new-skill/new-core` cells. In those
+cells the test process is the core side, which sends the legacy wire twin. `integration.yml` sets
+`BACKCOMPAT_WIRE_TWIN_PYTHON`.
 
 ### The channel cells with an old skill side
 
@@ -182,9 +183,11 @@ It checks that a dispatch reaches the container that it addresses and no other. 
 
 Each matrix job writes `backcompat-findings-<cell>.json`, with one record for each test that xfailed or
 xpassed. A record holds `cell`, `scenario`, `axes`, `boundary`, `blocked_on`, `owner` and `outcome`.
-`test/backcompat/findings.py` reads the last four from the `xfail` reason: from the structured
-`boundary_xfail(...)` form when a reason uses it, else from an `owner#123` token in the text.
-`boundary_xfail` is defined in `test/backcompat/driver.py`.
+`test/backcompat/findings.py` reads `boundary`, `blocked_on` and `owner` from the `xfail` reason, and
+`outcome` from the test report. `blocked_on` and `owner` come from the first `owner#123` token of the reason, and
+`boundary` is the reason text. A reason that holds the literal text `boundary_xfail(...)` gives the three fields
+from its keywords. The `boundary_xfail` helper of `test/backcompat/driver.py` renders `boundary=... | axes=...`,
+which does not hold that text.
 
 The job uploads the file as `backcompat-findings-<job-index>`. A `summarize` job downloads all of them and
 renders `FINDINGS/SPRINT.md` with the sections "Cells red", "Cells that did not complete",

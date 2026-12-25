@@ -13,8 +13,8 @@ Each row has a link to a line at one commit. The row states what that commit doe
 A row that says "transitional" uses a legacy topic next to, or in place of, the spec topic.
 The tables are a sample of the repositories that implement the main verbs of a spec, not a full census.
 
-OVOS-INTENT-1 and OVOS-INTENT-3 define no bus topic. Their tables show the repositories that implement
-the grammar and the data model.
+OVOS-INTENT-1, OVOS-INTENT-2 and OVOS-INTENT-3 define no bus topic. Their tables show the repositories that
+implement the grammar, the locale files and the data model.
 
 `test/test_adoption_matrix_sync.py` checks this page. Each spec section of [coverage.md](coverage.md)
 needs a section here. Each evidence link must pin a commit, and the linked line must hold the first
@@ -73,13 +73,12 @@ Canonical topics: `ovos.converse.ping`, `ovos.converse.pong`,
 Canonical topics: `ovos.fallback.register`, `.deregister`, `.ping`, `.pong`.
 
 No row. `ovos-core` consumes `ovos.skills.fallback.register`, the legacy name of the registration
-topic (see [known-gaps.md](known-gaps.md#4-registration-topic-name)). **Not adopted.**
+topic (see [known-gaps.md](known-gaps.md#registration-topic-name)). **Not adopted.**
 
 ## OVOS-SESSION-1 / OVOS-SESSION-2
 
 Canonical wire fields: `session.active_handlers`, `session.pipeline`,
-`session.response_mode`, `session.intent_context` (SESSION-1); `ovos.session.start`
-(SESSION-2, client-authority session creation).
+`session.response_mode`, `session.intent_context`. SESSION-1 §3 registers them. SESSION-2 defines no bus topic.
 
 SESSION-1 defines the session field registry rather than a dedicated topic,
 so adoption here means a repo reads or writes these fields on the `Session`
@@ -91,8 +90,7 @@ object rather than subscribing to a topic string.
 | ovos-core | filters the active pipeline matchers by `session.pipeline` while dispatching | adopted | [ovos_core/intent_services/service.py#L340](https://github.com/OpenVoiceOS/ovos-core/blob/996b4483772491c0c7d19ae0c0496115446ee2ea/ovos_core/intent_services/service.py#L340) |
 | ovos-workshop | skill converse handling reads `session.active_handlers` while looking for a still-active skill | adopted | [ovos_workshop/skills/converse.py#L153](https://github.com/OpenVoiceOS/ovos-workshop/blob/c933068bce3809c253191f978556e3431af68120/ovos_workshop/skills/converse.py#L153) |
 
-No row for the SESSION-2 topic `ovos.session.start`, the client-authority session creation.
-A first message creates a session. **Not adopted** as a bus event.
+SESSION-2 has no row, because it defines no bus topic. The first message of a session creates it.
 
 ## OVOS-GUI-1
 
@@ -103,7 +101,7 @@ Canonical topics: `gui.page.show`, `gui.value.set`, `gui.clear.namespace`.
 | ovos-bus-client | emits `gui.page.show` / `gui.value.set` via the `GUIInterface` API | adopted | [ovos_bus_client/apis/gui.py#L398](https://github.com/OpenVoiceOS/ovos-bus-client/blob/e2acc6845d8fbd79a4652be0321aab947e2aa57f/ovos_bus_client/apis/gui.py#L398) |
 | ovos-plugin-manager | emits `gui.clear.namespace` from the GUI plugin template | adopted | [ovos_plugin_manager/templates/gui.py#L77](https://github.com/OpenVoiceOS/ovos-plugin-manager/blob/1abb27e0ff412d9d2d8931e82d38fb821b5283c1/ovos_plugin_manager/templates/gui.py#L77) |
 | ovos-gui | consumes `gui.page.show` to render pages | adopted | [ovos_gui/namespace.py#L453](https://github.com/OpenVoiceOS/ovos-gui/blob/4cf9823efb1280a13a8a9270eaf757f967b7fe18/ovos_gui/namespace.py#L453) |
-| ovos-gui-api-client | consumes `gui.page.show` in its client library | adopted | [ovos_gui_api_client/__init__.py#L525](https://github.com/OpenVoiceOS/ovos-gui-api-client/blob/622486798ba92a7b7bdc3cb4f3fed58eef54c259/ovos_gui_api_client/__init__.py#L525) |
+| ovos-gui-api-client | emits `gui.page.show` from its client library | adopted | [ovos_gui_api_client/__init__.py#L525](https://github.com/OpenVoiceOS/ovos-gui-api-client/blob/622486798ba92a7b7bdc3cb4f3fed58eef54c259/ovos_gui_api_client/__init__.py#L525) |
 | ovos-gui-plugin-ag-ui | consumes `gui.value.set` / `gui.clear.namespace` to drive AG-UI state deltas | adopted | [ovos_gui_plugin_ag_ui/__init__.py#L258](https://github.com/OpenVoiceOS/ovos-gui-plugin-ag-ui/blob/e7a3e92ae1df1e3f3a89dbfffa68e06785f5e35a/ovos_gui_plugin_ag_ui/__init__.py#L258) |
 
 ## OVOS-BRIDGE-1
@@ -181,18 +179,14 @@ expanded templates onto the wire.
 | ovos-spec-tools | implements the template `expand`/`iter_expand` grammar (§3–§4) that other repos import | adopted (definition model) | [ovos_spec_tools/expansion.py#L60](https://github.com/OpenVoiceOS/ovos-spec-tools/blob/fa72252852d977e90fe972508c18f07b937812f8/ovos_spec_tools/expansion.py#L60) |
 | padacioso | carries expanded templates over the §6 wire contract, consuming the template registration topic via `SpecMessage.INTENT_REGISTER_TEMPLATE` (same registration path tabled under OVOS-INTENT-4) | adopted (consumer) | [padacioso/opm.py#L84](https://github.com/OpenVoiceOS/padacioso/blob/f03d12a4b3bf422ea7d9ce6a5886ce12008605a5/padacioso/opm.py#L84) |
 
-`confirm.dialog`/`confirm.intent` — the illustrative topic names the spec
-document uses as examples, not part of the grammar itself — had no hit
-outside the harness's own OVOS-INTENT-2 conformance suite, consistent with
-them being examples rather than a contract this spec defines.
-
 ## OVOS-INTENT-2
 
-Canonical topics: `confirm.dialog`, `confirm.intent`, `person.blacklist`.
+This spec defines locale resource files and no bus topic. `confirm.dialog`, `confirm.intent` and
+`person.blacklist` are example file names.
 
 | Repo | Role | State | Evidence |
 |------|------|-------|----------|
-| ovos-workshop | documents the `"person.blacklist"` example of the `"<entity>.blacklist"` locale-file convention, rather than emitting a dedicated bus topic | transitional (documented convention, not a dedicated bus topic) | [ovos_workshop/skills/ovos.py#L1557](https://github.com/OpenVoiceOS/ovos-workshop/blob/c933068bce3809c253191f978556e3431af68120/ovos_workshop/skills/ovos.py#L1557) |
+| ovos-workshop | names the `"person.blacklist"` example where it loads the `<entity>.blacklist` locale file of an entity | adopted (definition model) | [ovos_workshop/skills/ovos.py#L1557](https://github.com/OpenVoiceOS/ovos-workshop/blob/c933068bce3809c253191f978556e3431af68120/ovos_workshop/skills/ovos.py#L1557) |
 
 ## OVOS-INTENT-3
 

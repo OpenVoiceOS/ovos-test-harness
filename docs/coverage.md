@@ -171,7 +171,7 @@ legacy name only, and the `FakeBus` of ovos-utils delivers a message on `ovos.fa
 | `TestSec5FallbackOrdering` | §5, §6.4, §6 | Fallback fires only after matchers decline. The query (ping) precedes any handler dispatch. | green |
 | `TestSec6QueryResponse` | §6.1, §6.2, §6.4 | The query cycle emits `ovos.skills.fallback.ping`/`.pong`. The chosen skill emits `<skill_id>.response`. Terminates once. | green |
 | `TestSec5Priority` | §5 | The pool is queried in registered-priority ascending order (lower number = higher confidence first). | green |
-| `TestSec4Registration.test_spec_register_topic_consumed` | §4 | Registering on `ovos.fallback.register` makes the handler poolable. | **xfail** (core consumes `ovos.skills.fallback.register`) |
+| `TestSec4Registration.test_spec_register_topic_consumed` | §3.1 | Registering on `ovos.fallback.register` makes the handler poolable. | **xfail** (core consumes `ovos.skills.fallback.register`) |
 
 ## OVOS-SESSION-1 / OVOS-SESSION-2 — `test_session_conformance.py`
 
@@ -195,8 +195,8 @@ names and their legacy carriers are both asserted.
 | `TestPreSpecSessionSyncShim` | SESSION-2 §5.1, §2.2, §2.7 | The pre-spec `ovos.session.sync` push, folded by `SessionManager.handle_session_sync` rather than any core-side handler: a default-session push carried in `data["session"]` or `context["session"]` replaces only the fields it names and merges `intent_context` entry-by-entry (an omitted field is unchanged). `data` wins over a decoy `context` carrier on the same Message. A named-session push mid-round never touches that round's other fields or the unrelated default session. A push naming a session this process holds nowhere at all is ignored everywhere, including the registry. Every assertion reads the session off a `forward`-derived Message, not a registry lookup, except the last, which checks the registry gained no stray entry. Needs `ovos-bus-client>=2.11.13a1`. | green |
 | `TestSec21OmissionAndNull` | SESSION-1 §2.1 | An omitted field resolves to the deployment default. An explicit `null` is treated as omitted (not a deferral sentinel) and is not rejected. | green |
 | `TestSec31SessionIdentity` | SESSION-1 §3.1 | An empty/absent session resolves to `session_id: "default"`. | green |
-| `TestSec31PerSessionKeying` | SESSION-1 §3.1 (spec §227) | Per-session state is keyed on `session_id` — an active handler in session A is not visible to session B. | green |
-| `TestSec21BusStateless` | SESSION-2 §2.1 (spec §543) | The bus leaves `session` byte-identical in transit — it does not interpret, mutate, or persist it. | green |
+| `TestSec31PerSessionKeying` | SESSION-1 §3.1 | Per-session state is keyed on `session_id` — an active handler in session A is not visible to session B. | green |
+| `TestSec21BusStateless` | SESSION-2 §2.1 | The bus leaves `session` byte-identical in transit — it does not interpret, mutate, or persist it. | green |
 | `TestSec23DefaultStoreAcrossUtterances` | SESSION-2 §2.3, §5.1, §6.2 | ovos-core keeps the default session across utterances. An omitted field keeps the stored value, a present one replaces it, and `intent_context` merges entry by entry. | green |
 | `TestSec22NamedSessionNotStored` | SESSION-2 §2.2, §6.2 | The orchestrator keeps no state for a named session between utterances. | green |
 | `TestUnknownSessionKeys` | SESSION-1 §2.4, §4, §2.1. SESSION-2 §5.1 | A session key that a consumer does not know is carried on every derived Message. A `null` unknown key counts as omitted. | green |
@@ -370,7 +370,7 @@ shape of the match (see [known-gaps.md](known-gaps.md)).
 | `TestSec6Poll.test_ping_broadcast` / `.test_pong_claim` | §6.1, §6.2 | The plugin broadcasts `ovos.common_query.ping` for discovery. A skill claims on `ovos.common_query.pong`. | green |
 | `TestSec6Poll.test_ping_rebroadcast_per_utterance` | §6.1 | A NEW per-utterance contest pings before broadcasting. | **xfail** (plugin pings only at load. Never re-broadcasts during match) |
 | `TestSec3ReservedIntent.test_dispatch_topic_is_reserved_common_query` | §3 | The reserved `common_query` intent name dispatches on `<pipeline_id>:common_query`. | **xfail** (legacy `question:action.<skill_id>`) |
-| `TestSec7AnswerCollection.test_full_answer_request_topic` | §7.1 | After the poll closes, the plugin requests full answers via `<skill_id>:common_query`. `.test_full_answer_response_collected` (the skill answers on `<skill_id>.common_query.response`) is green. | **xfail** (request topic. Response topic is green) |
+| `TestSec7AnswerCollection.test_full_answer_request_topic` | §7.1 | The test asserts a full-answer request on `<skill_id>:common_query` after the poll closes. The pinned spec defines `ovos.common_query.request` and `ovos.common_query.response`. `.test_full_answer_response_collected` (the skill of the suite answers on `<skill_id>.common_query.response`) is green. | **xfail** (the plugin broadcasts the legacy `question:query`) |
 | `TestSec9And10WinningContest.test_match_skill_id_is_pipeline_id` / `.test_match_slots_answer` | §9, §10 | A winning answer yields a `Match` whose `skill_id` is the plugin's own `pipeline_id` and whose `slots.answer` carries the answer. `.test_winning_contest_speaks` (the answer is spoken) is green. The skill speaks it after a dispatch to it, and §10 wants the plugin to speak. | **xfail** (skill_id/slots.answer legacy shape. Speak is green) |
 | `TestSec9NoWinnerReachesFallback` | §9, §14 | No surviving answer yields `match` returning `None`, so the utterance reaches fallback with no spurious speak. | green |
 
@@ -446,9 +446,9 @@ per-plugin suite.
 / decay / mutation / gating rules against the integrated stack. The carrier
 (`session.intent_context` as an OVOS-SESSION-1 field, §2/§3/§4.1 propagation)
 is exercised through the real `ovos_bus_client.Session` and is green. The
-decay tick (§4) and the gating clauses (§6/§6.1) are green. The
-`ovos.session.sync` merge (§5.3) and context-supplied slot promotion (§7)
-are xfail — see [known-gaps.md](known-gaps.md).
+decay tick (§4) and the gating clauses (§6/§6.1) are green. The two merge
+tests that use the pre-spec topic `ovos.session.sync` (§5.3) and the
+context-supplied slot test (§7) are xfail — see [known-gaps.md](known-gaps.md).
 
 | Class | Clause(s) | Asserts | Status |
 |-------|-----------|---------|--------|
@@ -456,11 +456,11 @@ are xfail — see [known-gaps.md](known-gaps.md).
 | `TestSec3KeyShapes` | §3 | Scope is encoded in the key — a bare key is shared, a prefixed key has exactly one separator. | green |
 | `TestSec4Propagation` | §4.1 | `session.intent_context` rides forward/reply derivations and an ordinary Message unchanged. | green |
 | `TestSec53HandlerCarrierWrite` | §5.3 | A handler that writes `session.intent_context` through `SessionManager.get(message)` sees the write on `forward`/`reply`/`response`, on `CollectionMessage`/`GUIMessage` derivations, and on a later (not an earlier) derivation. A removal rides as a `null`-entry tombstone. Needs `ovos-bus-client>=2.11.4a1` (#324) and `ovos-spec-tools>=1.10.4a1`. | green |
-| `TestSec53SessionSyncMerge.test_sync_sets_entry` / `.test_sync_null_deletes_entry` | §5.3 | `ovos.session.sync` applies `intent_context` entry-by-entry: a co-present entry sets, a `null` entry deletes. | **xfail** (no sync-merge handler) |
+| `TestSec53SessionSyncMerge.test_sync_sets_entry` / `.test_sync_null_deletes_entry` | §5.3 | A push on the pre-spec topic `ovos.session.sync` applies `intent_context` entry-by-entry: a co-present entry sets, a `null` entry deletes. The spec defines the merge for the default-session store and no topic for it. The tests push a named session. | **xfail** (no sync-merge handler in `ovos-core`) |
 | `TestSec4Decay` | §4 | Per-utterance decay: `turns_remaining` decrements after a round. A dead entry is pruned before the next match. | green |
 | `TestSec6RequiresContext` | §6 | An engine MUST NOT report an intent matched unless every `requires_context` key names a live entry. | green |
 | `TestSec61ExcludesContext` | §6.1 | An engine MUST NOT report an intent matched if any `excludes_context` key names a live entry. | green |
-| `TestSec7ContextSuppliedSlot.test_context_value_fills_unfilled_slot` | §7 | A `requires_context` key naming an unfilled slot is promoted into `Match.slots`. | **xfail** (no context-supplied slot promotion) |
+| `TestSec7ContextSuppliedSlot.test_context_value_fills_unfilled_slot` | §7 | A live context entry with a value fills the unfilled slot of the same name in `Match.slots`. | **xfail** (no context-supplied slot promotion) |
 | `TestSec8ReadOnlyCarrier` | §8 | The orchestrator treats `session.intent_context` on ordinary messages as a read-only carrier. | green |
 
 ## OVOS-OCP-1 — `test_ocp1_conformance.py`
@@ -547,7 +547,7 @@ context out.
 | Class | Clause(s) | Asserts | Status |
 |-------|-----------|---------|--------|
 | `TestSec31Event` | §3.1, §6.1, §9.A.8 | An `event` outside `<skill_id>.<name>` (another namespace, no dot, empty name, a colon in the name, a longer skill id with the owner's as prefix) is `bad_event` and is not stored. | green |
-| `TestSec31Owner` | §3.1 | The owner is `context["skill_id"]`. A request without one is `invalid_record`. A`skill_id` in the body names nothing. | green |
+| `TestSec31Owner` | §3.1 | The owner is `context["skill_id"]`. A request without one is `invalid_record`. A `skill_id` in the body names nothing. | green |
 | `TestSec31Timing` | §3.1, §9.A.1 | Exactly one of `at`, `in`, `every`, `local`. `until` and `count` on a one-shot, and a field of the wrong kind, are `invalid_record`. | green |
 | `TestSec32Instants` | §3.2 | An instant without an offset, or not RFC 3339, is `bad_instant` in `at`, `every.start` and `until`. | green |
 | `TestSec31DataCap` | §3.1 | `data` of exactly 16384 compact bytes is accepted and one byte more is `payload_too_large`. | green |
@@ -583,7 +583,7 @@ the mutants of the scheduler that turn its tests red.
 ## OVOS-INSTALL-1 — no suite
 
 *Plugin Installation Bus Contract.* The harness asserts nothing about this spec.
-It has no conformance suite, no cell and no clause-level status.
+It has no conformance suite and no cell. Its clauses are `todo` in `test/meta/clause_ledger.tsv`.
 [known-gaps.md](known-gaps.md) names each section, so the absence is recorded
 rather than implied. Read the shipped installing services (ovos-core
 `skill_installer.py`, ovos-utils `ServiceInstaller`) as untested against
@@ -592,7 +592,7 @@ INSTALL-1, not as conformant.
 ## OVOS-TOOLS-1 — no suite
 
 *Agent Tools Bus Contract.* The harness asserts nothing about this spec. It has
-no conformance suite, no cell and no clause-level status.
+no conformance suite and no cell. Its clauses are `todo` in `test/meta/clause_ledger.tsv`.
 [known-gaps.md](known-gaps.md) names each section, so the absence is recorded
 rather than implied. Read the shipped toolbox and tool services as untested
 against TOOLS-1, not as conformant.
@@ -799,7 +799,7 @@ clause in that case, so `tested_xfail` counts the row.
 
 A pull request that changes `test/meta/architecture.sha` runs `sync` and
 reviews each removed line. A removed line can hold a mapping that the changed
-spec no longer supports.
+spec does not support.
 
 The share of `tested` rows in the total is the share of clauses that have a
 test. A test id shows only what that test asserts.
