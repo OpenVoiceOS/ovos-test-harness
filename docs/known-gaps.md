@@ -218,9 +218,9 @@ No suite cites §5.4 (mouth shapes), and no test asserts it.
 
 ## OVOS-OCP-1
 
-### §5: now-playing state for each session
+### §5: state of the current track for each session
 
-- **Spec requires:** an orchestrator with several sessions keeps the now-playing, queue and transport state of
+- **Spec requires:** an orchestrator with several sessions keeps the current track, queue and transport state of
   each session separate.
 - **The stack:** the `OCPMediaPlayer` of `ovos-media` holds one `NowPlaying` and one `PlayerState`. By default it
   acts on the `default` session only and ignores playback commands from other sessions. With
