@@ -86,7 +86,7 @@ object rather than subscribing to a topic string.
 
 | Repo | Role | State | Evidence |
 |------|------|-------|----------|
-| ovos-bus-client | `session.intent_context` is the adapt-facing frame-stack registry field, held on the `Session` object | adopted | [ovos_bus_client/session.py#L411](https://github.com/OpenVoiceOS/ovos-bus-client/blob/e2acc6845d8fbd79a4652be0321aab947e2aa57f/ovos_bus_client/session.py#L411) |
+| ovos-bus-client | `session.intent_context` is a flat map from key to entry, held on the `Session` object | adopted | [ovos_bus_client/session.py#L411](https://github.com/OpenVoiceOS/ovos-bus-client/blob/e2acc6845d8fbd79a4652be0321aab947e2aa57f/ovos_bus_client/session.py#L411) |
 | ovos-core | filters the active pipeline matchers by `session.pipeline` while dispatching | adopted | [ovos_core/intent_services/service.py#L340](https://github.com/OpenVoiceOS/ovos-core/blob/996b4483772491c0c7d19ae0c0496115446ee2ea/ovos_core/intent_services/service.py#L340) |
 | ovos-workshop | skill converse handling reads `session.active_handlers` while looking for a still-active skill | adopted | [ovos_workshop/skills/converse.py#L153](https://github.com/OpenVoiceOS/ovos-workshop/blob/c933068bce3809c253191f978556e3431af68120/ovos_workshop/skills/converse.py#L153) |
 
@@ -100,7 +100,7 @@ Canonical topics: `gui.page.show`, `gui.value.set`, `gui.clear.namespace`.
 |------|------|-------|----------|
 | ovos-bus-client | emits `gui.page.show` / `gui.value.set` via the `GUIInterface` API | adopted | [ovos_bus_client/apis/gui.py#L398](https://github.com/OpenVoiceOS/ovos-bus-client/blob/e2acc6845d8fbd79a4652be0321aab947e2aa57f/ovos_bus_client/apis/gui.py#L398) |
 | ovos-plugin-manager | emits `gui.clear.namespace` from the GUI plugin template | adopted | [ovos_plugin_manager/templates/gui.py#L77](https://github.com/OpenVoiceOS/ovos-plugin-manager/blob/1abb27e0ff412d9d2d8931e82d38fb821b5283c1/ovos_plugin_manager/templates/gui.py#L77) |
-| ovos-gui | consumes `gui.page.show` to render pages | adopted | [ovos_gui/namespace.py#L453](https://github.com/OpenVoiceOS/ovos-gui/blob/4cf9823efb1280a13a8a9270eaf757f967b7fe18/ovos_gui/namespace.py#L453) |
+| ovos-gui | consumes `gui.page.show` and dispatches the active page to the adapter plugins | adopted | [ovos_gui/namespace.py#L302](https://github.com/OpenVoiceOS/ovos-gui/blob/5cc881d552c29303d7a4d85ff5e0bed5bfd57227/ovos_gui/namespace.py#L302) |
 | ovos-gui-api-client | emits `gui.page.show` from its client library | adopted | [ovos_gui_api_client/__init__.py#L525](https://github.com/OpenVoiceOS/ovos-gui-api-client/blob/622486798ba92a7b7bdc3cb4f3fed58eef54c259/ovos_gui_api_client/__init__.py#L525) |
 | ovos-gui-plugin-ag-ui | consumes `gui.value.set` / `gui.clear.namespace` to drive AG-UI state deltas | adopted | [ovos_gui_plugin_ag_ui/__init__.py#L258](https://github.com/OpenVoiceOS/ovos-gui-plugin-ag-ui/blob/e7a3e92ae1df1e3f3a89dbfffa68e06785f5e35a/ovos_gui_plugin_ag_ui/__init__.py#L258) |
 
@@ -154,7 +154,7 @@ Canonical topics: `ovos.audio.is_speaking`, `ovos.audio.output.started`/`.ended`
 | Repo | Role | State | Evidence |
 |------|------|-------|----------|
 | ovos-audio | answers `ovos.audio.is_speaking` via `SpecMessage.AUDIO_IS_SPEAKING`, and dual-emits the legacy `mycroft.audio.is_speaking` reply alongside it | transitional (dual-emits legacy `mycroft.audio.is_speaking`) | [ovos_audio/service.py#L504](https://github.com/OpenVoiceOS/ovos-audio/blob/8730b0770add2ea75e30badab433499a1219e227/ovos_audio/service.py#L504) |
-| ovos-media | consumes `ovos.audio.output.started`/`.ended` from ovos-audio to serialise OCP playback around TTS | adopted | [ovos_media/bus/api.py#L240](https://github.com/OpenVoiceOS/ovos-media/blob/2572bb6859f2a4cd6b158f462153e82228055ec7/ovos_media/bus/api.py#L240) |
+| ovos-media | consumes `ovos.audio.output.started`/`.ended` from ovos-audio to duck the player while TTS speaks | adopted | [ovos_media/bus/api.py#L240](https://github.com/OpenVoiceOS/ovos-media/blob/2572bb6859f2a4cd6b158f462153e82228055ec7/ovos_media/bus/api.py#L240) |
 | ovos-ui-enclosure-protocol | documents handlers against `ovos.audio.output.started`/`.ended` | adopted (consumer) | [ovos_ui_enclosure_protocol/listener.py#L43](https://github.com/OpenVoiceOS/ovos-ui-enclosure-protocol/blob/6679185bc2bb7c448980d85af8a926f62a5c18ce/ovos_ui_enclosure_protocol/listener.py#L43) |
 
 ## OVOS-COMMON-QUERY-1
@@ -203,14 +203,13 @@ the one-owner/one-handler registration binding the spec does mandate.
 
 ## OVOS-CONTEXT-1
 
-Canonical surface: `session.intent_context` (declarative intent context
-frames) and the `ovos.intent.register.template` registration topic it rides
-on.
+Canonical surface: `session.intent_context`, a flat map that travels in the session of each Message, and
+the `requires_context` and `excludes_context` gates in the payload of an intent registration.
 
 | Repo | Role | State | Evidence |
 |------|------|-------|----------|
 | ovos-bus-client | `session.intent_context` is projected as the adapt-facing frame-stack view | adopted | [ovos_bus_client/session.py#L411](https://github.com/OpenVoiceOS/ovos-bus-client/blob/e2acc6845d8fbd79a4652be0321aab947e2aa57f/ovos_bus_client/session.py#L411) |
-| ovos-core | consumes `ovos.intent.register.template`, the registration topic the context frames ride on | adopted | [ovos_core/intent_services/manifest.py#L37](https://github.com/OpenVoiceOS/ovos-core/blob/996b4483772491c0c7d19ae0c0496115446ee2ea/ovos_core/intent_services/manifest.py#L37) |
+| ovos-core | consumes `ovos.intent.register.template`, whose payload can carry the `requires_context` and `excludes_context` gates | adopted | [ovos_core/intent_services/manifest.py#L37](https://github.com/OpenVoiceOS/ovos-core/blob/996b4483772491c0c7d19ae0c0496115446ee2ea/ovos_core/intent_services/manifest.py#L37) |
 
 ## OVOS-OCP-1
 

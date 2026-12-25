@@ -12,7 +12,7 @@ This page describes the four workflows, how to run their suites on your machine,
 | Workflow | File | Question | Runs on |
 |----------|------|----------|---------|
 | `integration` | [`integration.yml`](../.github/workflows/integration.yml) | Does the `dev` stack meet the specs? | each pull request, push to `dev`, manual |
-| `mixed-version back-compat matrix` | [`backcompat_matrix.yml`](../.github/workflows/backcompat_matrix.yml) | Where does an old part break against a new part? | pull requests that change `test/backcompat/`, push to `dev`, nightly, weekly, manual |
+| `mixed-version back-compat matrix` | [`backcompat_matrix.yml`](../.github/workflows/backcompat_matrix.yml) | Where does an old part break against a new part? | pull requests that change `test/backcompat/` or the workflow file, push to `dev`, nightly, weekly, manual |
 | `channel compat` | [`channel_compat.yml`](../.github/workflows/channel_compat.yml) | Does the suite hold on the release channels? | each pull request, push to `dev`, weekly, manual |
 | `skills fleet routing` | [`skills_fleet.yml`](../.github/workflows/skills_fleet.yml) | Does one skill take the utterances of another? | weekly, manual |
 

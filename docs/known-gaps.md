@@ -34,16 +34,18 @@ A `strict=False` mark is the exception. It is for a test whose result depends on
 
 - **Spec requires:** a registration that names the reserved `stop` is malformed and must not be indexed
   (STOP-1 §2, with INTENT-4 §5.3 and PIPELINE-1 §7.3).
-- **The stack:** `ovos-core` does not reject that registration.
+- **The stack:** the intent manifest of `ovos-core` refuses the reserved name on the spec registration topics.
+  The `padacioso` engine does not refuse it. It indexes a registration on the legacy
+  `padatious:register_intent` topic, the topic that the test uses.
 - **Test:** `TestSec2ReservedName.test_reserved_stop_registration_not_dispatched`
 
 ## OVOS-INTENT-4
 
 | Clause | Spec requires | The stack | Test |
 |--------|---------------|-----------|------|
-| §5 | `ovos.intent.register.keyword` makes an intent matchable | keyword registration goes through the legacy `padatious:register_intent` and `register_intent` topics | `TestSec5KeywordRegistration` |
+| §5 | `ovos.intent.register.keyword` makes an intent matchable | the suite drives `padacioso`, a template engine that does not read this topic, and the test payload holds `samples` and no required vocabulary | `TestSec5KeywordRegistration` |
 
-The suite drives the `padacioso` pipeline, which is a template engine.
+The per-plugin suite asserts, with no mark, that adapt and palavreado match a registration on this topic.
 
 ### Sections with no test
 
@@ -80,12 +82,13 @@ No suite cites §5.6 (required keywords, the `.required` resource), and no test 
 
 ## OVOS-CONTEXT-1
 
-`ovos-core` uses the legacy frame-based `IntentContextManager`. The other clauses of the suite pass.
+`ovos-core` carries and decays the flat `session.intent_context` map. The table lists the clauses with an
+`xfail` mark. The other clauses of the suite have no mark.
 
 | Clause | Spec requires | The stack | Test |
 |--------|---------------|-----------|------|
 | §5.3 | the merge into the default-session store is entry by entry (set, or delete on `null`) | `ovos-core` has no merge handler for `ovos.session.sync`, the topic that the test uses | `TestSec53SessionSyncMerge` |
-| §7 | a live context entry with a value fills the unfilled slot of the same name in `Match.slots` | the engines do not fill a slot from context | `TestSec7ContextSuppliedSlot` |
+| §7 | a live context entry with a value fills the unfilled slot of the same name in `Match.slots` | `padacioso` fills a slot from context only when a template of the intent declares that slot | `TestSec7ContextSuppliedSlot` |
 
 The spec defines no `ovos.session.sync` topic. The two §5.3 tests push a named session on it.
 `ovos-bus-client` merges such a push only into a session that its process holds.

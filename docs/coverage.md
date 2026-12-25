@@ -88,18 +88,18 @@ and the §8 bus surface against the in-process stop pipeline of ovos-core, on a 
 | `TestSec31Declines` | §3.1, §4.2 | An utterance with no stop vocabulary gives no stop and no ping. `ovos.stop.ping` is a reply of the utterance: its source and destination are swapped. | green |
 | `TestSec41Candidates` | §4.1 | A positive pong from a skill that is not active selects nothing. The plugin's own entry is not a stop target, and a list that holds only that entry gives the global stop. | green |
 | `TestSec6Session` | §3.2, §4.1, §6.2, §6.3 | A targeted stop removes only its target from `active_handlers`, and a global stop removes each skill entry. Explicit global vocabulary gives the global stop (advisory: §3.2 is a SHOULD). A blacklisted skill and a blacklisted `<skill_id>:stop` get no stop, and a session with no candidate left gives no stop of any kind. | green |
-| `TestSec2ReservedName.test_reserved_stop_registration_not_dispatched` | §2 (+ INTENT-4 §5.3 / PIPELINE-1 §7.3) | A registration naming the reserved `stop` is malformed and must not become matchable. | **xfail** (core does not reject it) |
+| `TestSec2ReservedName.test_reserved_stop_registration_not_dispatched` | §2 (+ INTENT-4 §5.3 / PIPELINE-1 §7.3) | A registration naming the reserved `stop` is malformed and must not become matchable. | **xfail** (the `padacioso` engine indexes it from the legacy registration topic) |
 
 ## OVOS-INTENT-4 — `test_intent4_conformance.py`
 
 *Intent and Entity Registration Bus Contract.* Asserts the §11 conformance
 clauses and the §4 registration bus surface. The suite drives the `padacioso`
-pipeline, a template engine. One clause is xfail: the keyword registration topic of §5.
+pipeline, a template engine. One clause is xfail: keyword registration (§5).
 
 | Class | Clause(s) | Asserts | Status |
 |-------|-----------|---------|--------|
 | `TestSec2FireAndForget` | §2 | A registration is fire-and-forget — no `.response`, ack, or error event. | green |
-| `TestSec5KeywordRegistration.test_spec_keyword_registration_is_matchable` | §5 | `ovos.intent.register.keyword` makes an intent matchable. | **xfail** (legacy `padatious:register_intent`) |
+| `TestSec5KeywordRegistration.test_spec_keyword_registration_is_matchable` | §5 | `ovos.intent.register.keyword` makes an intent matchable. | **xfail** (the suite drives a template engine, and the test payload has no required vocabulary) |
 | `TestSec6TemplateRegistration` | §6 | `ovos.intent.register.template` makes an intent matchable. | green |
 | `TestSec7EntityRegistration` | §7, §2 | `ovos.entity.register` value-set hint is accepted with no ack/error. | green |
 | `TestSec82Deregister` | §8.2 | `ovos.intent.deregister` removes one intent. | green |
@@ -169,7 +169,7 @@ legacy name only, and the `FakeBus` of ovos-utils delivers a message on `ovos.fa
 | Class | Clause(s) | Asserts | Status |
 |-------|-----------|---------|--------|
 | `TestSec5FallbackOrdering` | §5, §6.4, §6 | Fallback fires only after matchers decline. The query (ping) precedes any handler dispatch. | green |
-| `TestSec6QueryResponse` | §6.1, §6.2, §6.4 | The query cycle emits `ovos.skills.fallback.ping`/`.pong`. The chosen skill emits `<skill_id>.response`. Terminates once. | green |
+| `TestSec6QueryResponse` | §6.1, §6.2, §6.4 | The query cycle emits `ovos.skills.fallback.ping`/`.pong`. The chosen skill emits `ovos.skills.fallback.<skill_id>.response`. Terminates once. | green |
 | `TestSec5Priority` | §5 | The pool is queried in registered-priority ascending order (lower number = higher confidence first). | green |
 | `TestSec4Registration.test_spec_register_topic_consumed` | §3.1 | Registering on `ovos.fallback.register` makes the handler poolable. | **xfail** (core consumes `ovos.skills.fallback.register`) |
 
@@ -201,7 +201,7 @@ names and their legacy carriers are both asserted.
 | `TestSec22NamedSessionNotStored` | SESSION-2 §2.2, §6.2 | The orchestrator keeps no state for a named session between utterances. | green |
 | `TestUnknownSessionKeys` | SESSION-1 §2.4, §4, §2.1. SESSION-2 §5.1 | A session key that a consumer does not know is carried on every derived Message. A `null` unknown key counts as omitted. | green |
 | `TestSec65DefaultClientDoesNotSynthesise` | SESSION-2 §2.5, §6.5 | A client on the default session that adopted no session puts no session on the wire. | **xfail** (`ovos-bus-client` fills a session from its configuration) |
-| `TestLocationTimezoneContract` | implementation contract, not a SESSION-1 §3 field | `location` (`Session.location_preferences`) survives a serialize and deserialize round trip, including `timezone.code`, and `Session.timezone` reads that code. A session time zone wins over the configured one, and an absent one falls back to it. | green |
+| `TestLocationTimezoneContract` | §3.5 | `location` keeps its `lat`, `lon` and `tz` keys through a serialize and deserialize round trip, and `Session.timezone` returns the zone of the session. A session time zone wins over the configured one, and an absent one falls back to it. | green |
 
 ---
 
@@ -345,7 +345,7 @@ one divergence.
 |-------|-----------|---------|--------|
 | `TestSec3LocalRendering` | §3, §8 | The service subscribes to `ovos.utterance.speak`, renders, and plays. | green |
 | `TestSec5LifecycleSignals` | §5.1, §5.2 | The service emits `ovos.audio.output.started` on playback start and `ovos.audio.output.ended` on playback end. | green |
-| `TestSec44ListenFlag` | §4.4 | A Message carrying the spec field `listen: true` triggers `ovos.mic.listen` after playback. Without the flag the microphone stays shut. | green / **xfail** (`test_mic_listen_after_listen_true`: the service reads only the legacy `expect_response` key) |
+| `TestSec44ListenFlag` | §4.4 | A Message carrying the spec field `listen: true` triggers `ovos.mic.listen` after playback. Without the flag the microphone stays shut. | green / **xfail** (`test_mic_listen_after_listen_true`: the `ovos.utterance.speak` handler of the service reads only the legacy `expect_response` key) |
 | `TestSec6StopIntegration` | §6 | A stop signal on `ovos.audio.stop`/`ovos.stop` clears the queue and halts playback. | green |
 | `TestSec34RemoteRendering` | §3.4 | The service subscribes to `ovos.utterance.speak.b64` and emits `ovos.audio.speech` for b64 delivery. | green |
 | `TestSec41QueuedSound` | §4.1, §8 | Queued sound playback via `ovos.audio.queue` is FIFO and sequential. | green |
@@ -460,7 +460,7 @@ context-supplied slot test (§7) are xfail — see [known-gaps.md](known-gaps.md
 | `TestSec4Decay` | §4 | Per-utterance decay: `turns_remaining` decrements after a round. A dead entry is pruned before the next match. | green |
 | `TestSec6RequiresContext` | §6 | An engine MUST NOT report an intent matched unless every `requires_context` key names a live entry. | green |
 | `TestSec61ExcludesContext` | §6.1 | An engine MUST NOT report an intent matched if any `excludes_context` key names a live entry. | green |
-| `TestSec7ContextSuppliedSlot.test_context_value_fills_unfilled_slot` | §7 | A live context entry with a value fills the unfilled slot of the same name in `Match.slots`. | **xfail** (no context-supplied slot promotion) |
+| `TestSec7ContextSuppliedSlot.test_context_value_fills_unfilled_slot` | §7 | A live context entry with a value fills the unfilled slot of the same name in `Match.slots`. | **xfail** (the test templates have no `{person}` slot) |
 | `TestSec8ReadOnlyCarrier` | §8 | The orchestrator treats `session.intent_context` on ordinary messages as a read-only carrier. | green |
 
 ## OVOS-OCP-1 — `test_ocp1_conformance.py`
@@ -616,7 +616,7 @@ only one that can observe a cross-version break at all.
 |------|-----------|-----------|---------|--------|
 | `old-skill/old-core` | `ovos-workshop==9.3.1a2` | `ovos-core==2.5.5a2` + `ovos-padatious==2.0.0a1` | suffixed dispatch reaches the suffixed binding | green (control) |
 | `old-skill/new-core` | `ovos-workshop==9.3.1a2` | `ovos-core@dev` + `ovos-padatious>=2.0.1a2` | canonical dispatch must reach a suffixed-only binding | green (the bus client of the core side sends a suffixed twin frame) |
-| `new-skill/old-core` | `ovos-workshop@dev` | `ovos-core==2.5.5a2` + `ovos-padatious==2.0.0a1` | suffixed dispatch reaches the dual binding | green (control) |
+| `new-skill/old-core` | `ovos-workshop@dev` | `ovos-core==2.5.5a2` + `ovos-padatious==2.0.0a1` | canonical dispatch reaches the canonical binding, because the skill registers the canonical name | green (control) |
 | `new-skill/new-core` | `ovos-workshop@dev` | `ovos-core@dev` + `ovos-padatious>=2.0.1a2` | canonical dispatch fires the handler exactly once | green (control + double-fire guard) |
 
 The table shows the four cells that cross the skill and core sides. The workflow also builds matcher cells
